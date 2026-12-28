@@ -1,0 +1,82 @@
+{
+  "scope": "Standalone source collection, exact archive verification, offline provisioning and real existing fixture build",
+  "tested_base": "55ff4b6493f8cc21bb9f54470fcd75b868c65f0b",
+  "integration_base": "55ff4b6493f8cc21bb9f54470fcd75b868c65f0b",
+  "source_blobs": {
+    "collector": "a28f8d3516715679811800718c81f27d472eacb2",
+    "cli": "9eae51848ce3b285e446cc3278465b55063804e6",
+    "tests": "2d294fa292290addbce8e271c7ef92efab53c720",
+    "registry": "ef6b858426a9a6b2b8a07e83b7ca66d397cf525e",
+    "setup": "3063eef73d18cd2f380ae61a29c3f0c824597630",
+    "launcher": "1b84fd9a5cf495ffcbb082cf2e3cf03e8a0bf6d2"
+  },
+  "host_tests": {
+    "passed": 8,
+    "actual_local_git_operations": true,
+    "controls": [
+      "locked commit not HEAD or dirty working tree",
+      "exact shallow fetch from local Git remote",
+      "verified cache reuse",
+      "offline missing source",
+      "corrupted cache",
+      "archive digest mismatch",
+      "existing output not replaced",
+      "invalid selection and local overrides"
+    ]
+  },
+  "actual_collection": {
+    "all": {
+      "sources": 21,
+      "all_verified_cache": true,
+      "zip_bytes": 258990538,
+      "exit_code": 0
+    },
+    "core_plus_lks": {
+      "sources": 8,
+      "all_verified_cache": true,
+      "zip_bytes": 17920246,
+      "exit_code": 0
+    }
+  },
+  "actual_setup": {
+    "exit_code": 0,
+    "verified_members": 8,
+    "workspace_path_contains_spaces": true,
+    "optional_source": "LKS_Baker"
+  },
+  "lks_probe": {
+    "exit_code": 0,
+    "all_pass": true,
+    "scope": "CPU map operations; no addon registration"
+  },
+  "runtime_regression": {
+    "blender": "4.5.17 LTS 2f5ec98689b8",
+    "fixture": "examples/panel-ao-moving.json",
+    "exit_code": 0,
+    "review_exit_code": 0,
+    "actual_reimported_beauty_and_ao_inspected": true,
+    "triangles": 376,
+    "coverage": {
+      "expected": 198216,
+      "hits": 198216,
+      "missing": 0
+    },
+    "ao": {
+      "previous_hits": 198218,
+      "ao_hits": 198218,
+      "lost": 0,
+      "gained": 0
+    },
+    "embedded_images": 3,
+    "uv0_overlap_pairs": 0,
+    "uv1_overlap_pairs": 0,
+    "glb_sha256": "5ba15f15ecfc016b4ba410a8e3d64ce97fdf5517a6304df2d9255c1dc256d1a6",
+    "glb_and_albedo_normal_orm_byte_identical_to_previous_workspace_fixture": true
+  },
+  "limitations": [
+    "Actual external Git fetch was not tested because direct DNS resolution failed. Authentic pinned snapshot bytes were obtained from the existing local acquisition archive; local Git fetch/export tested with a synthetic repository.",
+    "Exact byte reproduction depends on Git/zlib and archive configuration; mismatched archive bytes are rejected. No new pins were introduced.",
+    "Native/UV backend builds and full historical qualification not rerun.",
+    "No independent-agent qualification or new generated assets committed."
+  ]
+}

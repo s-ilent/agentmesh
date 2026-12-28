@@ -201,3 +201,5 @@ For agents starting separate processes, use `python am.py --workspace /path/to/w
 Before choosing an upstream addon for a task, run `python am.py --workspace ./workspace probe OUT --blender /path/to/blender --toolkit NAME` if you need a fresh operation check. `doctor` checks source presence, not successful operations. Read the scope in `probe.json`; registration, skipped backends and rejected operations are not blanket qualification.
 
 If a needed optional toolkit is absent, use `python am.py extend acquisition.zip ./workspace NAME` rather than provisioning everything again. Probe the added toolkit separately; extension only installs verified source.
+
+If no acquisition ZIP is available, use `python am.py sources collect acquisition.zip --cache ./source-cache --fetch` to attempt exact locked Git exports, or collect offline from individually verified snapshots. Keep the cache for retries; never change the pins to bypass a digest mismatch. See [source collection](docs/SETUP.md#collect-an-acquisition-zip-from-pinned-sources).

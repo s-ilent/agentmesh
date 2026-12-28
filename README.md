@@ -107,3 +107,5 @@ Run `python am.py --workspace ./workspace probe ./toolkit-probe --blender /path/
 The normal setup already contains the pinned Simple Collider CoACD executable. On Linux x86-64, use `python am.py --workspace ./workspace coacd-collision mesh.json ./colliders` for approximate convex hulls. See [CoACD guide](docs/COACD.md).
 
 Add optional pinned sources to an existing workspace with `python am.py extend acquisition.zip ./workspace NAME [NAME ...]`. See [additive setup](docs/SETUP.md#add-optional-toolkits-to-an-existing-workspace).
+
+Prepare the pinned source ZIP using `python am.py sources collect acquisition.zip --cache ./source-cache --fetch` (network opt-in) or an offline verified cache. See [source collection](docs/SETUP.md#collect-an-acquisition-zip-from-pinned-sources).

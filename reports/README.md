@@ -28,3 +28,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-coacd-cli.json`: actual native executable, planar and curved collision fixtures, sampled clearance/containment and rejection controls.
 
 - `qualification-workspace-extension.json`: actual incremental LKS Baker setup, unchanged existing files, eight host tests and full pinned LKS CPU probe.
+
+- `qualification-source-collection.json`: exact pinned archive collection, local Git controls, fresh offline setup, actual LKS probe and existing AO runtime regression. Live upstream fetch not exercised.

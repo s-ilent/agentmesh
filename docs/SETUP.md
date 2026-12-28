@@ -146,3 +146,58 @@ was a no-op. The existing full LKS CPU smoke fixture passed through
 the workspace probe, including eight registry map methods, height HBAO,
 and normal conversion/filter controls. The 49-touching-label blur
 limitation remains. See [receipt](../reports/qualification-workspace-extension.json).
+
+## Collect an acquisition ZIP from pinned sources
+
+You can now prepare the source input without retaining the original
+monolithic acquisition archive. On a host with Git and network access:
+
+```sh
+python am.py sources collect acquisition.zip LKS_Baker --cache ./source-cache --fetch
+python am.py setup acquisition.zip ./workspace --extra-toolkit LKS_Baker
+```
+
+The default profile is `core` (the pipeline, five construction sources,
+and UV Toolkit). Positional toolkit names add sources. Use `--profile
+native` for the core plus Manifold and meshoptimizer, `--profile all` for
+the full registry, or `--profile selected` with explicit names for a
+small optional-source extension bundle. Without `--fetch`, collection
+is offline. A cache contains individual pinned tar.gz files, named
+exactly as in the registry. Existing verified snapshots can be copied
+from the original acquisition archive into this cache. Alternatively,
+repeat `--local-git NAME=PATH` to export from trusted existing Git
+repositories containing the locked commits.
+
+For a missing source with `--fetch`, Git fetches the locked commit into
+a temporary repository. Collection exports that commit (not HEAD or
+working-tree changes) with the original name prefix and gzip level,
+then checks both archive length and SHA-256 against the existing lock.
+No third-party code is executed, no pins are changed, and the output ZIP
+is published only after the selected snapshots pass the existing verifier.
+The output and cached snapshots are never silently overwritten. A
+failed request may leave individual, already verified cache members,
+which are useful for retrying. The output filesystem must support hard
+links for publication without replacement.
+
+Compressed archive bytes can depend on Git/zlib versions or upstream
+archive attributes. A mismatch is an explicit failure, not permission
+to accept different bytes or update a lock. Use the original verified
+snapshot in that case. Git system/global config is disabled for the
+collection subprocess, so authentication/proxy settings in those files
+are not used. This is not an acquisition route for private repositories
+or a sandbox for untrusted local Git configuration. The separate UV
+artifact bundle and host Python wheelhouse are unchanged.
+
+Verify a subset by passing the names it contains to
+`python am.py sources verify acquisition.zip NAME [NAME ...]`;
+verification with no names expects all registry entries. Setup checks
+the sources it actually requires. Collection does not imply backend
+execution qualification.
+
+The standalone regression assembled all 21 actual pinned snapshots
+from a verified cache, then provisioned a fresh workspace from the
+eight-source core-plus-LKS bundle. The existing AO panel build and
+LKS CPU-map probe passed. Local Git export and exact-commit fetch
+were tested using a local repository fixture, not live upstream
+network access. Direct HTTPS Git fetching could not be exercised
+in the test environment. See the [collection receipt](../reports/qualification-source-collection.json).
