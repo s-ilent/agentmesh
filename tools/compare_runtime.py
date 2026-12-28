@@ -16,6 +16,8 @@ def main():
     p.add_argument("after", type=Path)
     p.add_argument("--allow-image", action="append", default=[], metavar="NAME=RGB",
                    help="Permit edits to only these channels of an exact embedded image name")
+    p.add_argument("--mask-image", action="append", default=[], metavar="NAME=PNG",
+                   help="Restrict allowed image edits to white pixels of a binary PNG mask")
     p.add_argument("--allow-ao", action="store_true",
                    help="Permit ORM red edits and valid shared AO binding")
     p.add_argument("--report", type=Path, help="Write a new JSON receipt (never replace)")
@@ -26,8 +28,15 @@ def main():
         if not sep or not name or not channels or name in allowed:
             p.error("Use unique --allow-image NAME=CHANNELS")
         allowed[name] = channels
+    masks = {}
+    for entry in a.mask_image:
+        name, sep, path = entry.partition("=")
+        if not sep or not name or not path or name in masks:
+            p.error("Use unique --mask-image NAME=PNG")
+        masks[name] = Path(path)
     try:
-        report = compare_runtime(a.before, a.after, allow_images=allowed, allow_ao=a.allow_ao)
+        report = compare_runtime(a.before, a.after, allow_images=allowed, allow_ao=a.allow_ao,
+                                 image_masks=masks)
     except (OSError, ValueError, KeyError, IndexError, TypeError, struct.error) as exc:
         report = {"schema": 1, "passed": False, "error": str(exc),
                   "before": str(a.before), "after": str(a.after)}

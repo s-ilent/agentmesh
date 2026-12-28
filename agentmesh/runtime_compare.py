@@ -174,13 +174,40 @@ def _image_diff(a, b):
     return diff
 
 
-def compare_runtime(before, after, *, allow_images=None, allow_ao=False):
+def _read_mask(path, shape):
+    """Explicit top-left binary permission mask; never infer from a diff."""
+    raw = Path(path).read_bytes()
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.format != "PNG" or im.mode not in ("1", "L") or getattr(im, "n_frames", 1) != 1:
+            raise ValueError("Expected a single-frame binary grayscale PNG mask")
+        if im.size != (shape[1], shape[0]):
+            raise ValueError("Permission mask dimensions differ from image")
+        values = np.asarray(im.convert("L"))
+    if np.any((values != 0) & (values != 255)):
+        raise ValueError("Permission mask must contain only black and white")
+    mask = values == 255
+    if not mask.any():
+        raise ValueError("Permission mask is empty")
+    return mask, {"sha256": _digest(raw), "size": [shape[1], shape[0]],
+                  "allowed_pixels": int(mask.sum())}
+
+
+def _change_bounds(changed):
+    ys, xs = np.where(changed)
+    if not len(xs):
+        return None
+    return [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
+
+
+def compare_runtime(before, after, *, allow_images=None, allow_ao=False, image_masks=None):
     """Compare finished static GLBs, with optional explicit image-channel exceptions.
 
     Without exceptions all image bytes must match. Allowed image edits use
     exact image names and RGB(A) channel strings; metadata and every other
     channel remain unchanged. AO permits only a new/revised binding sharing
     the candidate ORM texture, UV set and transform, and its red-channel edit.
+    image_masks maps image names to independent binary PNG permission masks.
+    A mask restricts existing channel permissions; it never grants permission.
     """
     a, b = _snapshot(before), _snapshot(after)
     allowed = dict(allow_images or {})
@@ -189,6 +216,9 @@ def compare_runtime(before, after, *, allow_images=None, allow_ao=False):
     if set(allowed) - (set(a["images"]) & set(b["images"])):
         raise ValueError("Allowed image name does not exist in both exports")
 
+    masks = dict(image_masks or {})
+    if set(masks) - (set(a["images"]) & set(b["images"])):
+        raise ValueError("Masked image name does not exist in both exports")
     issues = []
     checks = {}
     for key in ("scene", "asset", "accessors", "meshes", "textures", "samplers"):
@@ -245,6 +275,8 @@ def compare_runtime(before, after, *, allow_images=None, allow_ao=False):
         issues.append("material definitions or texture bindings differ")
     if set(a["images"]) != set(b["images"]):
         issues.append("image names/count differ")
+    if set(masks) - set(allowed):
+        raise ValueError("Permission mask requires an explicit image-channel or valid AO allowance")
     images = {}
     for name in sorted(set(a["images"]) & set(b["images"])):
         diff = _image_diff(a["images"][name], b["images"][name])
@@ -255,6 +287,23 @@ def compare_runtime(before, after, *, allow_images=None, allow_ao=False):
         permitted = diff["encoded_equal"] and diff["metadata_equal"]
         if channels and diff["metadata_equal"] and diff["changed_channels"] is not None:
             permitted = all(k in channels or count == 0 for k, count in diff["changed_channels"].items())
+        if name in masks:
+            x, y = a["images"][name]["pixels"], b["images"][name]["pixels"]
+            mask, evidence = _read_mask(masks[name], x.shape)
+            if diff["changed_channels"] is not None:
+                changed = x != y
+                outside = changed & ~mask[..., None]
+                evidence["outside_changed_channels"] = {
+                    k: int(np.count_nonzero(outside[..., i]))
+                    for i, k in enumerate(a["images"][name]["mode"])}
+                evidence["outside_changed_pixels"] = int(np.any(outside, axis=2).sum())
+                evidence["changed_bounds_xyxy"] = _change_bounds(np.any(changed, axis=2))
+                if evidence["outside_changed_pixels"]:
+                    permitted = False
+                    issues.append(f"image {name!r}: pixels changed outside permission mask")
+            else:
+                permitted = False
+            diff["permission_mask"] = evidence
         diff["allowed_channels"] = channels
         diff["accepted"] = permitted
         images[name] = diff

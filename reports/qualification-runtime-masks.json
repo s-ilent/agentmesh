@@ -1,0 +1,80 @@
+{
+  "scope": "Local image-channel preservation masks, host comparison of existing standalone AO exports",
+  "base_commit": "9db861497dadfe04003c415135bd37e9d0909eae",
+  "tested_blobs": {
+    "agentmesh/runtime_compare.py": "09c649e8703457036d57c7c0723aa536496ab40f",
+    "tools/compare_runtime.py": "c8a7987ddefb9d0af08000df918718f01d9e2338",
+    "tests/test_runtime_compare.py": "c01e5b127cdbf0d9ec5ecd348c2c94f34b0bcde8"
+  },
+  "host_tests": {
+    "total": 15,
+    "passed": 15,
+    "new_mask_tests": 4
+  },
+  "actual_fixture": {
+    "resolution": [
+      512,
+      512
+    ],
+    "baseline": "panel-ao-isolated",
+    "mask_source": "Original stage chart ownership and measured coverage, standard 12px padding; independently selected non-dial charts",
+    "allowed_chart_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      24
+    ],
+    "protected_dial_chart_ids": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "allowed_pixels": 226716,
+    "protected_dial_pixels": 9035,
+    "protected_background_pixels": 26393,
+    "mask_sha256": "273d2bb9852fbcdfc9d2bd6c29058bb46f31f30501c7faef4ed8aa1e558dd238",
+    "moving": {
+      "passed": true,
+      "changed_channels": {
+        "R": 22712,
+        "G": 0,
+        "B": 0
+      },
+      "outside_changed_pixels": 0,
+      "exit_code": 0
+    },
+    "rigid": {
+      "passed": false,
+      "changed_channels": {
+        "R": 32168,
+        "G": 0,
+        "B": 0
+      },
+      "outside_changed_pixels": 6305,
+      "exit_code": 2
+    }
+  },
+  "limitations": [
+    "Existing baked fixtures reused; no new Blender build/render.",
+    "Pixel audit at source resolution; not a mip/filter appearance or visual approval.",
+    "Explicit caller-supplied permission mask; no inferred safe region.",
+    "No independent-agent qualification."
+  ]
+}

@@ -148,6 +148,61 @@ class RuntimeCompareTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.compare()
 
+    def mask(self, values):
+        path = Path(self.temp.name) / "permission.png"
+        Image.fromarray(np.asarray(values, dtype=np.uint8)).save(path)
+        return path
+
+    def edit_pixel(self, slot, x, y, channel, value):
+        with Image.open(io.BytesIO(self.payloads[slot])) as im:
+            pixels = np.array(im)
+        pixels[y, x, channel] = value
+        buf = io.BytesIO()
+        Image.fromarray(pixels).save(buf, format="PNG")
+        self.payloads[slot] = buf.getvalue()
+
+    def test_local_permission_mask(self):
+        region = np.zeros((4, 4), np.uint8)
+        region[1, 2] = 255
+        mask = self.mask(region)
+        self.edit_pixel(4, 2, 1, 0, 200)
+        r = self.compare(allow_images={"albedo": "R"}, image_masks={"albedo": mask})
+        self.assertTrue(r["passed"])
+        evidence = r["images"]["albedo"]["permission_mask"]
+        self.assertEqual(evidence["allowed_pixels"], 1)
+        self.assertEqual(evidence["outside_changed_pixels"], 0)
+        self.assertEqual(evidence["changed_bounds_xyxy"], [2, 1, 3, 2])
+        self.edit_pixel(4, 1, 2, 0, 200)
+        r = self.compare(allow_images={"albedo": "R"}, image_masks={"albedo": mask})
+        self.assertFalse(r["passed"])
+        self.assertEqual(r["images"]["albedo"]["permission_mask"]["outside_changed_channels"]["R"], 1)
+
+    def test_mask_does_not_expand_channel_permission(self):
+        mask = self.mask(np.full((4, 4), 255))
+        self.edit_pixel(4, 0, 0, 1, 200)
+        self.assertFalse(self.compare(allow_images={"albedo": "R"}, image_masks={"albedo": mask})["passed"])
+        with self.assertRaises(ValueError):
+            self.compare(image_masks={"albedo": mask})
+        with self.assertRaises(ValueError):
+            self.compare(image_masks={"missing": mask})
+
+    def test_ao_mask_restricts_red_exception(self):
+        region = np.zeros((4, 4), np.uint8)
+        region[0, 0] = 255
+        mask = self.mask(region)
+        self.doc["materials"][0]["occlusionTexture"] = {"index": 2}
+        self.edit_pixel(6, 0, 0, 0, 100)
+        self.assertTrue(self.compare(allow_ao=True, image_masks={"orm": mask})["passed"])
+        self.edit_pixel(6, 0, 1, 0, 100)
+        self.assertFalse(self.compare(allow_ao=True, image_masks={"orm": mask})["passed"])
+
+    def test_invalid_masks_fail_closed(self):
+        for values in (np.zeros((4, 4)), np.full((4, 4), 128), np.full((3, 4), 255), np.full((4, 4, 3), 255)):
+            with self.subTest(shape=values.shape, value=values.flat[0]):
+                mask = self.mask(values)
+                with self.assertRaises(ValueError):
+                    self.compare(allow_images={"albedo": "RGB"}, image_masks={"albedo": mask})
+
     def test_unapproved_image_name(self):
         with self.assertRaises(ValueError):
             self.compare(allow_images={"missing":"R"})

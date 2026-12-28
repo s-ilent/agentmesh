@@ -32,3 +32,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-source-collection.json`: exact pinned archive collection, local Git controls, fresh offline setup, actual LKS probe and existing AO runtime regression. Live upstream fetch not exercised.
 
 - `qualification-runtime-compare.json`: eleven host tests and preservation comparison of existing standalone panel GLBs.
+
+- `qualification-runtime-masks.json`: scoped image-channel mask verification with existing standalone AO exports and 15 host tests.
