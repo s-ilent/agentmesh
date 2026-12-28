@@ -1,0 +1,113 @@
+{
+  "scope": "Fresh standalone focused AO runner regression on Blender 4.5.17 LTS; no project checkout or production assets.",
+  "base_commit": "2c4881564593c8ad5195ef176f0bf0a762b946a6",
+  "environment": {
+    "blender": "4.5.17 LTS 2f5ec98689b8",
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "shapely": "2.1.2",
+    "trimesh": "4.11.1",
+    "Pillow": "12.3.0",
+    "pipeline_archive_sha256": "ae3e4c3c4758600d268950e2ca4d3e0e6cc1061ee762340add6502f9d95c1605"
+  },
+  "command": "python am.py qualify ./qualification-ao --suite ao --blender /path/to/blender --timeout 240",
+  "checks": [
+    {
+      "name": "doctor",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 14.553
+    },
+    {
+      "name": "test_orm",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 6.276
+    },
+    {
+      "name": "full-panel-module",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 13.049
+    },
+    {
+      "name": "full-panel-ao-isolated",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 16.734
+    },
+    {
+      "name": "full-panel-ao-moving",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 17.158
+    },
+    {
+      "name": "full-panel-ao-rigid",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 18.433
+    },
+    {
+      "name": "compare-ao",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 6.176
+    },
+    {
+      "name": "direct-ao",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 0.819
+    },
+    {
+      "name": "review-ao",
+      "exit_code": 0,
+      "passes": true,
+      "elapsed_s": 11.231
+    }
+  ],
+  "all_pass": true,
+  "not_run": [],
+  "fixture": {
+    "runtime_triangles": 376,
+    "occupied_centres": 198216,
+    "misses": 0,
+    "ao_hits": 198218,
+    "lost": 0,
+    "gained": 0,
+    "geometry_accessors_equal": true,
+    "other_pbr_channels_equal": true,
+    "embedded_images": 3,
+    "dial_texels": 5181,
+    "moving_dial_identical_to_isolated": true,
+    "rigid_dial_darkened": 3758,
+    "review_beauty_and_ao_rendered_and_inspected": true
+  },
+  "direct_pairs": {
+    "hit_count": 5504,
+    "rigid_darker_count": 960,
+    "restored_materials_visibility": true,
+    "generated_pixels_survived": true
+  },
+  "negative_control": {
+    "missing_pipeline_exit_code": 2,
+    "doctor_failed": true,
+    "remaining_checks_not_run": 8
+  },
+  "host_orchestration_tests": {
+    "passed": 6,
+    "scope": "Mocked orchestration success and failure controls, distinct from actual Blender execution."
+  },
+  "source_verification": {
+    "runner": "00b54c7598b962d3f53a4ca219c92145114ba62d",
+    "host_tests": "a1409569aeabac1bfe02e426c1195edf647ec55c",
+    "note": "The successful run preceded addition of the three new host checks to the default suite and an improved missing-Blender CLI message; the focused AO plan and execution logic are unchanged. The final runner also passed the actual missing-pipeline control. Relevant 108 source/fixture file fingerprints matched the public base."
+  },
+  "limitations": [
+    "No full default or optional-native solver suite rerun.",
+    "Not independent-agent qualification or Unity validation.",
+    "No generated outputs committed."
+  ]
+}

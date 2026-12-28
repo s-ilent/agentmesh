@@ -73,3 +73,21 @@ for the selected regression suite. Historical evidence is not fresh qualificatio
 Retain useful APIs. Prefer established upstream implementations to new algorithms.
 Third-party components retain their respective licenses. This repository is licensed
 under the included GPL-3.0 license.
+
+## Focused AO regression
+
+After provisioning the upstream pipeline and host requirements, run:
+
+```sh
+python am.py qualify ./qualification-ao --suite ao --blender /path/to/blender
+```
+
+Use a fresh output directory. This suite checks the pipeline path and Blender
+first, then runs the four standalone builds, compares their exported geometry,
+existing maps and AO groups, checks direct paired baking and saved image
+persistence, and renders the actual rigid export. It stops on failure;
+`qualification.json` lists unsuccessful and unexecuted checks. Each step
+has a log, and expected output files must exist and be nonempty. A successful
+process exit alone is insufficient. Increase `--timeout` (seconds per step)
+for slower hosts. This is a targeted regression, not full historical or
+independent-agent qualification.

@@ -193,3 +193,5 @@ For generated image pixels changed in Blender, call
 `agentmesh.occlusion.persist_generated_image(image)` and reopen the review
 scene to check the image before evaluating the model. Ensure a real user or
 fake user keeps the packed image alive.
+
+For a complete focused packed-AO regression, run `python am.py qualify ./qualification-ao --suite ao --blender /path/to/blender` after provisioning the pipeline. Use a fresh output directory. Inspect qualification.json and per-step logs; this suite includes the rendered exported fixture, not just a successful import.

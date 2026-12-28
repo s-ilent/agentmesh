@@ -14,24 +14,66 @@ for _dir in (_ROOT, _ROOT / "tools", _ROOT / "tests"):
 import argparse,json,os,subprocess,sys,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-HOST=["test_polyhedral_roofs.py","test_orthogonal_collision.py","test_collision_deform.py",
+HOST=["test_acquisition.py","test_orm.py","test_qualification_runner.py","test_polyhedral_roofs.py","test_orthogonal_collision.py","test_collision_deform.py",
       "test_cad_spatial_profiles.py","test_softgoods_roof_trim.py","test_multiview_tiles.py","test_topology_texture.py","test_surface_registration.py","test_surfacing.py","test_patch_deform.py","test_registration.py","test_nonrigid.py","test_pose_fit.py","test_corrective.py","test_modules.py","test_components.py","test_visual_compare.py","test_photo_review.py","test_photo_search.py"]
 BLENDER=["test_construction_api.py","test_model_authoring.py","test_mesh_inspect.py","test_mesh_patterns.py",
          "test_softgoods_blender.py","test_correspondence_fitting.py","test_cloth_drape.py","test_surface_editing.py","test_subdivision.py","test_patch_deform_blender.py","test_normal_audit.py","test_refine.py","test_recess_detail.py","test_rounded_refine.py","test_belt_detail.py"]
-def run(out,blender=None,*,bake=False,timeout=180,native=False):
+def ao_plan(out,blender,python):
+    """Existing standalone AO regressions, ordered by dependencies."""
+    test=_ROOT/"tests"
+    b=[str(blender),"-b","-t","4","--python-exit-code","1","-P"]
+    steps=[
+        ("doctor",[*python,str(HERE/"agentmesh_doctor.py"),"--blender",str(blender),
+                   "--require","pipeline","--report",str(out/"doctor.json")],["doctor.json"]),
+        ("test_orm",[*python,str(test/"test_orm.py")],[]),
+    ]
+    for name in ("panel-module","panel-ao-isolated","panel-ao-moving","panel-ao-rigid"):
+        steps.append(("full-"+name,[*python,str(HERE/"build_game_asset.py"),
+                      str(_ROOT/"examples"/(name+".json")),str(out/name),
+                      "--blender",str(blender)],
+                      [f"{name}/asset-report.json",f"{name}/runtime.glb"]))
+    steps.extend([
+        ("compare-ao",[*python,str(test/"test_occlusion_release.py"),str(out)],[]),
+        ("direct-ao",[*b,str(test/"test_grouped_occlusion_blender.py"),"--",str(out/"direct")],
+         ["direct/report.json"]),
+        ("review-ao",[*b,str(test/"review_occlusion_blender.py"),"--",str(out/"panel-ao-rigid")],
+         ["panel-ao-rigid/review_beauty.png","panel-ao-rigid/review_ao.png"]),
+    ])
+    return steps
+
+def run(out,blender=None,*,bake=False,timeout=180,native=False,suite="default"):
+    if suite not in ("default","ao"):raise ValueError("Unknown qualification suite")
+    if suite=="ao" and (not blender or native):raise ValueError("AO suite requires Blender, not --native")
+    if timeout<=0:raise ValueError("Invalid timeout")
     out=Path(out).resolve();out.mkdir(parents=True,exist_ok=False)
     env=os.environ.copy();env.pop("LD_PRELOAD",None)
     checks=[]
     python=[sys.executable]+(["-S"] if sys.flags.no_site else [])
-    def execute(name,cmd):
+    def execute(name,cmd,artifacts=()):
         start=time.monotonic();log=out/(name+".log")
         with log.open("w") as stream:
             try:
                 p=subprocess.run(cmd,cwd=_ROOT,env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=timeout)
                 code=p.returncode
-            except subprocess.TimeoutExpired:code=-1
-        r=dict(name=name,exit_code=code,passes=code==0,elapsed_s=round(time.monotonic()-start,3),log=log.name)
+            except subprocess.TimeoutExpired:
+                code=-1;stream.write("\nQualification command timed out.\n")
+            except OSError as exc:
+                code=-2;stream.write(f"\nCould not start qualification command: {exc}\n")
+        missing=[str(p) for p in artifacts if not (out/p).is_file() or (out/p).stat().st_size==0]
+        r=dict(name=name,exit_code=code,passes=code==0 and not missing,elapsed_s=round(time.monotonic()-start,3),log=log.name)
+        if missing:r["missing_artifacts"]=missing
         checks.append(r);print(json.dumps(r),flush=True)
+        return r["passes"]
+    if suite=="ao":
+        steps=ao_plan(out,blender,python)
+        for name,cmd,artifacts in steps:
+            if not execute(name,cmd,artifacts):break
+        result=dict(suite="ao",checks=checks,all_pass=len(checks)==len(steps) and all(x["passes"] for x in checks),
+                    not_run=[name for name,_,_ in steps[len(checks):]],
+                    blender_requested=True,full_bakes_requested=True,native_requested=False,
+                    all_historical_tests=False,independent_agent_qualification=False)
+        (out/"qualification.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+        return result
     execute("doctor",[*python,str(HERE/"agentmesh_doctor.py"),*(["--blender",str(blender)] if blender else [])])
     for script in HOST:execute(Path(script).stem,[*python,str(_ROOT/"tests"/script)])
     if blender:
@@ -61,8 +103,8 @@ def run(out,blender=None,*,bake=False,timeout=180,native=False):
     return result
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("out",type=Path);p.add_argument("--blender")
-    p.add_argument("--native",action="store_true",help="Also test the provisioned meshoptimizer backend");p.add_argument("--bake",action="store_true");p.add_argument("--timeout",type=int,default=180);a=p.parse_args()
-    if (a.bake or a.native) and not a.blender:raise ValueError("--bake/--native requires --blender")
+    p.add_argument("--suite",choices=("default","ao"),default="default",help="Run the legacy selected suite or the focused standalone AO regression");p.add_argument("--native",action="store_true",help="Also test the provisioned meshoptimizer backend");p.add_argument("--bake",action="store_true");p.add_argument("--timeout",type=int,default=180);a=p.parse_args()
+    if (a.bake or a.native or a.suite=="ao") and not a.blender:raise ValueError("--bake/--native/--suite ao requires --blender")
     if a.timeout<=0:raise ValueError("Invalid timeout")
-    r=run(a.out,a.blender,bake=a.bake,timeout=a.timeout,native=a.native)
+    r=run(a.out,a.blender,bake=a.bake,timeout=a.timeout,native=a.native,suite=a.suite)
     if not r["all_pass"]:raise SystemExit(2)

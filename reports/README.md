@@ -16,3 +16,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-direct-toolkits.json`: fresh offline setup, direct upstream APIs and UV Toolkit negative packing control.
 
 - `qualification-retopo-material.json`: direct CurioMesh agent API and Ucupaint masked PBR layer/bake-target fixtures.
+
+- `qualification-ao-runner.json`: fresh standalone focused-runner execution and missing-pipeline control, plus host orchestration tests.

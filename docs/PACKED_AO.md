@@ -98,3 +98,21 @@ This is not independent-agent qualification, Unity/VRChat integration,
 or a full fresh run of every historical optional solver test. AO stages
 are deliberately rejected by post-bake chart-reuse candidates until
 AO-aware chart identity is supported. Repack before baking instead.
+
+## Focused AO regression
+
+After provisioning the upstream pipeline and host requirements, run:
+
+```sh
+python am.py qualify ./qualification-ao --suite ao --blender /path/to/blender
+```
+
+Use a fresh output directory. This suite checks the pipeline path and Blender
+first, then runs the four standalone builds, compares their exported geometry,
+existing maps and AO groups, checks direct paired baking and saved image
+persistence, and renders the actual rigid export. It stops on failure;
+`qualification.json` lists unsuccessful and unexecuted checks. Each step
+has a log, and expected output files must exist and be nonempty. A successful
+process exit alone is insufficient. Increase `--timeout` (seconds per step)
+for slower hosts. This is a targeted regression, not full historical or
+independent-agent qualification.
