@@ -1,0 +1,77 @@
+{
+  "scope": "Standalone additive source provisioning and actual pinned LKS Baker host probe",
+  "tested_base": "dd9104b7d9a1d1dabce7ba5b749dd0f951fce88c",
+  "integration_base": "3fca5169804069791951a973dff74246ecc472c9",
+  "source_blobs": {
+    "extension": "e3a3b6f79ded323e20112e1e9fd1c2f2ce460e8e",
+    "cli": "1b84fd9a5cf495ffcbb082cf2e3cf03e8a0bf6d2",
+    "tests": "474e889c0f910f4b189c51afbcf277c8ffcd882d",
+    "registry": "ef6b858426a9a6b2b8a07e83b7ca66d397cf525e",
+    "probe": "bddfeadc109dadcf1a883ccd9d2e1f3f365c3711",
+    "lks_fixture": "8a36027322fbadca3e3767443a287f90221c5a68"
+  },
+  "actual_extension": {
+    "archive": "LKS_Baker-4d55ac76053e.tar.gz",
+    "sha256": "ad5ed84c601bc76133044d7d2285f6a78a70fb397f93237c72186d7985b11f59",
+    "bytes": 636112,
+    "existing_toolkits": [
+      "uv-toolkit",
+      "CurioMesh",
+      "ucupaint"
+    ],
+    "added": [
+      "LKS_Baker"
+    ],
+    "exit_code": 0,
+    "preexisting_noninventory_files": 1785,
+    "sha256_size_mtime_unchanged": true,
+    "repeat_added": [],
+    "repeat_already_provisioned": [
+      "LKS_Baker"
+    ],
+    "repeat_inventory_bytes_unchanged": true
+  },
+  "host_tests": {
+    "passed": 8,
+    "controls": [
+      "add multiple and repeat",
+      "digest mismatch",
+      "path conflict",
+      "stale pin",
+      "inventory disagreement",
+      "writer lock",
+      "receipt write rollback",
+      "incomplete source"
+    ]
+  },
+  "lks_probe": {
+    "all_pass": true,
+    "exit_code": 0,
+    "registry_entries": 39,
+    "valid_texels": 7600,
+    "methods": [
+      "uv_island_from_mesh",
+      "group_id_raster",
+      "wireframe_uv_raster",
+      "normal_cavity",
+      "soft_curvature",
+      "convexity_from_curvature",
+      "cavity_from_curvature",
+      "normal_object_from_tangent"
+    ],
+    "height_hbao_min": 0.6869164705276489,
+    "normal_flip_roundtrip": true,
+    "two_island_blur": "pass",
+    "touching_49_labels_max_error": 0.6170079708099365,
+    "touching_49_labels": "rejected",
+    "source_mesh_arrays_preserved": true,
+    "shadowing_module_rejected": true
+  },
+  "integration": "Concurrent CoACD command retained; merged CLI tested with repeated extension.",
+  "limitations": [
+    "Source-only extension; no native or UV binary build.",
+    "No cryptographic audit of preexisting extracted source trees.",
+    "Rollback covers ordinary exceptions, not crash-safe multi-file transactions.",
+    "No Blender addon registration, full historical suite, or independent-agent qualification."
+  ]
+}

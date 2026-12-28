@@ -199,3 +199,5 @@ For a complete focused packed-AO regression, run `python am.py qualify ./qualifi
 For agents starting separate processes, use `python am.py --workspace /path/to/workspace COMMAND ...` instead of sourcing env.sh each time. Custom Blender generators can run with `python am.py --workspace /path/to/workspace exec /path/to/blender -b --python-exit-code 1 -P generator.py`. See [workspace setup](docs/SETUP.md#run-directly-from-a-provisioned-workspace).
 
 Before choosing an upstream addon for a task, run `python am.py --workspace ./workspace probe OUT --blender /path/to/blender --toolkit NAME` if you need a fresh operation check. `doctor` checks source presence, not successful operations. Read the scope in `probe.json`; registration, skipped backends and rejected operations are not blanket qualification.
+
+If a needed optional toolkit is absent, use `python am.py extend acquisition.zip ./workspace NAME` rather than provisioning everything again. Probe the added toolkit separately; extension only installs verified source.

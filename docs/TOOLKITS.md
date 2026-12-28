@@ -156,3 +156,5 @@ in but its source was absent from this particular workspace and its
 execution through the new launcher was not rerun here. Use trusted
 sources only; process isolation is not a security sandbox.
 See [fresh probe receipt](../reports/qualification-toolkit-probe.json).
+
+The LKS Baker host probe has subsequently passed after adding the pinned source using the [workspace extension command](SETUP.md#add-optional-toolkits-to-an-existing-workspace). The original probe receipt remains historical; the fresh receipt is [here](../reports/qualification-workspace-extension.json). CPU methods only; addon registration and the rejected 49-label blur remain unchanged.

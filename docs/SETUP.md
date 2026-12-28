@@ -109,3 +109,40 @@ were not rerun.
 For the optional LKS Baker host map engine, add `--extra-toolkit LKS_Baker` to setup. See [LKS_BAKER.md](LKS_BAKER.md). This is direct CPU access, not Blender addon qualification.
 
 The native CoACD executable already shipped with Simple Collider is available on Linux x86-64 without --native or extra downloads. `doctor --require coacd-cli` checks its digest and executable path. See [COACD.md](COACD.md).
+
+## Add optional toolkits to an existing workspace
+
+Do not recreate a functioning workspace just to add an optional source.
+The new command uses the original pinned acquisition archive:
+
+```sh
+python am.py extend acquisition.zip ./workspace LKS_Baker
+python am.py --workspace ./workspace probe ./lks-probe --toolkit LKS_Baker
+```
+
+Multiple registry names are accepted. Existing recorded sources with
+matching pins are skipped; repeated requests do not rewrite inventories.
+New snapshots are verified and extracted into a temporary staging
+directory before moving them into the existing upstream directory.
+The setup and source inventories are updated with rollback on ordinary
+exceptions. Existing source contents, pipeline, compiled backends and
+environment scripts are untouched. A cooperating-writer lock rejects
+simultaneous extensions. The command refuses conflicting paths,
+mismatched source pins and inconsistent inventories instead of overlaying
+them.
+
+This is additive source provisioning, not a native/UV binary installer
+or an upgrade mechanism. It does not rehash all previously extracted
+files, install packages, or qualify operations. Use trusted workspaces
+and run the appropriate probe after extending. Do not move or modify
+the workspace concurrently. A process kill or power loss can leave
+a lock or incomplete inventories; inspect the workspace before retrying.
+For incompatible source pins, provision a separate fresh workspace.
+
+The standalone regression added the real pinned LKS Baker snapshot to
+an existing three-toolkit workspace. All 1,785 preexisting non-inventory
+files retained their bytes and modification times. A repeat request
+was a no-op. The existing full LKS CPU smoke fixture passed through
+the workspace probe, including eight registry map methods, height HBAO,
+and normal conversion/filter controls. The 49-touching-label blur
+limitation remains. See [receipt](../reports/qualification-workspace-extension.json).

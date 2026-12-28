@@ -26,3 +26,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-toolkit-probe.json`: independent-process execution of eight provisioned toolkit fixtures (seven operation checks and one registration check), legacy fixture and runner controls; LKS Baker absent in this workspace.
 
 - `qualification-coacd-cli.json`: actual native executable, planar and curved collision fixtures, sampled clearance/containment and rejection controls.
+
+- `qualification-workspace-extension.json`: actual incremental LKS Baker setup, unchanged existing files, eight host tests and full pinned LKS CPU probe.
