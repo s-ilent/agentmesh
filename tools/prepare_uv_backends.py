@@ -9,6 +9,7 @@ for _dir in (_ROOT, _ROOT / "tools", _ROOT / "tests"):
 
 import argparse,hashlib,io,json,tarfile,zipfile,subprocess,sys
 from pathlib import Path
+from acquisition import read_pinned
 
 def prepare(archive,dest):
     root=_ROOT;dest=Path(dest).resolve()
@@ -16,10 +17,17 @@ def prepare(archive,dest):
     dest.mkdir(parents=True,exist_ok=True)
     records=json.loads((root/'config/uv-backends-lock.json').read_text())
     with zipfile.ZipFile(archive) as z:
-        if json.loads(z.read('acquisition.json'))!=records:raise ValueError('Acquisition manifest differs from lock')
+        # The lock is authoritative, not the archive's own manifest. Check all
+        # required members before creating partial outputs.
+        missing = [r['name'] for r in records if not any(info.filename in
+                   ('quarantine/'+r['name'], 'upstream-snapshots/'+r['name'], r['name'])
+                   for info in z.infolist())]
+        if missing:
+            raise FileNotFoundError('UV backend bundle is incomplete; missing pinned members: '+', '.join(missing))
+        if 'acquisition.json' in z.namelist() and json.loads(z.read('acquisition.json'))!=records:
+            raise ValueError('Acquisition manifest differs from lock')
         for r in records:
-            b=z.read('quarantine/'+r['name'])
-            if hashlib.sha256(b).hexdigest()!=r['actual_sha256']:raise ValueError('Archive digest mismatch: '+r['name'])
+            b=read_pinned(z,r['name'],r['actual_sha256'])
             if r.get('sha256') and r['sha256']!=r['actual_sha256']:raise ValueError('Published digest mismatch')
             if r.get('commit'):
                 with tarfile.open(fileobj=io.BytesIO(b)) as t:

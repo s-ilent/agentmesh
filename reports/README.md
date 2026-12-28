@@ -10,3 +10,5 @@ Full logs and detailed reports are generated in the external output folder
 specified by the agent. They are not accumulated in the source distribution.
 
 - `qualification-0.46.0.json`: standalone packed AO qualification, including the no-AO baseline, three grouping controls, direct bake and generated-image persistence. Older qualification evidence remains historical.
+
+- `qualification-provisioning.json`: offline preparation, source inventory and functional smoke tests on the 0.45.6 base.

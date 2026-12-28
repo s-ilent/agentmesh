@@ -9,13 +9,12 @@ for _dir in (_ROOT, _ROOT / "tools", _ROOT / "tests"):
 
 import sys, zipfile, tarfile, io, hashlib
 from pathlib import Path
+from acquisition import read_pinned
 ARCHIVE="blender-asset-pipeline-6907ccf268e4.tar.gz"
 SHA256="ae3e4c3c4758600d268950e2ca4d3e0e6cc1061ee762340add6502f9d95c1605"
 source,dst=Path(sys.argv[1]),Path(sys.argv[2]).resolve()
 with zipfile.ZipFile(source) as z:
-    raw=z.read("quarantine/"+ARCHIVE)
-if hashlib.sha256(raw).hexdigest()!=SHA256:
-    raise RuntimeError("Upstream digest mismatch")
+    raw=read_pinned(z,ARCHIVE,SHA256)
 with tarfile.open(fileobj=io.BytesIO(raw),mode="r:gz") as t:
     for m in t:
         prefix="blender-asset-pipeline/src/pipeline/"

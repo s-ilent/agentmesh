@@ -1,0 +1,67 @@
+# Setup and upstream inventory
+
+Use a compatible isolated host Python environment (Python 3.12+ for safe
+tar extraction), Blender 4.5.17 LTS, and the pinned acquisition ZIP.
+The archive is user-supplied. No third-party archives, binaries or wheelhouse
+are distributed in this source repository. The registry records exact
+upstream commits, archive SHA-256 and sizes, observed license paths and
+submodule references; an empty license-path list is not redistribution permission.
+
+```sh
+python -m pip install -r config/requirements-host.txt
+python am.py sources list
+python am.py sources verify acquisition.zip
+python am.py setup acquisition.zip ./workspace --native
+source ./workspace/env.sh
+python am.py doctor --blender /path/to/blender --require pipeline --require construction --require manifold --require meshoptimizer
+```
+
+Use a fresh workspace. Setup verifies exact digests before extraction,
+supports quarantine/ and upstream-snapshots/ layouts, and writes local
+setup.json and env.sh. Without --native it provisions the pipeline and
+construction toolkits only. Native mode needs a C++ compiler, CMake and
+Ninja. No network fetch or global addon installation.
+
+| Backend | Current provisioning trial |
+|---|---|
+| Blender Asset Pipeline | Provisioned; full PBR fixture passed |
+| OmooNodes, BoltFactory, Tissue, Simple Collider, NodeToPython | Construction and round-trip fixtures passed |
+| Manifold, meshoptimizer | Offline compiled, native fixture and host audit passed |
+| Shapely, Trimesh, NumPy, SciPy, Pillow | Existing installed host dependencies |
+| CadQuery, OpenCV | Optional host dependencies, not requalified in this trial |
+| xatlas, uvunwrap, AutoUV | Separate pinned UV bundle required |
+| glTF Validator | Separately compiled npm module required |
+| Remaining upstream projects | Acquired sources only, not execution-qualified |
+
+To prepare the separate UV acquisition when available:
+```sh
+python am.py setup acquisition.zip ./workspace-with-uv --native --uv-archive uv-backends-acquired.zip
+```
+The UV lock requires all seven pinned artifacts. The main 21-source archive
+does not contain them. xatlas-python has two source gitlinks and is not a
+substitute for native xatlas or a built wheel. The new preflight names missing
+members; no silent fallback.
+
+For integration work:
+```sh
+python am.py sources unpack acquisition.zip ./new-sources CurioMesh uv-toolkit
+```
+Verify and unpack retains archive layout and license files. Use upstream
+APIs directly when useful. Source availability is not addon registration
+or execution certification.
+
+## Reproduce the setup checks
+
+```sh
+python tests/test_acquisition.py
+python tests/test_reference_detail_budget.py
+blender -b --factory-startup --python-exit-code 1 -P tests/test_construction.py -- ./construction-test
+blender -b --factory-startup --python-exit-code 1 -P tests/test_node_roundtrip.py -- ./construction-test/node_export/AgentMeshRepeat.zip
+blender -b --factory-startup --python-exit-code 1 -P tests/test_native.py -- ./native-test
+python tools/audit_native.py ./native-test
+python am.py build examples/panel-module.json ./panel-test --blender /path/to/blender
+```
+The setup trial used the 0.45.6 source base; the separately qualified 0.46.0
+AO changes are retained. Doctor checks explicit paths and host imports, not
+addon execution. A clean offline host wheelhouse, prebuilt distribution and
+remaining backend integrations are outstanding.

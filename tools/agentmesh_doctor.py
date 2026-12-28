@@ -10,7 +10,7 @@ _ROOT = _Path(__file__).resolve().parents[1]
 for _dir in (_ROOT, _ROOT / "tools", _ROOT / "tests"):
     if str(_dir) not in _sys.path: _sys.path.insert(0, str(_dir))
 
-import argparse,importlib,importlib.metadata,platform,sys,json,subprocess
+import argparse,importlib,importlib.metadata,platform,sys,json,subprocess,os,shutil
 from pathlib import Path
 
 MODULES={
@@ -25,6 +25,30 @@ MODULES={
  "coacd":("coacd","unqualified external backend candidate"),
  "py_straight_skeleton":("py_straight_skeleton","unqualified external backend candidate")
 }
+def backend_files():
+    """Check explicit dependency locations without importing arbitrary addon code."""
+    def files(var, relative=(), executable=False):
+        value = os.environ.get(var)
+        p = Path(value).expanduser() if value else None
+        missing = [r for r in relative if p is None or not (p / r).exists()]
+        present = bool(p and (p.is_dir() if relative else p.is_file()) and not missing)
+        if executable:
+            present = present and os.access(p, os.X_OK)
+        return {"env": var, "path": str(p) if p else None, "files_present": present,
+                "missing": missing, "execution_qualified": False}
+    return {
+        "pipeline": files("AGENTMESH_PIPELINE_SRC", ("pipeline/build.py", "pipeline/export.py")),
+        "construction": files("AGENTMESH_CONSTRUCTION_SRC", (
+            "OmooNodes/OmooNodes/src/omoonodes", "BoltFactory/BoltFactory/source",
+            "tissue/tissue", "simple_collider/simple_collider", "NodeToPython/NodeToPython/NodeToPython")),
+        "manifold": files("AGENTMESH_BOOLEAN", executable=True),
+        "meshoptimizer": files("AGENTMESH_MESHOPT"),
+        "xatlas": files("AGENTMESH_XATLAS", executable=True),
+        "gltf_validator": {**files("AGENTMESH_GLTF_VALIDATOR", ("package.json",)),
+                           "node": shutil.which("node")},
+    }
+
+
 def inspect(blender=None):
     data={}
     for module,(dist,role) in MODULES.items():
@@ -40,7 +64,7 @@ def inspect(blender=None):
     core=[k for k,v in MODULES.items() if v[1].startswith("core host")]
     ok=all(data[k]["importable"] for k in core) and data["shapely"].get("required_api",False)
     report=dict(python=sys.version.split()[0],executable=sys.executable,platform=platform.platform(),modules=data,core_host_ready=ok,
-                runtime_qualification=False,blender=None)
+                runtime_qualification=False,blender=None,backends=backend_files())
     if blender:
         try:
             p=subprocess.run([str(blender),"--version"],capture_output=True,text=True,timeout=20)
@@ -49,9 +73,10 @@ def inspect(blender=None):
         except Exception as e:report["blender"]={"path":str(blender),"error":str(e),"is_4_5":False}
     return report
 if __name__=="__main__":
-    p=argparse.ArgumentParser();p.add_argument("--blender");p.add_argument("--report",type=Path);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--blender");p.add_argument("--report",type=Path);p.add_argument("--require",action="append",choices=list(backend_files()),default=[]);a=p.parse_args()
     r=inspect(a.blender)
+    r["missing_required_backends"]=[name for name in a.require if not r["backends"][name]["files_present"] or name=="gltf_validator" and not r["backends"][name]["node"]]
     if a.report:
         with a.report.open("x") as f:json.dump(r,f,indent=2,allow_nan=False)
     print(json.dumps(r,indent=2,allow_nan=False))
-    if not r["core_host_ready"] or a.blender and not r["blender"]["is_4_5"]:raise SystemExit(2)
+    if not r["core_host_ready"] or r["missing_required_backends"] or a.blender and not r["blender"]["is_4_5"]:raise SystemExit(2)

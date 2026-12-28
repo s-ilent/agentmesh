@@ -1,0 +1,271 @@
+[
+  {
+    "name": "blender-asset-pipeline",
+    "upstream": "https://github.com/ruykin/blender-asset-pipeline",
+    "resolved_commit": "6907ccf268e47b8bb836de587e805affc168a7f6",
+    "archive": "blender-asset-pipeline-6907ccf268e4.tar.gz",
+    "archive_bytes": 6079048,
+    "archive_sha256": "ae3e4c3c4758600d268950e2ca4d3e0e6cc1061ee762340add6502f9d95c1605",
+    "license_paths": [
+      "LICENSE"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "geometry-script",
+    "upstream": "https://github.com/carson-katri/geometry-script",
+    "resolved_commit": "f6ce0ff59f0cd1f074a6022171c7c1fb8d8f7895",
+    "archive": "geometry-script-f6ce0ff59f0c.tar.gz",
+    "archive_bytes": 19868591,
+    "archive_sha256": "2311bd58d143734a5d19e71f5ab1cace46b324ba2b7c22e11b8b8de747145736",
+    "license_paths": [
+      "LICENSE"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "OmooNodes",
+    "upstream": "https://github.com/OmooLab/OmooNodes",
+    "resolved_commit": "119d82307cf9a51c205450314335cea08cc3b9fe",
+    "archive": "OmooNodes-119d82307cf9.tar.gz",
+    "archive_bytes": 404401,
+    "archive_sha256": "c6a28dc0f27e9e53334736d48c1ec3c4ee27b35ec6fdc0d1208c509bcd569a10",
+    "license_paths": [
+      "src/omoonodes/LICENSE",
+      "src/omoonodes/NOTICE.md"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "NodeToPython",
+    "upstream": "https://github.com/BrendanParmer/NodeToPython",
+    "resolved_commit": "8515dd0558f9838f225481a60e910bd18d5d2b75",
+    "archive": "NodeToPython-8515dd0558f9.tar.gz",
+    "archive_bytes": 4590179,
+    "archive_sha256": "df77212e1b72378ae52057cf1529c98e01052d5942946338c0296d3bfd0b23e5",
+    "license_paths": [
+      "LICENSE",
+      "NodeToPython/LICENSE",
+      "NodeToPython/export/license_templates.py"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "CAD_Sketcher",
+    "upstream": "https://github.com/hlorus/CAD_Sketcher",
+    "resolved_commit": "6cba5414f20b0f9852edc645fe12bd954d09425a",
+    "archive": "CAD_Sketcher-6cba5414f20b.tar.gz",
+    "archive_bytes": 22498293,
+    "archive_sha256": "d5a92e379a1ab896595f9d2f7d990d7890d3b96f6b1ff4f7c306560f1d8f372d",
+    "license_paths": [
+      "LICENSE"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "manifold",
+    "upstream": "https://github.com/elalish/manifold",
+    "resolved_commit": "c87cff308adb0a5d7386f5444871daaaf68b1c52",
+    "archive": "manifold-c87cff308adb.tar.gz",
+    "archive_bytes": 40644502,
+    "archive_sha256": "102a98793fdf32c3cc4b28e0da1ce667d8aab80f32f247bc2f58a4413bd596da",
+    "license_paths": [
+      "LICENSE",
+      "bindings/rust/crates/manifold-csg-sys/LICENSE",
+      "bindings/rust/crates/manifold-csg/LICENSE",
+      "bindings/rust/crates/manifold3d-sys/LICENSE",
+      "bindings/rust/crates/manifold3d-sys/wasm32-uu/LICENSES/LICENSE-llvm",
+      "bindings/rust/crates/manifold3d-sys/wasm32-uu/LICENSES/LICENSE-musl",
+      "bindings/rust/crates/manifold3d/LICENSE",
+      "bindings/wasm/LICENSE",
+      "bindings/wasm/manifold-cad/LICENSE"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "tissue",
+    "upstream": "https://github.com/alessandro-zomparelli/tissue",
+    "resolved_commit": "896cc8ea7a1d0c6273e842cadf001aa39d4c3a05",
+    "archive": "tissue-896cc8ea7a1d.tar.gz",
+    "archive_bytes": 122153,
+    "archive_sha256": "ce59b062cb60bc29c390cf02fce7f86526c243483646134ad6ee8375e3556197",
+    "license_paths": [],
+    "gitlinks": []
+  },
+  {
+    "name": "BoltFactory",
+    "upstream": "https://projects.blender.org/extensions/add_mesh_BoltFactory",
+    "resolved_commit": "befb335720988998270c5747396662cca8a033ad",
+    "archive": "BoltFactory-befb33572098.tar.gz",
+    "archive_bytes": 184032,
+    "archive_sha256": "89b03e9776de545c4622e787f5a05d2e970f48184f7717e4e7eedf12f59d6d2d",
+    "license_paths": [],
+    "gitlinks": []
+  },
+  {
+    "name": "CurioMesh",
+    "upstream": "https://github.com/CurioCrafter/CurioMesh",
+    "resolved_commit": "8b18fd05501ccee09a264985a543e3752f08b566",
+    "archive": "CurioMesh-8b18fd05501c.tar.gz",
+    "archive_bytes": 34679689,
+    "archive_sha256": "edda50cf6dee51cf59293165f1c9c38c88b7d25bb47d001bed36ef7fe2e63912",
+    "license_paths": [
+      "LICENSE",
+      "icons/LICENSE.txt"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "simple_collider",
+    "upstream": "https://github.com/Weisl/simple_collider",
+    "resolved_commit": "89453c45c2aa8ce584eacb8b9811840290fc78bd",
+    "archive": "simple_collider-89453c45c2aa.tar.gz",
+    "archive_bytes": 5775179,
+    "archive_sha256": "f80780cdc8efe36e7f087fc2fcd6d27de6ff13355b7edd4be637e67a9e16a54a",
+    "license_paths": [
+      "LICENSE.txt",
+      "coACD_app/LICENSE.txt",
+      "v-hacd_app/LICENSE.txt"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "meshoptimizer",
+    "upstream": "https://github.com/zeux/meshoptimizer",
+    "resolved_commit": "67a14bf4845963b35b67f857234ab3baf62260d9",
+    "archive": "meshoptimizer-67a14bf48459.tar.gz",
+    "archive_bytes": 629156,
+    "archive_sha256": "2f2c464067b6096f803c5c3f58f999b3b3fd2e2c5ddcc09b1f0992db49432f2f",
+    "license_paths": [
+      "LICENSE.md"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "glTF-Validator",
+    "upstream": "https://github.com/KhronosGroup/glTF-Validator",
+    "resolved_commit": "40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200",
+    "archive": "glTF-Validator-40a561dad1bf.tar.gz",
+    "archive_bytes": 196856,
+    "archive_sha256": "db35d7bc3cc753db389578c786ca6e4fc4d438d8f9f25df449a15b8717330c69",
+    "license_paths": [
+      "LICENSE"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "uv-toolkit",
+    "upstream": "https://github.com/pedcorr/uv-toolkit",
+    "resolved_commit": "3eba2c837f1c0e318b6ff1c311d0164d51fb595a",
+    "archive": "uv-toolkit-3eba2c837f1c.tar.gz",
+    "archive_bytes": 124257,
+    "archive_sha256": "5acce040c5b155ae7c2b2b9b049a264c4beb03c4baa38a8989a771c0f10b07e4",
+    "license_paths": [],
+    "gitlinks": []
+  },
+  {
+    "name": "xatlas-python",
+    "upstream": "https://github.com/mworchel/xatlas-python",
+    "resolved_commit": "64bbecad2db3e01767d28f8ad6f41f6fbdb04db3",
+    "archive": "xatlas-python-64bbecad2db3.tar.gz",
+    "archive_bytes": 524765,
+    "archive_sha256": "aadde31df21818c77ee0c518e57adf2d66c6436d1244aa4756d4693b9bfaeb59",
+    "license_paths": [
+      "LICENSE"
+    ],
+    "gitlinks": [
+      "160000 commit a2e59f0e7065404b44dfe92a28aca47ba1378dc4\textern/pybind11",
+      "160000 commit f700c7790aaa030e794b52ba7791a05c085faf0c\textern/xatlas"
+    ]
+  },
+  {
+    "name": "ucupaint",
+    "upstream": "https://github.com/ucupumar/ucupaint",
+    "resolved_commit": "b6949a60998a01486035c45fbfa41cefacabeefd",
+    "archive": "ucupaint-b6949a60998a.tar.gz",
+    "archive_bytes": 2049066,
+    "archive_sha256": "953f0c05b6e679f79bd9f1c6ceb2e02f8098043b000ec3d3279200aceba11b1b",
+    "license_paths": [
+      "COPYING"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "propgon-uv-trim",
+    "upstream": "https://github.com/PropGon/propgon-uv-trim",
+    "resolved_commit": "40fa253f9aaa1fccbe41af9cadb06fb71270462c",
+    "archive": "propgon-uv-trim-40fa253f9aaa.tar.gz",
+    "archive_bytes": 12576,
+    "archive_sha256": "a435c07fdf3cd2c9110af4e792d488434060e5b89878753c6d46875695a3db26",
+    "license_paths": [
+      "LICENSE"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "LKS_Baker",
+    "upstream": "https://github.com/LiamSmyth/LKS_Baker",
+    "resolved_commit": "4d55ac76053ed94a99201f36594f1157cfe5293f",
+    "archive": "LKS_Baker-4d55ac76053e.tar.gz",
+    "archive_bytes": 636112,
+    "archive_sha256": "ad5ed84c601bc76133044d7d2285f6a78a70fb397f93237c72186d7985b11f59",
+    "license_paths": [],
+    "gitlinks": []
+  },
+  {
+    "name": "material-maker",
+    "upstream": "https://github.com/RodZill4/material-maker",
+    "resolved_commit": "bc8ed144edba4229d50913ad485664b7bc40b6af",
+    "archive": "material-maker-bc8ed144edba.tar.gz",
+    "archive_bytes": 79533932,
+    "archive_sha256": "94505f1b1d2a243a2ccc346ab67e882c0229502e054f719d8ba55e368ec22389",
+    "license_paths": [
+      "LICENSE.md",
+      "addons/godotsteam/license.md",
+      "addons/gut/LICENSE.md",
+      "material_maker/fonts/LICENSE.DroidSans.txt",
+      "material_maker/fonts/LICENSE_Hack.md",
+      "material_maker/fonts/LICENSE_Vegur.txt"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "trimesh",
+    "upstream": "https://github.com/mikedh/trimesh",
+    "resolved_commit": "87548dfe8c31cc4d084ebb75873c43290f2bddf4",
+    "archive": "trimesh-87548dfe8c31.tar.gz",
+    "archive_bytes": 13783013,
+    "archive_sha256": "4ec417c3fa44cbd8e82c2d9617777185aa5e76779b97ac77e8eccb63e997a691",
+    "license_paths": [
+      "LICENSE.md"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "build123d",
+    "upstream": "https://github.com/build123d/build123d",
+    "resolved_commit": "a57e0e9de57b6760ffa71b47b57fbf4bb48a6002",
+    "archive": "build123d-a57e0e9de57b.tar.gz",
+    "archive_bytes": 26280614,
+    "archive_sha256": "1af302da67f93c686560604ef725387f73c8e847f3d719fd2edb89948fa78b8d",
+    "license_paths": [
+      "LICENSE",
+      "NOTICE"
+    ],
+    "gitlinks": []
+  },
+  {
+    "name": "shapely",
+    "upstream": "https://github.com/shapely/shapely",
+    "resolved_commit": "d2ae6305a5e88adfe0815aa4d212a488e7266dd9",
+    "archive": "shapely-d2ae6305a5e8.tar.gz",
+    "archive_bytes": 360833,
+    "archive_sha256": "44b5d586186ceedf589b3dfe44590d7afd02b4192b32aef323202b8483b3253e",
+    "license_paths": [
+      "LICENSE.txt",
+      "ci/wheelbuilder/LICENSE_GEOS",
+      "ci/wheelbuilder/LICENSE_win32"
+    ],
+    "gitlinks": []
+  }
+]

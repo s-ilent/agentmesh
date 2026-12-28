@@ -1,0 +1,94 @@
+{
+  "version_tested": "0.45.6",
+  "scope": "Standalone source release and offline provisioning repair; setup changes integrated alongside 0.46.0",
+  "blender": "4.5.17 LTS Linux x64 (2f5ec98689b8)",
+  "host_python": "3.13.5, existing compatible environment",
+  "checks": [
+    {
+      "name": "source lock",
+      "verified_members": 21,
+      "passes": true
+    },
+    {
+      "name": "selective source unpack",
+      "projects": [
+        "CurioMesh",
+        "uv-toolkit"
+      ],
+      "passes": true
+    },
+    {
+      "name": "offline setup",
+      "source_members": 8,
+      "native_compiled": [
+        "Manifold",
+        "meshoptimizer"
+      ],
+      "passes": true
+    },
+    {
+      "name": "archive layout, missing, digest, ambiguous and traversal controls",
+      "tests": 5,
+      "passes": true
+    },
+    {
+      "name": "doctor required backend paths",
+      "passes": true
+    },
+    {
+      "name": "doctor missing xatlas negative control",
+      "exit_code": 2,
+      "passes": true
+    },
+    {
+      "name": "UV missing bundle preflight",
+      "missing_members": 7,
+      "passes": true,
+      "scope": "negative control only"
+    },
+    {
+      "name": "construction addons and NodeToPython round-trip",
+      "passes": true
+    },
+    {
+      "name": "native boolean and simplification plus host audit",
+      "passes": true,
+      "boolean_triangles": 32,
+      "lod_triangles": [
+        2048,
+        1024
+      ]
+    },
+    {
+      "name": "synthetic reference and detail budgets",
+      "passes": true
+    },
+    {
+      "name": "full panel build",
+      "passes": true,
+      "donor_triangles": 792,
+      "runtime_triangles": 376,
+      "atlas": 512,
+      "coverage": [
+        198216,
+        198216
+      ],
+      "uv0_uv1_overlap_degenerate_outside": [
+        0,
+        0,
+        0
+      ],
+      "embedded_texture_pixels_equal": true,
+      "materials": 1,
+      "images": 3
+    }
+  ],
+  "limits": [
+    "No fresh offline host wheelhouse installation, no prebuilt binary redistribution.",
+    "UV backend execution not retested; separate seven-artifact bundle absent.",
+    "Compiled official glTF validator and remaining source-only toolkits not qualified.",
+    "Selected checks only; no complete historical suite rerun, visual or Unity approval.",
+    "Concurrent 0.46.0 runtime changes retained; this receipt covers original 0.45.6 setup and build."
+  ],
+  "independent_agent_trials": 0
+}

@@ -4,6 +4,8 @@ AgentMesh collects modelling, mesh processing, UV, material, baking and review t
 
 ## 1. Prepare and inspect
 
+Use the [offline setup command](docs/SETUP.md) for the upstream pipeline, construction addons and native backends. `am.py sources list` exposes the pinned upstream inventory. `am.py doctor --require BACKEND` fails when a requested backend's explicit files are absent; run the appropriate functional test after provisioning.
+
 Unpack AgentMesh into a source directory. Use Blender 4.5 LTS (tested 4.5.17)
 and a separate host Python environment. In a shell:
 

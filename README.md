@@ -21,8 +21,23 @@ python am.py doctor --blender /path/to/blender
 python am.py --help
 ```
 
-Provision the upstream pipeline and optional backends using the [advanced workflows](docs/ADVANCED_WORKFLOWS.md).
-Core doctor success does not establish full backend readiness.
+## Offline upstream setup
+
+Use the pinned source acquisition ZIP. Both historical archive layouts are supported.
+
+```sh
+python am.py sources list
+python am.py sources verify /path/to/acquisition.zip
+python am.py setup /path/to/acquisition.zip /path/to/fresh-workspace --native
+source /path/to/fresh-workspace/env.sh
+python am.py doctor --blender /path/to/blender --require pipeline --require construction --require manifold --require meshoptimizer
+python am.py build examples/panel-module.json ./build/panel --blender /path/to/blender
+```
+
+Setup builds native dependencies with CMake, Ninja and a C++ compiler,
+and provisions the original pipeline and five construction toolkits.
+The host Python environment and Blender remain separate. See [setup and backend status](docs/SETUP.md), including the separate UV backend bundle.
+A core doctor pass is not complete backend execution qualification.
 
 - Host tools: `python am.py COMMAND --help`.
 - Blender: import `agentmesh.*` inside background Blender.
