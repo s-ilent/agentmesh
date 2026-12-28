@@ -1,4 +1,4 @@
-# AgentMesh 0.45.6
+# AgentMesh 0.46.0
 
 General-purpose collection of modelling toolkits for agents. Use established upstream
 tools, headless Blender 4.5 LTS, native/Python adapters and complementary geometry
@@ -6,6 +6,10 @@ operations. AgentMesh's job is to make tools discoverable, provisioned and compo
 
 Start with [AGENT QUICKSTART](AGENT_QUICKSTART.md), [capability status](docs/CAPABILITY_STATUS.md)
 and [model authoring](docs/MODEL_AUTHORING.md).
+
+## New in 0.46.0
+
+Opt-in [packed geometric AO](docs/PACKED_AO.md) for manifest builds and existing generators, with rigid-group contact occlusion, channel-safe atlas padding, exported glTF binding checks, and generated-image persistence. The original no-AO path remains unchanged. See the [standalone qualification receipt](reports/qualification-0.46.0.json) for the scope and limits of testing.
 
 ## Getting started
 

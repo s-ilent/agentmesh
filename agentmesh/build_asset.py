@@ -248,7 +248,17 @@ def bake(out,*,candidate=None):
         (out/"packing-applied.json").write_text(json.dumps(result,indent=2))
     settings=receipt["bake_settings"]
     offsets=part_offsets(low,receipt["translations"])
-    stage(low,high,out/"raw",size=settings["size"],extrusion=settings["extrusion_m"],ray=settings["ray_m"],assembly_offsets=offsets)
+    spec=json.loads((out/"manifest.resolved.json").read_text())
+    config=spec.get("bake",{}).get("occlusion")
+    ao=None
+    if config is not None:
+        if not isinstance(config,dict) or set(config)-{"groups","distance_m","samples"}:
+            raise ValueError("bake.occlusion requires groups, distance_m, samples")
+        names=[p["id"] for p in spec["parts"]]
+        ao=dict(names=names,translations=receipt["translations"],
+                groups=config.get("groups",[names]),distance_m=config["distance_m"],
+                samples=config.get("samples",64))
+    stage(low,high,out/"raw",size=settings["size"],extrusion=settings["extrusion_m"],ray=settings["ray_m"],assembly_offsets=offsets,occlusion=ao)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/"stage.blend"))
 
 def finalize(out):

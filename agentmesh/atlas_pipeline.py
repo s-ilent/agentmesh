@@ -48,7 +48,7 @@ def _raw(low,high,kind,path,uv_name,size,extrusion,ray):
         scene.cycles.samples=prior[2];scene.cycles.device=prior[1];scene.render.engine=prior[0]
         bpy.data.images.remove(image)
 
-def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assembly_offsets=None):
+def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assembly_offsets=None,occlusion=None):
     """Write raw zero-margin bakes and geometry-derived coverage evidence.
     Existing nonempty output directories are refused. Run host finish before export."""
     if (low==high or low.data==high.data or low.type!="MESH" or high.type!="MESH"
@@ -94,9 +94,20 @@ def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assem
         img=bake_channel(low,high,channel,folder/(name+".png"),uv_name=uv_name,size=size,margin=0,extrusion=extrusion,ray=ray)
         if not img.users:bpy.data.images.remove(img)
     _raw(low,high,"NORMAL",folder/"normal.png",uv_name,size,extrusion,ray)
+    ao_report=None
+    if occlusion is not None:
+        from .occlusion import bake_exploded_ao
+        raw,ao_report=bake_exploded_ao(low,high,folder/"occlusion.png",size=size,
+                    extrusion=extrusion,ray=ray,uv_name=uv_name,**occlusion)
+        ao_hit=raw[...,1]>.5
+        lost=int((valid&~ao_hit).sum());gained=int((ao_hit&~valid).sum())
+        if lost or gained:raise ValueError(f"AO projection changed: {lost} lost, {gained} gained")
+        ao_report.update(previous_hits=int(valid.sum()),ao_hits=int(ao_hit.sum()),lost=lost,gained=gained)
     files=["geometry.npz","hits.npy","coverage.json","albedo.png","roughness.png","metallic.png","normal.png"]
+    if ao_report is not None:files.append("occlusion.png")
     meta=dict(schema=1,uv_name=uv_name,size=size,mesh_sha256=mesh_digest(arrays),
               files={n:sha(folder/n) for n in files},coverage=preliminary,attachment_sha256=attachment_digest(low))
+    if ao_report is not None:meta["occlusion"]=ao_report
     (folder/"stage.json").write_text(json.dumps(meta,indent=2))
     return meta
 
@@ -109,7 +120,8 @@ def attach(low,stage_folder,finished_folder,*,lightmap_uv="UV1"):
     manifest=json.loads((finished_folder/"finished.json").read_text())
     if manifest["stage_sha256"]!=sha(stage_folder/"stage.json"):raise ValueError("Mismatched stage")
     if mesh_digest(mesh_charts(low,meta["uv_name"]))!=meta["mesh_sha256"]:raise ValueError("Mesh changed after bake")
-    names=("albedo","normal","roughness","metallic","metallic_roughness")
+    names=("albedo","normal","roughness","metallic","metallic_roughness")+(("occlusion",) if "occlusion" in meta else ())
+    if ("occlusion" in manifest)!=("occlusion" in meta):raise ValueError("AO stage/finish mismatch")
     if set(manifest["textures"])!=set(n+".png" for n in names):raise ValueError("Unexpected texture set")
     for n,d in manifest["textures"].items():
         if sha(finished_folder/n)!=d:raise ValueError(f"Texture digest mismatch: {n}")
@@ -117,14 +129,14 @@ def attach(low,stage_folder,finished_folder,*,lightmap_uv="UV1"):
     if lightmap_uv is not None and lightmap_uv not in low.data.uv_layers:raise ValueError("Missing lightmap UV")
     if len(low.data.uv_layers)!=(2 if lightmap_uv is not None else 1) or low.data.uv_layers[0].name!=meta["uv_name"]:
         raise ValueError("Expected exactly UV0 followed by optional lightmap UV")
-    material=atlas_material(finished_folder,meta["uv_name"])
+    material=atlas_material(finished_folder,meta["uv_name"],occlusion="occlusion" in meta)
     low.data.materials[0]=material
     low.data.uv_layers.active=low.data.uv_layers[meta["uv_name"]]
     low.data.uv_layers[meta["uv_name"]].active_render=True
     return material
 
 
-def atlas_material(finished_folder,uv_name):
+def atlas_material(finished_folder,uv_name,*,occlusion=False):
     """Build a new material with explicit atlas UV selection; no mesh mutation."""
     finished_folder=Path(finished_folder)
     material=mat("AgentMesh finished atlas",(.5,.5,.5))
@@ -142,5 +154,8 @@ def atlas_material(finished_folder,uv_name):
             tree.links.new(tex.outputs["Color"],sep.inputs["Color"])
             tree.links.new(sep.outputs["Green"],bs.inputs["Roughness"])
             tree.links.new(sep.outputs["Blue"],bs.inputs["Metallic"])
+            if occlusion:
+                from .occlusion import connect_packed_occlusion
+                connect_packed_occlusion(tree,sep.outputs["Red"])
         else:tree.links.new(tex.outputs["Color"],bs.inputs["Base Color"])
     return material

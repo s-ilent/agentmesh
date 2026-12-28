@@ -175,3 +175,17 @@ commit experimental production changes or bundle generated assets with the
 source toolkit. `am.py qualify` is a separate toolkit regression suite, not a
 substitute for the actual asset bake.
 
+
+## Packed geometric AO and saved review images
+
+See [Packed AO](docs/PACKED_AO.md) for the existing atlas pipeline's opt-in
+AO stage. Use explicit rigid groups, physical ray distance, and original
+projection settings; isolate independently moving parts. AO belongs in ORM
+red, not albedo. Existing generators can call the direct grouped bake API
+and the host channel-safe merge/audit helpers without adopting the manifest
+builder. Repack UVs before baking AO; post-bake chart reuse rejects AO stages.
+
+For generated image pixels changed in Blender, call
+`agentmesh.occlusion.persist_generated_image(image)` and reopen the review
+scene to check the image before evaluating the model. Ensure a real user or
+fake user keeps the packed image alive.

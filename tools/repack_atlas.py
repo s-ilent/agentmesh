@@ -24,6 +24,7 @@ SEM=dict(albedo="srgb",normal="normal",roughness="linear",metallic="linear")
 
 def load_stage(source):
     source=Path(source);meta=json.loads((source/"stage.json").read_text())
+    if "occlusion" in meta:raise ValueError("Post-bake chart reuse does not support AO stages; repack before bake")
     expected={"geometry.npz","hits.npy","coverage.json",*(n+".png" for n in CHANNELS)}
     if meta["schema"]!=1 or set(meta["files"])!=expected:raise ValueError("Unexpected stage files")
     for n,d in meta["files"].items():

@@ -39,6 +39,11 @@ def audit(folder,filename="finished.glb"):
         expected=np.asarray(Image.open(folder/"finished"/(name+".png")).convert("RGB"))
         assert np.array_equal(actual,expected),name
         checked[name]=True
+    manifest_path=folder/"finished"/"finished.json"
+    manifest=json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+    if "occlusion" in manifest:
+        from agentmesh.orm import audit_packed_ao
+        checked["occlusion"]=audit_packed_ao(path,material["name"],folder/"finished"/"metallic_roughness.png")
     scene=trimesh.load(path,force="scene",process=False)
     count=sum(len(m.faces) for m in scene.geometry.values())
     assert count==structure["triangles"]

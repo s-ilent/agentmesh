@@ -1,4 +1,4 @@
-# AgentMesh 0.45 — remaining scope
+# AgentMesh 0.46 — remaining scope
 
 The original shortlist is a functionality reference, not a requirement to
 ship every third-party repository or addon. Prior capabilities remain in
@@ -33,3 +33,5 @@ initial sampling. Use ordinary review views unless stricter calibration
 has a specific practical benefit.
 
 A working candidate generator is not universal production approval.
+
+Packed geometric AO is supported for opaque matched donor/receiver pairs and the existing manifest atlas pipeline; see [Packed AO](PACKED_AO.md). Post-bake AO chart reuse remains unsupported. Independent-agent qualification is unchanged.

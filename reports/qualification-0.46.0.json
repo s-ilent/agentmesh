@@ -1,0 +1,188 @@
+{
+  "release": "0.46.0",
+  "scope": "Standalone release archive qualification. The published implementation, examples and tests are byte-identical to the tested release archive. Private project provenance and asset-specific records are omitted from this public copy.",
+  "blender": "4.5.17 LTS (2f5ec98689b8)",
+  "standalone_cases": {
+    "panel-ao-isolated": {
+      "coverage": {
+        "expected": 198216,
+        "hits": 198216,
+        "missing": 0,
+        "missing_by_chart": {}
+      },
+      "occlusion": {
+        "groups": [
+          [
+            "case"
+          ],
+          [
+            "collar"
+          ],
+          [
+            "dial"
+          ]
+        ],
+        "distance_m": 0.008,
+        "samples": 64,
+        "ray_only_instances": 0,
+        "previous_hits": 198218,
+        "ao_hits": 198218,
+        "lost": 0,
+        "gained": 0
+      },
+      "uv": {
+        "triangles": 376,
+        "overlap_pairs": 0,
+        "overlap_area": 0,
+        "degenerate": 0,
+        "outside": 0,
+        "occupancy": 0.7549156383162507
+      },
+      "audit": {
+        "material": "AgentMesh finished atlas",
+        "texture": 1,
+        "uv_set": 0,
+        "size": [
+          512,
+          512
+        ],
+        "embedded_images": 3,
+        "red_min": 239,
+        "red_max": 255,
+        "red_nonwhite_pixels": 11437,
+        "exact_orm_pixels_checked": true,
+        "baseline_gb_checked": true
+      },
+      "geometry_accessors_equal": true,
+      "other_channels_equal": true
+    },
+    "panel-ao-moving": {
+      "coverage": {
+        "expected": 198216,
+        "hits": 198216,
+        "missing": 0,
+        "missing_by_chart": {}
+      },
+      "occlusion": {
+        "groups": [
+          [
+            "case",
+            "collar"
+          ],
+          [
+            "dial"
+          ]
+        ],
+        "distance_m": 0.008,
+        "samples": 64,
+        "ray_only_instances": 2,
+        "previous_hits": 198218,
+        "ao_hits": 198218,
+        "lost": 0,
+        "gained": 0
+      },
+      "uv": {
+        "triangles": 376,
+        "overlap_pairs": 0,
+        "overlap_area": 0,
+        "degenerate": 0,
+        "outside": 0,
+        "occupancy": 0.7549156383162507
+      },
+      "audit": {
+        "material": "AgentMesh finished atlas",
+        "texture": 1,
+        "uv_set": 0,
+        "size": [
+          512,
+          512
+        ],
+        "embedded_images": 3,
+        "red_min": 17,
+        "red_max": 255,
+        "red_nonwhite_pixels": 22996,
+        "exact_orm_pixels_checked": true,
+        "baseline_gb_checked": true
+      },
+      "geometry_accessors_equal": true,
+      "other_channels_equal": true
+    },
+    "panel-ao-rigid": {
+      "coverage": {
+        "expected": 198216,
+        "hits": 198216,
+        "missing": 0,
+        "missing_by_chart": {}
+      },
+      "occlusion": {
+        "groups": [
+          [
+            "case",
+            "collar",
+            "dial"
+          ]
+        ],
+        "distance_m": 0.008,
+        "samples": 64,
+        "ray_only_instances": 6,
+        "previous_hits": 198218,
+        "ao_hits": 198218,
+        "lost": 0,
+        "gained": 0
+      },
+      "uv": {
+        "triangles": 376,
+        "overlap_pairs": 0,
+        "overlap_area": 0,
+        "degenerate": 0,
+        "outside": 0,
+        "occupancy": 0.7549156383162507
+      },
+      "audit": {
+        "material": "AgentMesh finished atlas",
+        "texture": 1,
+        "uv_set": 0,
+        "size": [
+          512,
+          512
+        ],
+        "embedded_images": 3,
+        "red_min": 0,
+        "red_max": 255,
+        "red_nonwhite_pixels": 32190,
+        "exact_orm_pixels_checked": true,
+        "baseline_gb_checked": true
+      },
+      "geometry_accessors_equal": true,
+      "other_channels_equal": true
+    },
+    "moving_control": {
+      "dial_texels": 5181,
+      "identical_to_isolated": true,
+      "rigid_dial_darkened": 3758
+    }
+  },
+  "direct_pairs": {
+    "hit_count": 5504,
+    "rigid_darker_count": 960,
+    "restored_materials_visibility": true,
+    "generated_pixels_survived": true
+  },
+  "tests": {
+    "no_ao_baseline_build": true,
+    "three_ao_manifest_builds": true,
+    "host_atlas_repeat_and_negative_controls": true,
+    "packed_orm_unit": true,
+    "actual_exported_glb_review": true
+  },
+  "publication_checks": {
+    "packed_orm_unit_rerun": true,
+    "python_compileall_pass": true
+  },
+  "independent_agent_qualification": "0/3",
+  "limitations": [
+    "No full optional-solver qualification rerun.",
+    "No Unity/VRChat or independent-agent claim.",
+    "Post-bake AO chart-reuse intentionally blocked."
+  ]
+}

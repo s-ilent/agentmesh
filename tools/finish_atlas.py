@@ -21,6 +21,8 @@ def finish(source,dest,radius=12,levels=5,reservations=None):
     if dest.exists() and any(dest.iterdir()):raise ValueError("Use a fresh output directory")
     stage=json.loads((source/"stage.json").read_text())
     files={"geometry.npz","hits.npy","coverage.json","albedo.png","roughness.png","metallic.png","normal.png"}
+    has_ao="occlusion" in stage
+    if has_ao:files.add("occlusion.png")
     if stage["schema"]!=1 or set(stage["files"])!=files:raise ValueError("Invalid stage manifest")
     for n,d in stage["files"].items():
         if sha(source/n)!=d:raise ValueError("Stage digest mismatch: "+n)
@@ -40,12 +42,19 @@ def finish(source,dest,radius=12,levels=5,reservations=None):
     names=("albedo","normal","roughness","metallic")
     raw={n:np.asarray(Image.open(source/(n+".png")).convert("RGB")) for n in names}
     bg=dict(albedo=(0,0,0),normal=(128,128,255),roughness=(128,128,128),metallic=(0,0,0))
+    sem=dict(albedo="srgb",normal="normal",roughness="linear",metallic="linear")
+    if has_ao:
+        a=np.asarray(Image.open(source/"occlusion.png").convert("RGB"))
+        if not np.array_equal(a[...,1]>127,hits):raise ValueError("AO hit mask differs from original coverage")
+        names+=("occlusion",)
+        raw["occlusion"]=np.repeat(a[...,0:1],3,axis=2)
+        bg["occlusion"]=(255,255,255);sem["occlusion"]="linear"
     corrected=apply_padding(raw,mapping,bg)
     # Neutralize unspecified raw background for the baseline: only raw valid
     # chart texels are meaningful. Compare no-padding with deterministic padding.
     baseline={k:np.where((labels>0)[...,None],v,np.array(bg[k],dtype=v.dtype)) for k,v in raw.items()}
     ids,uv=pixel_samples(labels)
-    audit=paired_audit(baseline,corrected,dict(albedo="srgb",normal="normal",roughness="linear",metallic="linear"),
+    audit=paired_audit(baseline,corrected,sem,
                        labels,mapping[0],ids,uv,uv,levels=levels)
     interior=labels>0
     for k in names:
@@ -53,12 +62,13 @@ def finish(source,dest,radius=12,levels=5,reservations=None):
     dest.mkdir(parents=True,exist_ok=True)
     for k in names:Image.fromarray(corrected[k]).save(dest/(k+".png"))
     packed=np.empty_like(corrected["roughness"])
-    packed[...,0]=255;packed[...,1]=corrected["roughness"][...,0];packed[...,2]=corrected["metallic"][...,0]
+    packed[...,0]=corrected["occlusion"][...,0] if has_ao else 255;packed[...,1]=corrected["roughness"][...,0];packed[...,2]=corrected["metallic"][...,0]
     Image.fromarray(packed).save(dest/"metallic_roughness.png")
     report=dict(schema=1,stage_sha256=sha(source/"stage.json"),radius=radius,
                 textures={k+".png":sha(dest/(k+".png")) for k in (*names,"metallic_roughness")},
                 coverage=stage["coverage"],uv=geo,charts=int(len(np.unique(ids))),
                 padded_pixels=int(((mapping[0]>0)&~interior).sum()),audit=audit)
+    if has_ao:report["occlusion"]=stage["occlusion"]
     (dest/"finished.json").write_text(json.dumps(report,indent=2))
     return report
 

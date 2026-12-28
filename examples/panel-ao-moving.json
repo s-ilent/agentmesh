@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "id": "panel-ao-moving",
+  "units": "mm",
+  "reference": {
+    "status": "design",
+    "note": "Generic design exercise; dimensions are authored, not inferred from a commercial product."
+  },
+  "parameters": {
+    "width": {
+      "value": 160,
+      "min": 130,
+      "max": 240,
+      "evidence": "design"
+    },
+    "height": {
+      "value": 90,
+      "min": 80,
+      "max": 140,
+      "evidence": "design"
+    },
+    "depth": {
+      "value": 12,
+      "min": 10,
+      "max": 25,
+      "evidence": "design"
+    }
+  },
+  "groups": [
+    {
+      "id": "panel",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "control",
+      "parent": "panel",
+      "position": [
+        "=width/2-30",
+        0,
+        "=depth/2+3"
+      ]
+    }
+  ],
+  "materials": {
+    "shell": {
+      "recipe": "abs",
+      "feature_m": 0.0015,
+      "relief_m": 1.2e-05
+    },
+    "ring": {
+      "recipe": "brushed_metal",
+      "feature_m": 0.001,
+      "relief_m": 7e-06
+    },
+    "cap": {
+      "recipe": "rubber",
+      "feature_m": 0.0015
+    }
+  },
+  "parts": [
+    {
+      "id": "case",
+      "parent": "panel",
+      "shape": {
+        "kind": "box",
+        "dimensions": [
+          "=width",
+          "=height",
+          "=depth"
+        ],
+        "bevel": 0.8,
+        "high_bevel_segments": 4,
+        "low_bevel_segments": 1
+      },
+      "material": "shell",
+      "graphic": {
+        "image": "panel-graphic.png",
+        "axis": "z+",
+        "center": [
+          -30,
+          0,
+          "=depth/2"
+        ],
+        "size": [
+          58,
+          29
+        ]
+      }
+    },
+    {
+      "id": "collar",
+      "parent": "control",
+      "shape": {
+        "kind": "lathe",
+        "profile": [
+          [
+            10,
+            -3
+          ],
+          [
+            16,
+            -3
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ],
+        "low_segments": 24,
+        "high_segments": 24
+      },
+      "material": "ring"
+    },
+    {
+      "id": "dial",
+      "parent": "control",
+      "position": [
+        0,
+        0,
+        1.5
+      ],
+      "shape": {
+        "kind": "cylinder",
+        "radius": 9,
+        "depth": 8,
+        "low_segments": 24,
+        "high_segments": 64
+      },
+      "material": "cap"
+    }
+  ],
+  "expected_dimensions": [
+    "=width",
+    "=height",
+    "=depth+8.5"
+  ],
+  "dimension_tolerance": 0.15,
+  "bake": {
+    "size": 512,
+    "extrusion_m": 0.002,
+    "ray_m": 0.006,
+    "uv_margin": 0.025,
+    "occlusion": {
+      "groups": [
+        [
+          "case",
+          "collar"
+        ],
+        [
+          "dial"
+        ]
+      ],
+      "distance_m": 0.008,
+      "samples": 64
+    }
+  },
+  "datums": [
+    {
+      "id": "left",
+      "object": "case",
+      "point": [
+        "=-width/2",
+        0,
+        0
+      ]
+    },
+    {
+      "id": "right",
+      "object": "case",
+      "point": [
+        "=width/2",
+        0,
+        0
+      ]
+    },
+    {
+      "id": "control_axis",
+      "object": "control",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "case_width",
+      "from": "left",
+      "to": "right",
+      "value": "=width",
+      "tolerance": 0.05,
+      "evidence": "design"
+    }
+  ]
+}
