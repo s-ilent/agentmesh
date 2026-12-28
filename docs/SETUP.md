@@ -107,3 +107,5 @@ export, plus nine host controls. Native and separate UV engine execution
 were not rerun.
 
 For the optional LKS Baker host map engine, add `--extra-toolkit LKS_Baker` to setup. See [LKS_BAKER.md](LKS_BAKER.md). This is direct CPU access, not Blender addon qualification.
+
+The native CoACD executable already shipped with Simple Collider is available on Linux x86-64 without --native or extra downloads. `doctor --require coacd-cli` checks its digest and executable path. See [COACD.md](COACD.md).

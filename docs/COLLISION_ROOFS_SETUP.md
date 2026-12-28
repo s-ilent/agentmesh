@@ -114,3 +114,7 @@ solid with an opening, a sloped concave roof, three orthogonal roof
 footprints and budget/invalid-input controls. The generated courtyard and
 collision parts also passed native editable Blender import. See
 `polyhedral_roofs_qualification.json (historical; see reports/history.json)` for historical evidence identity. See the current compact qualification for the selected general-purpose interoperability suite.
+
+## Acquired CoACD alternative
+
+The Simple Collider acquisition contains the native CoACD 1.0.11 executable. Its Linux x86-64 direct bridge is now tested on planar and curved concave solids; see [COACD.md](COACD.md). This does not qualify the separately researched 1.0.14 Python wheel or straight-skeleton package. Use the exact solver above where appropriate.

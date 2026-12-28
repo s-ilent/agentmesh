@@ -37,7 +37,9 @@ def backend_files():
         return {"env": var, "path": str(p) if p else None, "files_present": present,
                 "missing": missing, "execution_qualified": False}
     from agentmesh.toolkits import status
+    from agentmesh.coacd_cli import availability as coacd_availability
     return {
+        "coacd-cli": coacd_availability(),
         **status(),
         "pipeline": files("AGENTMESH_PIPELINE_SRC", ("pipeline/build.py", "pipeline/export.py")),
         "construction": files("AGENTMESH_CONSTRUCTION_SRC", (

@@ -101,3 +101,7 @@ Optional [LKS Baker CPU map tools](docs/LKS_BAKER.md) expose original host-side 
 ### Verify upstream toolkit operations
 
 Run `python am.py --workspace ./workspace probe ./toolkit-probe --blender /path/to/blender` to exercise the existing provisioned toolkit smoke fixtures independently. Inspect `probe.json`, scoped results and logs. See [toolkit probing](docs/TOOLKITS.md#verify-provisioned-toolkit-operations).
+
+### Approximate convex collision
+
+The normal setup already contains the pinned Simple Collider CoACD executable. On Linux x86-64, use `python am.py --workspace ./workspace coacd-collision mesh.json ./colliders` for approximate convex hulls. See [CoACD guide](docs/COACD.md).

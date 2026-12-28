@@ -47,3 +47,7 @@ The pinned CurioMesh GitHub addon (1.0.1) exposes its original 104-command agent
 ## LKS Baker CPU processing
 
 The pinned upstream registry exposes 39 methods. Eight CPU map methods, direct height HBAO and image filters were executed on a two-chart fixture. A 49-touching-label filter control failed; full addon registration, GPU and runtime export are not qualified. See [LKS_BAKER.md](LKS_BAKER.md).
+
+## Approximate convex collision
+
+Bundled CoACD 1.0.11 from Simple Collider is execution-tested through a direct host CLI: 2 hulls for an extruded L profile and 10 for a 1,536-triangle torus. The bridge validates convexity, closed topology and budgets, and retains raw output and logs. See [COACD.md](COACD.md). Approximate candidate only; no certified exact volume partition or runtime physics approval.

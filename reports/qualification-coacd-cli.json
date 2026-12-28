@@ -1,0 +1,65 @@
+{
+  "scope": "Direct native CoACD executable from pinned Simple Collider, Linux x86-64",
+  "source": {
+    "archive": "simple_collider-89453c45c2aa.tar.gz",
+    "archive_sha256": "f80780cdc8efe36e7f087fc2fcd6d27de6ff13355b7edd4be637e67a9e16a54a",
+    "executable": "simple_collider/coACD_app/Linux/coacd_1_0_11_linux_amd64",
+    "executable_sha256": "25c880240b4fb1837c3832ee47fe9300e92acd27bdf3de64c8c74118423b76c9",
+    "archive_digest_verified": true,
+    "executable_digest_verified": true
+  },
+  "host_python": "3.13.5",
+  "tested_blobs": {
+    "agentmesh/coacd_cli.py": "c57f1ca54a728265012d8d575482a2dcac13436f",
+    "tools/build_coacd_collision.py": "b1ce760a514adeb9134d04ec74cb1259ef638191",
+    "tests/test_coacd_cli.py": "dad2e2028cad69d3b0ba3e1ec0977ec07749a293"
+  },
+  "fixtures": {
+    "l": {
+      "source_triangles": 20,
+      "source_volume_m3": 0.056000000000000015,
+      "hull_count": 2,
+      "sum_hull_volume_m3": 0.056005208128000014,
+      "sum_hull_to_source_volume_ratio": 1.0000930022857142,
+      "max_hull_vertices": 10,
+      "sample_count": 32,
+      "max_plane_violation_m": 0.0000195742,
+      "min_clear_point_plane_violation_m": 0.29993048973196323
+    },
+    "torus": {
+      "source_triangles": 1536,
+      "source_volume_m3": 0.036827291752106674,
+      "hull_count": 10,
+      "sum_hull_volume_m3": 0.03905712504630846,
+      "sum_hull_to_source_volume_ratio": 1.0605483919157381,
+      "max_hull_vertices": 122,
+      "sample_count": 2304,
+      "max_plane_violation_m": 0.00003281491808504455,
+      "min_clear_point_plane_violation_m": 0.19756310352764006
+    }
+  },
+  "parameters": {
+    "threshold": 0.05,
+    "seed": 42,
+    "threads": 2,
+    "iterations": 60
+  },
+  "checks": {
+    "all_hulls_convex_watertight_outward_nondegenerate": true,
+    "source_arrays_preserved": true,
+    "repeat_unordered_triangle_geometry_equal": true,
+    "open_input_rejected": true,
+    "vertex_budget_rejected": true,
+    "cross_hull_indices_rejected": true,
+    "missing_backend_rejected": true,
+    "test_exit_code": 0
+  },
+  "limits": [
+    "Approximate hulls; sampled plane violation is not a certified distance bound.",
+    "Hull order varies with same seed and threads; no byte reproducibility claim.",
+    "No Blender operator, runtime physics, exact partition or dense-scene qualification.",
+    "Original archive verified/extracted into the setup-compatible construction directory; entire setup and doctor CLI not rerun in this fixture.",
+    "CLI dispatcher and doctor registration are additive; tested core/standalone CLI script and availability function.",
+    "Other OS binaries and Python CoACD 1.0.14 wheel not qualified."
+  ]
+}

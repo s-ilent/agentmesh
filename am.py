@@ -7,7 +7,7 @@ COMMANDS={
  'cad':'build_cad.py','profile':'build_profile.py','roof':'build_roof.py',
  'tiles':'build_surface_tiles.py','texture':'build_texture_tile.py','trim':'build_trim.py',
  'reference':'fit_reference.py','multiview':'fit_multiview.py','compare':'compare_reference.py','compare-masks':'compare_masks.py','photo-review':'photo_review.py','photo-iterations':'compare_photo_iterations.py',
- 'collision':'build_polyhedral_collision.py','prism-collision':'build_collision.py',
+ 'collision':'build_polyhedral_collision.py','coacd-collision':'build_coacd_collision.py','prism-collision':'build_collision.py',
  'box-collision':'build_orthogonal_collision.py','deform':'deform_mesh.py',
  'retopology':'retopologize_planar.py','seams':'split_chart_seams.py',
  'modules':'build_modules.py','components':'build_components.py','bevel-parent':'recover_bevel_parent.py','register':'register_mesh.py','fit':'fit_mesh.py','pose-fit':'fit_poses.py','correctives':'fit_correctives.py',

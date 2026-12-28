@@ -24,3 +24,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-lks-host.json`: direct CPU registry, eight methods, height HBAO and image-filter controls with many-island rejection.
 
 - `qualification-toolkit-probe.json`: independent-process execution of eight provisioned toolkit fixtures (seven operation checks and one registration check), legacy fixture and runner controls; LKS Baker absent in this workspace.
+
+- `qualification-coacd-cli.json`: actual native executable, planar and curved collision fixtures, sampled clearance/containment and rejection controls.
