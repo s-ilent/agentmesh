@@ -18,3 +18,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-retopo-material.json`: direct CurioMesh agent API and Ucupaint masked PBR layer/bake-target fixtures.
 
 - `qualification-ao-runner.json`: fresh standalone focused-runner execution and missing-pipeline control, plus host orchestration tests.
+
+- `qualification-workspace.json`: fresh offline setup, workspace launcher, dependency doctor, existing AO fixture build and rendered export, and nine host controls.

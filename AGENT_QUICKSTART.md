@@ -195,3 +195,5 @@ scene to check the image before evaluating the model. Ensure a real user or
 fake user keeps the packed image alive.
 
 For a complete focused packed-AO regression, run `python am.py qualify ./qualification-ao --suite ao --blender /path/to/blender` after provisioning the pipeline. Use a fresh output directory. Inspect qualification.json and per-step logs; this suite includes the rendered exported fixture, not just a successful import.
+
+For agents starting separate processes, use `python am.py --workspace /path/to/workspace COMMAND ...` instead of sourcing env.sh each time. Custom Blender generators can run with `python am.py --workspace /path/to/workspace exec /path/to/blender -b --python-exit-code 1 -P generator.py`. See [workspace setup](docs/SETUP.md#run-directly-from-a-provisioned-workspace).

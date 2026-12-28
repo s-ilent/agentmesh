@@ -72,3 +72,36 @@ remaining backend integrations are outstanding.
 Use `python am.py doctor --require uv-toolkit` to check the provisioned UV Toolkit path. See [direct toolkit access](TOOLKITS.md) for the headless examples and limitations.
 
 For CurioMesh and Ucupaint use `python am.py setup acquisition.zip ./workspace --extra-toolkit CurioMesh --extra-toolkit ucupaint`, then source its env.sh. They are available through the same explicit addon loader and individual doctor checks. See [working examples](RETOPO_MATERIAL.md).
+
+## Run directly from a provisioned workspace
+
+After the normal offline setup, use the receipt instead of sourcing env.sh.
+The option must precede the command:
+
+```sh
+python am.py --workspace ./workspace doctor --blender /path/to/blender --require pipeline
+python am.py --workspace ./workspace build examples/panel-ao-moving.json ./build/panel --blender /path/to/blender
+python am.py --workspace ./workspace qualify ./qualification-ao --suite ao --blender /path/to/blender
+python am.py --workspace ./workspace exec /path/to/blender -b --python-exit-code 1 -P my_generator.py
+```
+
+`--workspace` loads the schema-1 setup.json, validates the provisioned
+directory/file paths and backend flags, binds AGENTMESH_SRC to the current
+checkout, clears stale setup-managed backend variables and passes the
+environment to a new process. Paths with spaces work without shell
+evaluation; exec forwards arguments and exit status. No global configuration
+is changed. Source env.sh still works for existing workflows. Host Python
+requirements must already be installed. The launcher's optional UV paths
+are prepended to the inherited PYTHONPATH; manually configured dependencies
+and other inherited environment variables remain the caller's responsibility.
+
+Use trusted workspaces only: this is path validation, not an addon sandbox
+or a cryptographic re-verification of extracted source contents. Schema-1
+receipts retain their original absolute workspace paths; if a workspace
+is moved or required files are missing, reprovision it. This is not
+runtime qualification of every discovered backend.
+
+The [workspace launcher receipt](../reports/qualification-workspace.json)
+records a fresh offline provisioning, doctor, real build and rendered
+export, plus nine host controls. Native and separate UV engine execution
+were not rerun.

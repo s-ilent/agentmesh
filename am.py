@@ -1,5 +1,5 @@
 """Single entry point for common host-side AgentMesh commands."""
-import argparse,runpy,sys
+import argparse,runpy,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 COMMANDS={
@@ -13,8 +13,28 @@ COMMANDS={
  'modules':'build_modules.py','components':'build_components.py','bevel-parent':'recover_bevel_parent.py','register':'register_mesh.py','fit':'fit_mesh.py','pose-fit':'fit_poses.py','correctives':'fit_correctives.py',
 }
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=="--workspace":
+        if len(sys.argv)<4:
+            raise SystemExit("Usage: am.py --workspace DIR COMMAND [ARGS...]")
+        from agentmesh.workspace import environment
+        try:
+            env=environment(sys.argv[2])
+        except (OSError,ValueError) as exc:
+            raise SystemExit(f"Workspace error: {exc}") from None
+        args=sys.argv[3:]
+        if args[0]=="exec":
+            if len(args)<2:
+                raise SystemExit("Usage: am.py --workspace DIR exec PROGRAM [ARGS...]")
+            command=args[1:]
+        else:
+            command=[sys.executable,*(["-S"] if sys.flags.no_site else []),str(ROOT/"am.py"),*args]
+        try:
+            raise SystemExit(subprocess.run(command,env=env).returncode)
+        except OSError as exc:
+            raise SystemExit(f"Could not start workspace command: {exc}") from None
     if len(sys.argv)<2 or sys.argv[1] in ('-h','--help'):
         p=argparse.ArgumentParser(description='AgentMesh host commands. Run am.py COMMAND --help for options.', epilog='For existing .blend assets, see AGENT_QUICKSTART.md: use agentmesh APIs inside Blender and retain the original production build/bake workflow.')
+        p.add_argument('--workspace', metavar='DIR', help='Load a provisioned setup.json before COMMAND; also supports exec PROGRAM [ARGS...]')
         p.add_argument('command',choices=COMMANDS);p.print_help();return
     name=sys.argv[1]
     if name not in COMMANDS:raise SystemExit('Unknown command: '+name+' (see am.py --help)')

@@ -1,0 +1,72 @@
+{
+  "scope": "Workspace launcher: actual fresh standalone offline provisioning, doctor and one existing AO fixture build/render; no new asset modelling.",
+  "base_commit": "6c55e97c4a7a937ec39cc3507b13e92403c7a44d",
+  "source_blobs": {
+    "launcher": "45d1a3307ef5e25ba3b4b836954c23bfde71af1a",
+    "workspace": "39a7f0d53aa00bcd7adb837b5453401efb53c6f7",
+    "tests": "808a3b79c89ff8ea705e89b4d2937405809beebf",
+    "qualification_runner": "f614af774ac3577063373a6cd548d4404c0c9e3e",
+    "setup": "3063eef73d18cd2f380ae61a29c3f0c824597630",
+    "upstream_lock": "ef6b858426a9a6b2b8a07e83b7ca66d397cf525e"
+  },
+  "environment": {
+    "blender": "4.5.17 LTS",
+    "host_python": "3.13.5",
+    "acquisition": "Pinned original upstream source ZIP"
+  },
+  "actual_setup": {
+    "source_members": 9,
+    "extra_toolkits": [
+      "uv-toolkit",
+      "CurioMesh",
+      "ucupaint"
+    ],
+    "path_contains_spaces": true,
+    "shell_not_sourced": true,
+    "native": false,
+    "uv_archive": false
+  },
+  "doctor": {
+    "exit_code": 0,
+    "core_host_ready": true,
+    "pipeline": true,
+    "construction": true,
+    "toolkit_paths_present": 8,
+    "stale_inherited_native_path_cleared": true
+  },
+  "build": {
+    "command": "python am.py --workspace WORKSPACE build examples/panel-ao-moving.json OUT --blender BLENDER",
+    "status": "structural_and_bake_pass",
+    "from_unrelated_working_directory": true,
+    "runtime_triangles": 376,
+    "coverage": {
+      "expected": 198216,
+      "hits": 198216,
+      "missing": 0
+    },
+    "ao": {
+      "raw_hits": 198218,
+      "lost": 0,
+      "gained": 0,
+      "embedded_images": 3,
+      "red_min": 17,
+      "red_nonwhite_pixels": 22996,
+      "exact_orm_pixels_checked": true
+    },
+    "glb_and_albedo_normal_orm_byte_identical_to_previous_standalone_fixture": true,
+    "review_exec_exit_code": 0,
+    "beauty_and_ao_rendered_and_inspected": true
+  },
+  "tests": {
+    "host_tests": 9,
+    "passed": 9,
+    "optional_native_uv_path_validation_uses_mock_files": true
+  },
+  "limitations": [
+    "No new native or optional UV engine execution qualification.",
+    "No full default qualification rerun.",
+    "Preserves caller's inherited PYTHONPATH and manually configured dependencies; not a sandbox.",
+    "Absolute setup workspace path must remain valid.",
+    "No generated outputs tracked."
+  ]
+}

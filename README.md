@@ -91,3 +91,7 @@ has a log, and expected output files must exist and be nonempty. A successful
 process exit alone is insufficient. Increase `--timeout` (seconds per step)
 for slower hosts. This is a targeted regression, not full historical or
 independent-agent qualification.
+
+### Workspace launcher
+
+Use `python am.py --workspace ./workspace doctor --blender /path/to/blender` (or `build`, `qualify`, `exec`) to use a provisioned workspace without sourcing a shell script. See [setup instructions](docs/SETUP.md#run-directly-from-a-provisioned-workspace).
