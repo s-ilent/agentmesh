@@ -1,0 +1,11 @@
+{
+  "schema": 1, "units": "m", "id": "measured-panel-array",
+  "count": [2,2],
+  "axes": {
+    "x": {"observations": [{"index":0,"position_m":0.0002},{"index":1,"position_m":0.5998},{"index":3,"position_m":1.8001}], "holdout":[{"index":2,"position_m":1.2001}], "max_error_m":0.0005,"expected_pitch_m":0.6,"pitch_tolerance_m":0.001},
+    "y": {"observations": [{"index":0,"position_m":0.0001},{"index":1,"position_m":0.6002},{"index":3,"position_m":1.7999}], "holdout":[{"index":2,"position_m":1.2002}], "max_error_m":0.0005,"expected_pitch_m":0.6,"pitch_tolerance_m":0.001}
+  },
+  "gap_m":[0.004,0.004],"thickness_m":0.012,"mount_inset_m":0.025,
+  "hardware":{"shaft_radius_m":0.0025,"hole_radius_m":0.003,"head_radius_m":0.0045,"head_height_m":0.004,"shaft_length_m":0.018,"socket_apothem_m":0.0018,"socket_depth_m":0.0025,"head_bevel_m":0.0004},
+  "metric_uv":{"repeat":[0.25,0.25],"frame":"world","grain":[1,0,0],"fallback":[0,1,0]}
+}

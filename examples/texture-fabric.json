@@ -1,0 +1,47 @@
+{
+  "size": [
+    256,
+    256
+  ],
+  "period_m": [
+    0.032,
+    0.032
+  ],
+  "base": {
+    "color": [
+      0.09,
+      0.11,
+      0.15
+    ],
+    "roughness": 0.8
+  },
+  "layers": [
+    {
+      "mask": {
+        "kind": "weave",
+        "cells": [
+          32,
+          32
+        ]
+      },
+      "color": [
+        0.22,
+        0.24,
+        0.29
+      ],
+      "height_m": 8e-05
+    },
+    {
+      "mask": {
+        "kind": "noise",
+        "cells": [
+          8,
+          8
+        ],
+        "seed": 24
+      },
+      "opacity": 0.4,
+      "roughness": 0.91
+    }
+  ]
+}

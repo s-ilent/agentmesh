@@ -1,0 +1,29 @@
+{
+  "kind": "box",
+  "dimensions": [
+    80,
+    50,
+    12
+  ],
+  "operations": [
+    {
+      "kind": "fillet",
+      "edges": "|Z",
+      "radius": 3
+    },
+    {
+      "kind": "holes",
+      "points": [
+        [
+          -25,
+          0
+        ],
+        [
+          25,
+          0
+        ]
+      ],
+      "diameter": 8
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "schema": 1,
+  "units": "m",
+  "id": "manufactured-components",
+  "components": [
+    {
+      "id": "tube",
+      "kind": "profile",
+      "profile": "tube",
+      "width_m": 0.06,
+      "height_m": 0.04,
+      "wall_m": 0.004,
+      "length_m": 0.3,
+      "position": [
+        0.0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "angle",
+      "kind": "profile",
+      "profile": "angle",
+      "width_m": 0.06,
+      "height_m": 0.04,
+      "wall_m": 0.004,
+      "length_m": 0.3,
+      "position": [
+        0.1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "i",
+      "kind": "profile",
+      "profile": "i",
+      "width_m": 0.06,
+      "height_m": 0.04,
+      "wall_m": 0.004,
+      "length_m": 0.3,
+      "position": [
+        0.2,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "channel",
+      "kind": "profile",
+      "profile": "channel",
+      "width_m": 0.06,
+      "height_m": 0.04,
+      "wall_m": 0.004,
+      "length_m": 0.3,
+      "position": [
+        0.30000000000000004,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "slotted_rail",
+      "kind": "profile",
+      "profile": "slotted_rail",
+      "width_m": 0.06,
+      "height_m": 0.04,
+      "wall_m": 0.004,
+      "length_m": 0.3,
+      "position": [
+        0.4,
+        0,
+        0
+      ],
+      "lip_m": 0.008
+    },
+    {
+      "id": "joint",
+      "kind": "joint",
+      "panel_width_m": 0.09,
+      "thickness_m": 0.024,
+      "gap_m": 0.004,
+      "engagement_m": 0.009,
+      "tongue_m": 0.008,
+      "clearance_m": 0.0005,
+      "gasket_height_m": 0.005,
+      "length_m": 0.2,
+      "position": [
+        0.15,
+        0.2,
+        0
+      ]
+    },
+    {
+      "id": "bracket",
+      "kind": "bracket",
+      "foot_m": 0.09,
+      "height_m": 0.06,
+      "width_m": 0.05,
+      "wall_m": 0.004,
+      "slot_length_m": 0.032,
+      "slot_width_m": 0.009,
+      "slot_center_m": 0.05,
+      "position": [
+        0.4,
+        0.2,
+        0
+      ]
+    },
+    {
+      "id": "vent",
+      "kind": "louvre",
+      "width_m": 0.36,
+      "height_m": 0.25,
+      "depth_m": 0.032,
+      "border_m": 0.018,
+      "blade_chord_m": 0.024,
+      "blade_thickness_m": 0.002,
+      "angle_deg": 40,
+      "min_gap_m": 0.003,
+      "blade_count": 7,
+      "position": [
+        0.2,
+        0.48,
+        0
+      ]
+    }
+  ]
+}

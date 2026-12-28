@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "id": "panel-module",
+  "units": "mm",
+  "reference": {
+    "status": "design",
+    "note": "Generic design exercise; dimensions are authored, not inferred from a commercial product."
+  },
+  "parameters": {
+    "width": {
+      "value": 160,
+      "min": 130,
+      "max": 240,
+      "evidence": "design"
+    },
+    "height": {
+      "value": 90,
+      "min": 80,
+      "max": 140,
+      "evidence": "design"
+    },
+    "depth": {
+      "value": 12,
+      "min": 10,
+      "max": 25,
+      "evidence": "design"
+    }
+  },
+  "groups": [
+    {
+      "id": "panel",
+      "position": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "control",
+      "parent": "panel",
+      "position": [
+        "=width/2-30",
+        0,
+        "=depth/2+3"
+      ]
+    }
+  ],
+  "materials": {
+    "shell": {
+      "recipe": "abs",
+      "feature_m": 0.0015,
+      "relief_m": 1.2e-05,
+      "graph": {
+        "spec": {
+          "kind": "shader",
+          "name": "AM two-tone grain",
+          "inputs": [
+            {
+              "name": "Position",
+              "type": "NodeSocketVector"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "Colour",
+              "type": "NodeSocketColor"
+            },
+            {
+              "name": "Roughness",
+              "type": "NodeSocketFloat"
+            }
+          ],
+          "nodes": [
+            {
+              "id": "frequency",
+              "type": "ShaderNodeVectorMath",
+              "properties": {
+                "operation": "MULTIPLY"
+              },
+              "defaults": [
+                [
+                  1,
+                  [
+                    30,
+                    800,
+                    800
+                  ]
+                ]
+              ]
+            },
+            {
+              "id": "noise",
+              "type": "ShaderNodeTexNoise",
+              "properties": {
+                "noise_dimensions": "3D"
+              },
+              "defaults": {
+                "Scale": 1.0,
+                "Detail": 2.0
+              }
+            },
+            {
+              "id": "tone",
+              "type": "ShaderNodeMixRGB",
+              "properties": {
+                "blend_type": "MIX"
+              },
+              "defaults": [
+                [
+                  1,
+                  [
+                    0.04,
+                    0.07,
+                    0.09,
+                    1
+                  ]
+                ],
+                [
+                  2,
+                  [
+                    0.25,
+                    0.33,
+                    0.4,
+                    1
+                  ]
+                ]
+              ]
+            }
+          ],
+          "links": [
+            [
+              "in",
+              "Position",
+              "frequency",
+              0
+            ],
+            [
+              "frequency",
+              "Vector",
+              "noise",
+              "Vector"
+            ],
+            [
+              "noise",
+              "Fac",
+              "tone",
+              "Fac"
+            ],
+            [
+              "tone",
+              "Color",
+              "out",
+              "Colour"
+            ],
+            [
+              "noise",
+              "Fac",
+              "out",
+              "Roughness"
+            ]
+          ]
+        },
+        "position_input": "Position",
+        "outputs": {
+          "Base Color": "Colour",
+          "Roughness": "Roughness"
+        }
+      }
+    },
+    "ring": {
+      "recipe": "brushed_metal",
+      "feature_m": 0.001,
+      "relief_m": 7e-06
+    },
+    "cap": {
+      "recipe": "rubber",
+      "feature_m": 0.0015
+    }
+  },
+  "parts": [
+    {
+      "id": "case",
+      "parent": "panel",
+      "shape": {
+        "kind": "box",
+        "dimensions": [
+          "=width",
+          "=height",
+          "=depth"
+        ],
+        "bevel": 0.8,
+        "high_bevel_segments": 4,
+        "low_bevel_segments": 1
+      },
+      "material": "shell",
+      "graphic": {
+        "image": "panel-graphic.png",
+        "axis": "z+",
+        "center": [
+          -30,
+          0,
+          "=depth/2"
+        ],
+        "size": [
+          58,
+          29
+        ]
+      }
+    },
+    {
+      "id": "collar",
+      "parent": "control",
+      "shape": {
+        "kind": "lathe",
+        "profile": [
+          [
+            10,
+            -3
+          ],
+          [
+            16,
+            -3
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            14,
+            2
+          ],
+          [
+            10,
+            2
+          ]
+        ],
+        "low_segments": 24,
+        "high_segments": 24
+      },
+      "material": "ring"
+    },
+    {
+      "id": "dial",
+      "parent": "control",
+      "position": [
+        0,
+        0,
+        1.5
+      ],
+      "shape": {
+        "kind": "cylinder",
+        "radius": 9,
+        "depth": 8,
+        "low_segments": 24,
+        "high_segments": 64
+      },
+      "material": "cap"
+    }
+  ],
+  "expected_dimensions": [
+    "=width",
+    "=height",
+    "=depth+8.5"
+  ],
+  "dimension_tolerance": 0.15,
+  "bake": {
+    "size": 512,
+    "extrusion_m": 0.002,
+    "ray_m": 0.006,
+    "uv_margin": 0.025
+  },
+  "datums": [
+    {
+      "id": "left",
+      "object": "case",
+      "point": [
+        "=-width/2",
+        0,
+        0
+      ]
+    },
+    {
+      "id": "right",
+      "object": "case",
+      "point": [
+        "=width/2",
+        0,
+        0
+      ]
+    },
+    {
+      "id": "control_axis",
+      "object": "control",
+      "point": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "case_width",
+      "from": "left",
+      "to": "right",
+      "value": "=width",
+      "tolerance": 0.05,
+      "evidence": "design"
+    }
+  ]
+}

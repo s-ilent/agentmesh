@@ -1,0 +1,5 @@
+{
+  "source": "Synthetic planar calibration fixture",
+  "image_px": [[100, 100], [500, 100], [500, 300], [100, 300]],
+  "face_mm": [[-50, 25], [50, 25], [50, -25], [-50, -25]]
+}

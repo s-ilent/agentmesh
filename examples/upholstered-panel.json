@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "upholstered-panel",
+  "units": "mm",
+  "reference": {
+    "status": "design",
+    "note": "Generic authored upholstery study; not a commercial reconstruction."
+  },
+  "parameters": {
+    "width": {
+      "value": 500,
+      "min": 350,
+      "max": 800,
+      "evidence": "design"
+    },
+    "depth": {
+      "value": 400,
+      "min": 250,
+      "max": 650,
+      "evidence": "design"
+    }
+  },
+  "materials": {
+    "fabric": {
+      "recipe": "fabric"
+    },
+    "seam": {
+      "recipe": "rubber",
+      "color": [
+        0.065,
+        0.065,
+        0.065
+      ]
+    }
+  },
+  "parts": [
+    {
+      "id": "pad",
+      "shape": {
+        "kind": "cushion",
+        "width": "=width",
+        "depth": "=depth",
+        "thickness": 100,
+        "low_segments": 24,
+        "high_segments": 64,
+        "low_rings": 5,
+        "high_rings": 12
+      },
+      "material": "fabric"
+    },
+    {
+      "id": "seam",
+      "shape": {
+        "kind": "piping",
+        "width": "=width",
+        "depth": "=depth",
+        "thickness": 100,
+        "radius": 2,
+        "low_segments": 24,
+        "high_segments": 64
+      },
+      "material": "seam"
+    }
+  ],
+  "expected_dimensions": [
+    "=width+4",
+    "=depth+4",
+    100
+  ],
+  "dimension_tolerance": 1.0,
+  "bake": {
+    "size": 512,
+    "extrusion_m": 0.003,
+    "ray_m": 0.015
+  }
+}

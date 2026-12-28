@@ -1,0 +1,23 @@
+"""Single entry point for common host-side AgentMesh commands."""
+import argparse,runpy,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent
+COMMANDS={
+ 'build':'build_game_asset.py','doctor':'agentmesh_doctor.py','qualify':'qualify_agentmesh.py',
+ 'cad':'build_cad.py','profile':'build_profile.py','roof':'build_roof.py',
+ 'tiles':'build_surface_tiles.py','texture':'build_texture_tile.py','trim':'build_trim.py',
+ 'reference':'fit_reference.py','multiview':'fit_multiview.py','compare':'compare_reference.py','compare-masks':'compare_masks.py','photo-review':'photo_review.py','photo-iterations':'compare_photo_iterations.py',
+ 'collision':'build_polyhedral_collision.py','prism-collision':'build_collision.py',
+ 'box-collision':'build_orthogonal_collision.py','deform':'deform_mesh.py',
+ 'retopology':'retopologize_planar.py','seams':'split_chart_seams.py',
+ 'modules':'build_modules.py','components':'build_components.py','bevel-parent':'recover_bevel_parent.py','register':'register_mesh.py','fit':'fit_mesh.py','pose-fit':'fit_poses.py','correctives':'fit_correctives.py',
+}
+def main():
+    if len(sys.argv)<2 or sys.argv[1] in ('-h','--help'):
+        p=argparse.ArgumentParser(description='AgentMesh host commands. Run am.py COMMAND --help for options.', epilog='For existing .blend assets, see AGENT_QUICKSTART.md: use agentmesh APIs inside Blender and retain the original production build/bake workflow.')
+        p.add_argument('command',choices=COMMANDS);p.print_help();return
+    name=sys.argv[1]
+    if name not in COMMANDS:raise SystemExit('Unknown command: '+name+' (see am.py --help)')
+    path=ROOT/'tools'/COMMANDS[name];sys.argv=[str(path),*sys.argv[2:]]
+    runpy.run_path(str(path),run_name='__main__')
+if __name__=='__main__':main()

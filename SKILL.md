@@ -1,0 +1,10 @@
+# AgentMesh — agent instructions
+
+Use AgentMesh as a toolbox, not a mandatory modelling framework.
+- Find the appropriate operation in AGENT_QUICKSTART.md, capability status and specialist guides.
+- Verify backend availability before use. Prefer supplied setup paths and direct upstream APIs.
+- Create or edit assets using appropriate existing tools. Preserve geometry, units, pivots, materials, UV sets and authored graphics.
+- Check actual geometry, UV, bake, export and visual results; structural validity is not artistic approval.
+- Keep outputs local and preserve original source until changes are accepted. Record commands, versions and limitations.
+
+Prioritize integration, provisioning and discoverability. Avoid project-specific work or new algorithms unless needed for a demonstrated general capability gap.

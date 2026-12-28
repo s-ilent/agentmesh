@@ -1,0 +1,748 @@
+{
+  "schema": 1,
+  "note": "Historical raw evidence omitted from the source distribution; hashes identify original files in their versioned releases. This index does not reproduce their full contents. New runs generate full reports locally.",
+  "historical_original_bytes": 3262538,
+  "historical_files": [
+    {
+      "file": "assembly-attach.log",
+      "bytes": 605,
+      "sha256": "bbc2a985e1a869de7c6dccf2f425ea83aa8785beb623fcdc19807d6fca180ec4"
+    },
+    {
+      "file": "assembly-bake.log",
+      "bytes": 2204,
+      "sha256": "b580a78eb18e0b6648ccbc96e108134b6bbad44a948ff4c63ad37de4479a0d3d"
+    },
+    {
+      "file": "assembly-hardware-qualification.json",
+      "bytes": 726394,
+      "sha256": "7d43f92763734f8ad3ca23cf1808cc61b9e9be7a8bf805ecbcc0a3286b44fd3f",
+      "summary": {
+        "runtime": "Blender 4.5.17 LTS",
+        "previous_hierarchy_controls": "pass",
+        "preview_only": true
+      }
+    },
+    {
+      "file": "assembly-unwrap.log",
+      "bytes": 845,
+      "sha256": "75ddb72756e2cf483f589dd7f26038ed008b638c632c1f2559bab619e8bded5f"
+    },
+    {
+      "file": "atlas-pipeline-qualification.json",
+      "bytes": 45475,
+      "sha256": "1208dfcdc17aee3ce5477706e67b4720fa9066981538560f46aac0debaeacd38",
+      "summary": {
+        "version": "0.6",
+        "blender": "4.5.17 LTS"
+      }
+    },
+    {
+      "file": "atlas-qualification.json",
+      "bytes": 48767,
+      "sha256": "236aeb1b479e684085ef782b9529c1a535cecf87a9ea523e8a477b2a9a2a0f45",
+      "summary": {
+        "method": "Paired physical UV samples; linear-light colour, linear data, vector normals; box and bilinear clamp",
+        "samples": 50176,
+        "charts": 4
+      }
+    },
+    {
+      "file": "atlas06-panel-export.log",
+      "bytes": 650,
+      "sha256": "dac5d8ef966b44d015cc13ed3fd7872436f50195007a9d1204df47570f84a960"
+    },
+    {
+      "file": "atlas06-panel-finish.log",
+      "bytes": 1849,
+      "sha256": "cdd4e3b3db3a26754044e64e088e54dc7b14c0e4f7a63229d2cece7d6ee63ed8"
+    },
+    {
+      "file": "atlas06-panel-stage.log",
+      "bytes": 2155,
+      "sha256": "0b83c9bb8d501ad8200881dd02857ecde8eb4ffd6c5df22e0d0f99edb3446261"
+    },
+    {
+      "file": "atlas06-stage1024.log",
+      "bytes": 856,
+      "sha256": "b2406e06a51dd1a828e4ad41aabd663fc0897517cf98d3ee89d90dcc8479a5eb"
+    },
+    {
+      "file": "atlas06-stage2048.log",
+      "bytes": 1161,
+      "sha256": "2a2bc63dbf9792ee60f6d1539483aa2bf4209e12f07f73a13a0a8333c216de33"
+    },
+    {
+      "file": "atlas06-stage512.log",
+      "bytes": 900,
+      "sha256": "b5c893869658319d73acbf2646c7472b111015b22298fe891dd70f4c046926f4"
+    },
+    {
+      "file": "baseline-0.1.json",
+      "bytes": 2711,
+      "sha256": "9f64a118960e232012ef3b8c30b690d2c1660075b1271be6fb0d13e10fa24aa5",
+      "summary": {
+        "fixture": "synthetic 180mm desktop control module",
+        "status": "fixture_pass"
+      }
+    },
+    {
+      "file": "blender.log",
+      "bytes": 8487,
+      "sha256": "a8fd646d2398dbf58029a822e3ad4721e8e2c46a029d12d23b8459d6747846c6"
+    },
+    {
+      "file": "construction-qualification.json",
+      "bytes": 4454,
+      "sha256": "e7cec5a0822001b2d7c30bd3549afe95c4501169f0ec427caf883f46696d132d",
+      "summary": {
+        "blender": "4.5.17 LTS",
+        "node_export": "AgentMeshRepeat.zip",
+        "qualification_scope": "Construction-only synthetic fixture. No screw bake, material/UV round-trip, collision mesh export, or rendered appearance qualification."
+      }
+    },
+    {
+      "file": "construction-workflow-qualification.json",
+      "bytes": 26249,
+      "sha256": "71deb47f454c6aa06c29ee4947720bf39069ade54fda15f2d0af9ad82b975577",
+      "summary": {
+        "version": "0.21",
+        "blender": "4.5.17 LTS Linux x64 (2f5ec98689b8)",
+        "correction": "Matched inner/outer ring silhouette by keeping the same radial segment count on the hollow collar; box and dial retain independent tessellation budgets."
+      }
+    },
+    {
+      "file": "construction.log",
+      "bytes": 740,
+      "sha256": "48e75fc340f626ffa1c9853993be0d9e8638a1cfbd57d527ebe6afe44f17fea8"
+    },
+    {
+      "file": "density-pack-dense-bake.log",
+      "bytes": 2198,
+      "sha256": "ba09f6da164972a25b43bf61dd08dc00ea08e73234d74c699f069c8261454016"
+    },
+    {
+      "file": "density-pack-export.log",
+      "bytes": 616,
+      "sha256": "8e789d9f453f72b20af1361d43f4a1ae87970b7ac53085ff3537a89cdc74b125"
+    },
+    {
+      "file": "density-pack-finish.log",
+      "bytes": 898,
+      "sha256": "196e7d211f696c7de5d5c606a444c2d001fd93ca4b6e45fba960aabee9851c4b"
+    },
+    {
+      "file": "density-pack-mid-464-bake.log",
+      "bytes": 1040,
+      "sha256": "f686f130ff3fe62554d2668643144a65e6b92d6a59b83215c96aaa25c77ed91e"
+    },
+    {
+      "file": "density-pack-mid-480-bake.log",
+      "bytes": 1040,
+      "sha256": "62300e66e29cd54f093e42e03ad058286f1999107817a845ae7554e990c0c0cc"
+    },
+    {
+      "file": "density-pack-qualification.json",
+      "bytes": 231424,
+      "sha256": "595ce16a14c4e9482f0f1c503c75049557c1ddb788122acc93341019ac101293",
+      "summary": {
+        "source": "AgentMesh 0.15 detail-local 628 triangle fixture, pinned uvunwrap 0.3.0",
+        "automatic_promotion": false
+      }
+    },
+    {
+      "file": "density-pack-wide-bake.log",
+      "bytes": 1040,
+      "sha256": "5beb776009a0ee0e06a051b723d286aec75fe66ff8f5ec039929cfc91d8b6cc7"
+    },
+    {
+      "file": "dependency.json",
+      "bytes": 790,
+      "sha256": "4cf523e89fa18a5217c1141e763db4d93bdd7a2f17445fb09ae9496e08f613b1",
+      "summary": {
+        "blender": "4.5.17 LTS"
+      }
+    },
+    {
+      "file": "detail-plan-grouped-bake.log",
+      "bytes": 2196,
+      "sha256": "c42f3988db81882f5ef25eb6a3f2a7e6774c318e47b5294f76d9c434410af6f1"
+    },
+    {
+      "file": "detail-plan-grouped-export.log",
+      "bytes": 636,
+      "sha256": "a10f35cbf6ab01c777daad895d80bfc3cca14551a1b1d10a99f9bd21e66d172e"
+    },
+    {
+      "file": "detail-plan-qualification.json",
+      "bytes": 236006,
+      "sha256": "20641a3607dd1611fcbf9298c3c5a71dce60bda591c877f6f46c404a3b3ff801",
+      "summary": {
+        "source": "AgentMesh representative hardware; fresh 0.14 preferred uvunwrap control",
+        "deterministic": true
+      }
+    },
+    {
+      "file": "detail-plan-separate-bake.log",
+      "bytes": 2196,
+      "sha256": "d63d954f8cd26f6fea5987dd3dfb998fd5285340382a4d704ed5b6de5ef16ec2"
+    },
+    {
+      "file": "detail-plan-separate-export.log",
+      "bytes": 637,
+      "sha256": "de46774c676af56338ae148574748be9a4c34be0b99e70817ebc87bcea889dd1"
+    },
+    {
+      "file": "detail-split-bake.log",
+      "bytes": 2197,
+      "sha256": "469ccd4a4668d2bb09b173909126ccb216143943848a68f2cfb23f702b9efb32"
+    },
+    {
+      "file": "detail-split-export.log",
+      "bytes": 618,
+      "sha256": "8145103baf7fa4a02d86ed102fb8012298748a9cf378f7491e63a11291d48df6"
+    },
+    {
+      "file": "detail-split-extract.log",
+      "bytes": 121,
+      "sha256": "08c3726aa17964255445176b60266808e8ca8b9cafe22cbb95dd90ef03cd92d6"
+    },
+    {
+      "file": "detail-split-qualification.json",
+      "bytes": 13210,
+      "sha256": "0abab8ce2f5879e80578babf132405f639fcce7899157a26bdad233ad5943d5d",
+      "summary": {
+        "source": "AgentMesh 0.14 hardware fixture, pre-bake uvunwrap layout; original high donor reused"
+      }
+    },
+    {
+      "file": "feature_fitting_collision_qualification.json",
+      "bytes": 15705,
+      "sha256": "997f56dfc7d9fcbeac48bf96e468aaab035e51f554b96a78f4a7064a61fee0d5",
+      "summary": {
+        "version": "0.25",
+        "blender": "4.5.17 LTS Linux x64 (2f5ec98689b8)",
+        "orthogonal_cli_verified": true
+      }
+    },
+    {
+      "file": "hierarchy-qualification.json",
+      "bytes": 858678,
+      "sha256": "6e2a115bb714da8d35b139df17b7b9e10e95f4f081063b42588e884bbfeb4d61",
+      "summary": {
+        "previous_repack_controls": "pass",
+        "reuse_controls": "pass",
+        "deterministic": "pass",
+        "impossible_layout_rejected": true,
+        "hardware": "not rerun: raw verified stage unavailable",
+        "blender_export": "not rerun"
+      }
+    },
+    {
+      "file": "locality-attach.log",
+      "bytes": 615,
+      "sha256": "de29a91bd1563a27f682abe6bb5d29c773cd7c1954ecfc81c93d70aaf2cca593"
+    },
+    {
+      "file": "locality-attachment-qualification.json",
+      "bytes": 40413,
+      "sha256": "f77c48b36e8d3a7433dfa5b994a080c65711a2559db1517ab1c6647838f39cb1",
+      "summary": {
+        "runtime": "Blender 4.5.17 LTS",
+        "previous_hierarchy_controls": "pass",
+        "rehashed_texture_replay_negative_control": "pass (first real fixture)",
+        "all_python_sources_compile": true
+      }
+    },
+    {
+      "file": "locality-bake.log",
+      "bytes": 2155,
+      "sha256": "8e1e4cae9ddd4f4599651c27227a6be6ef4e3ab119184a2ffa7e2a5f6bd9ff4f"
+    },
+    {
+      "file": "manifold-build.log",
+      "bytes": 3848,
+      "sha256": "fb745724f0feed0d8fd4a8dfdc783bb3ac76ce7e772d28b42d71759f80393d12"
+    },
+    {
+      "file": "materials-qualification.json",
+      "bytes": 4995,
+      "sha256": "5745e77b5c15f7015b221d9eeeaada013c2001040c805019edc23acc9e27b15d",
+      "summary": {
+        "fixture": "40 x 30 mm swatches, stable local metre coordinates",
+        "repeat_interior_max_abs_error": 0,
+        "repeat_full_image_max_abs_error": 1,
+        "repeat_identical_png": false,
+        "failure_restores_slots": true,
+        "blender_version": "4.5.17 LTS",
+        "process_exit_code": 0,
+        "repeat_comparison_chart_pixels": "[8:120,8:120] (112x112)",
+        "prior_regressions_rerun": false
+      }
+    },
+    {
+      "file": "materials.log",
+      "bytes": 23113,
+      "sha256": "571abe87848b7142c81acaf895300aae03e90805e9b96e8bc2a4f62331d75e66"
+    },
+    {
+      "file": "mesh-pattern-material-qualification.json",
+      "bytes": 17921,
+      "sha256": "6cf30c9e6a37ef36d7481417fb5b9ca7f07137e88c8235d12e18abc888fcc8eb",
+      "summary": {
+        "version": "0.23",
+        "blender": "4.5.17 LTS Linux x64, 2f5ec98689b8"
+      }
+    },
+    {
+      "file": "meshopt-build.log",
+      "bytes": 2104,
+      "sha256": "f578309966c52275f4ecd1740819c9856b2748673290c103b67e10c17f74e75f"
+    },
+    {
+      "file": "model-authoring-qualification.json",
+      "bytes": 20545,
+      "sha256": "9d5e41e3b39353f36cb73e05d30f447099d23271b604b0a0a9ada7b6119bf8cc",
+      "summary": {
+        "version": "0.22",
+        "blender": "4.5.17 LTS Linux x64, 2f5ec98689b8"
+      }
+    },
+    {
+      "file": "multiview_surface_qualification.json",
+      "bytes": 41882,
+      "sha256": "cc1fc5c5a21e5a96875cd1f5208d26922c882a5eb357de4d88caad3e2d79f12d",
+      "summary": {
+        "version": "0.26",
+        "blender": "4.5.17 LTS Linux x64 (2f5ec98689b8)"
+      }
+    },
+    {
+      "file": "native-qualification.json",
+      "bytes": 2277,
+      "sha256": "14e8fc466c7c69519082ba76611e116bd884d2ae6317e5d68555ba96fddb32d4",
+      "summary": {
+        "blender": "4.5.17 LTS",
+        "scope": "Synthetic pre-UV boolean and post-UV LOD fixtures; not a production bake or mip validation."
+      }
+    },
+    {
+      "file": "native-test.log",
+      "bytes": 1389,
+      "sha256": "e31d6b34da7bc50fb6fa462ae31a3767ee98c41d8e3934e3a245254cf672c7ca"
+    },
+    {
+      "file": "node-roundtrip.log",
+      "bytes": 173,
+      "sha256": "8e69d0e83d1e4092a320e4b7c0b951108182f2b1011c8655fdbb071f9f966655"
+    },
+    {
+      "file": "polyhedral_roofs_qualification.json",
+      "bytes": 23251,
+      "sha256": "0d7c16ee5f9474722a62dbe21f44dd204cfdd347ac6c89da4c4d8e1f8dac33dc",
+      "summary": {
+        "version": "0.28",
+        "blender": "4.5.17 LTS Linux x64 (2f5ec98689b8)"
+      }
+    },
+    {
+      "file": "preferred-bake.log",
+      "bytes": 2204,
+      "sha256": "64bd30ee594d761bffc76b361af4db2959039a10703969b3642154c27561bcce"
+    },
+    {
+      "file": "preferred-export.log",
+      "bytes": 602,
+      "sha256": "fb5adfb53dc3f59b3b1a6240ffc1f91266ee41c13ee4d19f14f7ea93ebe60ac5"
+    },
+    {
+      "file": "preferred-pack.log",
+      "bytes": 899,
+      "sha256": "74e6f347e80289e116bc9a42acf31d125cc3c7d1524c222fb65cb9fbac301eb0"
+    },
+    {
+      "file": "qualification.json",
+      "bytes": 3593,
+      "sha256": "2502fa2f29542c31b54801544ac21301fb12358f351e45715662346b9dbf08bd",
+      "summary": {
+        "fixture": "synthetic 180mm desktop control module",
+        "status": "fixture_pass"
+      }
+    },
+    {
+      "file": "repack-qualification.json",
+      "bytes": 566097,
+      "sha256": "0c518b1b6c902ce84602339163c7f99daf2e1724d10974851c49afe1631f7182",
+      "summary": {
+        "deterministic": true
+      }
+    },
+    {
+      "file": "softgoods-roofs-trim-qualification.json",
+      "bytes": 8960,
+      "sha256": "877211b8d58671b922d2c71b206bba23b94b5dfc54c22093cbfc5080db98b8c6",
+      "summary": {
+        "version": "0.24",
+        "blender": "4.5.17 LTS Linux x64, 2f5ec98689b8"
+      }
+    },
+    {
+      "file": "surface-stamp-qualification.json",
+      "bytes": 7666,
+      "sha256": "8efc638c06a814040080772c9e1037eaaf2b7b85628e47f83152779ffb9e7eed",
+      "summary": {
+        "stamped_reimport_triangles": 612
+      }
+    },
+    {
+      "file": "topology_fillet_texture_qualification.json",
+      "bytes": 15535,
+      "sha256": "5340d26c3e380769aa0ee1366cdcdfc5592004f3330b93523e5ef2504cbdb7e0",
+      "summary": {
+        "version": "0.27",
+        "blender": "4.5.17 LTS Linux x64 (2f5ec98689b8)"
+      }
+    },
+    {
+      "file": "uv-backends-qualification.json",
+      "bytes": 209899,
+      "sha256": "734ab03bbba16c669d3bb6381630f618423d4a4a3e15ab7b031db02e437639e2",
+      "summary": {
+        "runtime": "Blender 4.5.17 LTS",
+        "fixture": "existing 0.11 seven-part synthetic controller, exploded stage; same 612 triangles",
+        "verified_artifacts": 7,
+        "requested_atlas_size": 512,
+        "requested_external_padding": 4
+      }
+    },
+    {
+      "file": "uvbackend-autouv-bake.log",
+      "bytes": 1058,
+      "sha256": "7c7b32df73eac9a70b898fdf5cfa7fd068c1b9cc80ef0539d17cb3d0b00a27db"
+    },
+    {
+      "file": "uvbackend-uvunwrap_pack-bake.log",
+      "bytes": 2204,
+      "sha256": "e2cac59ffb7293a827c6319b568452e6ff04b72f4a4c8f5d2fd5245d21e75ac1"
+    },
+    {
+      "file": "uvbackend-uvunwrap_pack-export.log",
+      "bytes": 612,
+      "sha256": "24936729810666463a3648246da6bf551b18033f1407c245237ac096b4fbdfe7"
+    },
+    {
+      "file": "uvbackend-uvunwrap_shape-bake.log",
+      "bytes": 2204,
+      "sha256": "8afabf063ce905405a5febc08bf8c8cd911ce22c9631525ab65c7d6049d1e11a"
+    },
+    {
+      "file": "uvbackend-uvunwrap_shape-export.log",
+      "bytes": 619,
+      "sha256": "213611d71053596822377e5f8adddb11c66e4498ab5f46bb07173e545c18dd11"
+    },
+    {
+      "file": "uvbackend-xatlas_pack-bake.log",
+      "bytes": 1058,
+      "sha256": "2557b9354ac60774d06fc806072c2fa73f24e18cbd0e22872d40b696229b682d"
+    },
+    {
+      "file": "uvquality-bake.log",
+      "bytes": 2208,
+      "sha256": "81f24d92e0433f2f1e18c2cb61a310153b95212f8c89fb066d7d09534bd715f6"
+    },
+    {
+      "file": "uvquality-candidates.log",
+      "bytes": 845,
+      "sha256": "75ddb72756e2cf483f589dd7f26038ed008b638c632c1f2559bab619e8bded5f"
+    },
+    {
+      "file": "uvquality-export.log",
+      "bytes": 642,
+      "sha256": "4b31bdf29176c72db11d333660a1b98bc7c78a4ff5c894e3a256f3986df208e3"
+    },
+    {
+      "file": "uvquality-host.log",
+      "bytes": 760,
+      "sha256": "d42f0f87cdc2e3ce312a32c052b254ae27f9430153a8381f9d38ad8770e4cd60"
+    },
+    {
+      "file": "uvquality-qualification.json",
+      "bytes": 4444,
+      "sha256": "be4b7d7fecb22abc2735592667840c0942c34ac7b5de5f0267cbe956b8883bac",
+      "summary": {
+        "version": "0.7",
+        "blender": "4.5.17",
+        "fixture": "synthetic hardware enclosure, unchanged 612 runtime triangles",
+        "padding": 27593,
+        "repeat_uv_arrays_exact": true
+      }
+    }
+  ],
+  "last_release": {
+    "version": "0.28",
+    "suite": {
+      "checks": [
+        {
+          "name": "doctor",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 3.455,
+          "log": "doctor.log"
+        },
+        {
+          "name": "test_polyhedral_roofs",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 1.828,
+          "log": "test_polyhedral_roofs.log"
+        },
+        {
+          "name": "test_orthogonal_collision",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.933,
+          "log": "test_orthogonal_collision.log"
+        },
+        {
+          "name": "test_collision_deform",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.943,
+          "log": "test_collision_deform.log"
+        },
+        {
+          "name": "test_cad_spatial_profiles",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 4.586,
+          "log": "test_cad_spatial_profiles.log"
+        },
+        {
+          "name": "test_softgoods_roof_trim",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.874,
+          "log": "test_softgoods_roof_trim.log"
+        },
+        {
+          "name": "test_multiview_tiles",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 1.324,
+          "log": "test_multiview_tiles.log"
+        },
+        {
+          "name": "test_topology_texture",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 4.037,
+          "log": "test_topology_texture.log"
+        },
+        {
+          "name": "test_construction_api",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.781,
+          "log": "test_construction_api.log"
+        },
+        {
+          "name": "test_model_authoring",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.716,
+          "log": "test_model_authoring.log"
+        },
+        {
+          "name": "test_mesh_inspect",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.62,
+          "log": "test_mesh_inspect.log"
+        },
+        {
+          "name": "test_mesh_patterns",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.922,
+          "log": "test_mesh_patterns.log"
+        },
+        {
+          "name": "test_softgoods_blender",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.615,
+          "log": "test_softgoods_blender.log"
+        },
+        {
+          "name": "test_correspondence_fitting",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.867,
+          "log": "test_correspondence_fitting.log"
+        },
+        {
+          "name": "test_cloth_drape",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 0.716,
+          "log": "test_cloth_drape.log"
+        },
+        {
+          "name": "full-panel-module",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 8.003,
+          "log": "full-panel-module.log"
+        },
+        {
+          "name": "full-service-opening",
+          "exit_code": 0,
+          "passes": true,
+          "elapsed_s": 4.859,
+          "log": "full-service-opening.log"
+        }
+      ],
+      "all_pass": true,
+      "blender_requested": true,
+      "full_bakes_requested": true,
+      "all_historical_tests": false
+    },
+    "bakes": {
+      "panel-module": {
+        "coverage": {
+          "expected": 198216,
+          "hits": 198216,
+          "missing": 0,
+          "missing_by_chart": {}
+        },
+        "runtime_triangles": 376
+      },
+      "service-opening": {
+        "coverage": {
+          "expected": 65824,
+          "hits": 65824,
+          "missing": 0,
+          "missing_by_chart": {}
+        },
+        "runtime_triangles": 180
+      }
+    }
+  },
+  "previous_release_summaries": [
+    {
+      "version": "0.29",
+      "file": "qualification.json",
+      "bytes": 8808,
+      "sha256": "d7a782e72405b681365236c9949646905c5a63cb4ae235c64f6edec2aaaec2ef",
+      "selected_suite_passed": true,
+      "notes": "Three full bakes including geometry-aware wear; compact prior report superseded."
+    },
+    {
+      "version": "0.30",
+      "file": "qualification.json",
+      "bytes": 8688,
+      "sha256": "a112f408d1676a673fc44ca4e45be4575f83a02c4f8318acd60ff4115dd05b78",
+      "selected_suite_passed": true,
+      "notes": "22 checks including native curved reduction, three bakes and surface mask check."
+    },
+    {
+      "version": "0.31",
+      "file": "qualification.json",
+      "bytes": 9416,
+      "sha256": "f8ce3b1e965eb319a1f10c86023b99c0c705df031cfab6c4d0830b9fa4df840f",
+      "selected_suite_passed": true,
+      "notes": "23 checks, including three complete PBR bakes and native subdivision/branch/sculpt tests."
+    },
+    {
+      "version": "0.32",
+      "file": "qualification.json",
+      "bytes": 5866,
+      "sha256": "334c380bd87d9acb1f760fc7f1b6982559567f5442ae98a8e0973ea6da37408f",
+      "notes": "11 host checks passed; Blender blocked by truncated archive. Blender requalified in 0.33."
+    },
+    {
+      "version": "0.33",
+      "file": "qualification.json",
+      "bytes": 10241,
+      "sha256": "fc35e0aa695115cd981c1202f68458b94fbf0c206e7b8d8d4fdf7f481194cfdf",
+      "notes": "26 selected regression checks plus separate Blender registration bridge and stitched assembly; three full bake workflows passed."
+    },
+    {
+      "version": "0.34",
+      "file": "qualification.json",
+      "bytes": 12547,
+      "sha256": "e89e82094e5bcb1eb078c6e19340856f20a26a14f2bde1062fbd07fb37200c61",
+      "notes": "25 selected functional checks passed, nonrigid complete/partial fitting and Blender bridge."
+    },
+    {
+      "version": "0.35",
+      "file": "qualification.json",
+      "bytes": 9841,
+      "sha256": "073aa9d8ee82fb29bbd1f3ffd98f8913b3ee5e7add82ce60f5270f0fe618bee4",
+      "notes": "27 selected host and Blender checks including multi-pose shared rest fitting and held-out poses."
+    },
+    {
+      "version": "0.36",
+      "file": "qualification.json",
+      "bytes": 14767,
+      "sha256": "fb1f01b4a29edd3a13fc463fe9811d20f637f6bcd495814f35138f10ed43edd9",
+      "notes": "30 selected host/Blender checks passed; corrective shapes and normal audit. Full bakes not rerun."
+    },
+    {
+      "version": "0.37",
+      "file": "qualification.json",
+      "bytes": 10536,
+      "sha256": "81e907c5005e7509d2d6ba2cb207ce8b061a5024cc49e0d99605bc1d0e4c0a2a",
+      "notes": "36 selected checks passed including module geometry, shared PBR export and three standard bakes."
+    },
+    {
+      "version": "0.38",
+      "file": "qualification.json",
+      "bytes": 11834,
+      "sha256": "31565d1bd63525516e105aada3b87153542986a98affc70fca4ec3ebe3e63e3c",
+      "notes": "Prior component/instancing qualification retained by hash."
+    },
+    {
+      "version": "0.40",
+      "file": "qualification.json",
+      "bytes": 16115,
+      "sha256": "a11bc661a17f58787af4b5cf2bc1a0a7d6e2dbc1ec2558930db361b76572ac6f",
+      "notes": "Recovered 0.39 complete 41-check suite; 0.40 targeted photo and detail-crop tests passed."
+    },
+    {
+      "version": "0.41",
+      "file": "qualification.json",
+      "bytes": 10313,
+      "sha256": "bbd03259a5efb4f753b2fec99019d96235c4eec9de208ee4cf8492bb6392f92a",
+      "notes": "Photo search/locked iteration targeted qualification; camera automation subsequently deferred."
+    },
+    {
+      "version": "0.42",
+      "file": "qualification.json",
+      "bytes": 3850,
+      "sha256": "b24981537224e15145e33101c7d0da24e07a497895986b90b19786222c0269a2",
+      "notes": "Targeted local planar normals, plane alignment and multi-width bevel qualification, five native tests passed."
+    },
+    {
+      "version": "0.43",
+      "file": "qualification.json",
+      "bytes": 7003,
+      "sha256": "f828455b582289cb7a4a0c7c75de70652742833f36967ec571cf3dbaf996287e",
+      "notes": "Local recesses, fastener seats and rounded lips; six targeted native Blender tests."
+    },
+    {
+      "version": "0.44",
+      "file": "qualification.json",
+      "bytes": 11826,
+      "sha256": "a74105ce5e0dd2c3ee28de3993a799acc137c6316eadc87f835293da1ad80120",
+      "notes": "Curved profile and analytic normal refinement, seven targeted Blender regressions."
+    },
+    {
+      "version": "0.45",
+      "file": "qualification.json",
+      "bytes": 9314,
+      "sha256": "292e5d6f561824bc8a897dddfac06f088e2a6138632d3c855bf1dffed6d96048",
+      "notes": "Original eight targeted 0.45 tests and belt detail evidence retained by hash."
+    }
+  ]
+}

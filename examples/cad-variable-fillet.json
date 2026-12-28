@@ -1,0 +1,22 @@
+{
+  "kind": "box",
+  "dimensions": [
+    80,
+    50,
+    20
+  ],
+  "operations": [
+    {
+      "kind": "variable_fillet",
+      "selections": [
+        {
+          "edges": "|Z",
+          "radius_mm": [
+            1,
+            4
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "id": "service-opening",
+  "units": "mm",
+  "reference": {
+    "status": "design",
+    "note": "Generic architectural opening with real aperture, inset sill and repeatable mounting rails."
+  },
+  "parameters": {
+    "width": {
+      "value": 900,
+      "min": 700,
+      "max": 1600,
+      "evidence": "design"
+    },
+    "height": {
+      "value": 1200,
+      "min": 800,
+      "max": 2000,
+      "evidence": "design"
+    },
+    "wall": {
+      "value": 65,
+      "min": 45,
+      "max": 90,
+      "evidence": "design"
+    }
+  },
+  "groups": [
+    {
+      "id": "opening",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation_deg": [
+        90,
+        0,
+        0
+      ]
+    }
+  ],
+  "materials": {
+    "frame": {
+      "recipe": "painted_wood",
+      "feature_m": 0.015,
+      "relief_m": 8e-05
+    },
+    "sill": {
+      "recipe": "ceramic",
+      "feature_m": 0.012
+    },
+    "rail": {
+      "recipe": "powder_coat",
+      "feature_m": 0.009
+    }
+  },
+  "parts": [
+    {
+      "id": "frame",
+      "parent": "opening",
+      "shape": {
+        "kind": "rectangular_tube",
+        "width": "=width",
+        "height": "=height",
+        "depth": 80,
+        "wall": "=wall"
+      },
+      "material": "frame"
+    },
+    {
+      "id": "sill",
+      "parent": "opening",
+      "position": [
+        0,
+        "=-height/2+wall/2",
+        50
+      ],
+      "shape": {
+        "kind": "extrude",
+        "outline": [
+          [
+            "=-width/2",
+            -25
+          ],
+          [
+            "=width/2",
+            -25
+          ],
+          [
+            "=width/2",
+            25
+          ],
+          [
+            "=-width/2+20",
+            25
+          ],
+          [
+            "=-width/2",
+            5
+          ]
+        ],
+        "depth": 20
+      },
+      "material": "sill"
+    },
+    {
+      "id": "rail",
+      "parent": "opening",
+      "position": [
+        "=-width/2+wall/2",
+        "=-height/2+100",
+        50
+      ],
+      "repeat": {
+        "count": 3,
+        "step": [
+          0,
+          230,
+          0
+        ]
+      },
+      "shape": {
+        "kind": "box",
+        "dimensions": [
+          35,
+          120,
+          20
+        ],
+        "bevel": 2,
+        "high_bevel_segments": 4,
+        "low_bevel_segments": 1
+      },
+      "material": "rail"
+    }
+  ],
+  "expected_dimensions": [
+    "=width",
+    100,
+    "=height"
+  ],
+  "dimension_tolerance": 0.2,
+  "bake": {
+    "size": 512,
+    "extrusion_m": 0.004,
+    "ray_m": 0.012,
+    "uv_margin": 0.03
+  },
+  "datums": [
+    {
+      "id": "opening_left",
+      "object": "frame",
+      "point": [
+        "=-width/2+wall",
+        0,
+        0
+      ]
+    },
+    {
+      "id": "opening_right",
+      "object": "frame",
+      "point": [
+        "=width/2-wall",
+        0,
+        0
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "id": "clear_opening",
+      "from": "opening_left",
+      "to": "opening_right",
+      "value": "=width-2*wall",
+      "tolerance": 0.1,
+      "evidence": "design"
+    }
+  ]
+}

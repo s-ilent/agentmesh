@@ -1,0 +1,17 @@
+{
+  "kind": "loft",
+  "sections": [
+    {
+      "z": 0,
+      "radius": 18
+    },
+    {
+      "z": 18,
+      "radius": 14
+    },
+    {
+      "z": 40,
+      "radius": 9
+    }
+  ]
+}

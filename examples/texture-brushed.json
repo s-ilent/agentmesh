@@ -1,0 +1,57 @@
+{
+  "size": [
+    256,
+    256
+  ],
+  "period_m": [
+    0.25,
+    0.125
+  ],
+  "base": {
+    "color": [
+      0.08,
+      0.095,
+      0.11
+    ],
+    "roughness": 0.5,
+    "metallic": 0.7
+  },
+  "layers": [
+    {
+      "mask": {
+        "kind": "grain",
+        "cells": [
+          4,
+          32
+        ],
+        "seed": 17,
+        "warp": 0.4
+      },
+      "color": [
+        0.22,
+        0.24,
+        0.26
+      ],
+      "roughness": 0.31,
+      "height_m": 2e-05
+    },
+    {
+      "mask": {
+        "kind": "noise",
+        "cells": [
+          16,
+          16
+        ],
+        "seed": 21
+      },
+      "range": [
+        0.3,
+        0.7
+      ],
+      "opacity": 0.65,
+      "roughness": 0.58,
+      "metallic": 0.85,
+      "height_m": 1.2e-05
+    }
+  ]
+}

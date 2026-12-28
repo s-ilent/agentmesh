@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "id": "cad-mount",
+  "units": "mm",
+  "parameters": {},
+  "materials": {
+    "metal": {
+      "recipe": "brushed_metal",
+      "relief_m": 0
+    }
+  },
+  "parts": [
+    {
+      "id": "mount",
+      "shape": {
+        "kind": "cad_mesh",
+        "file": "cad-output/low.json"
+      },
+      "high_shape": {
+        "kind": "cad_mesh",
+        "file": "cad-output/high.json"
+      },
+      "material": "metal"
+    }
+  ],
+  "expected_dimensions": [
+    80,
+    50,
+    12
+  ],
+  "dimension_tolerance": 0.3,
+  "bake": {
+    "size": 512,
+    "extrusion_m": 0.002,
+    "ray_m": 0.006,
+    "uv_margin": 0.035
+  }
+}

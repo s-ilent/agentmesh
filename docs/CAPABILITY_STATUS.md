@@ -1,0 +1,35 @@
+# AgentMesh 0.45 — remaining scope
+
+The original shortlist is a functionality reference, not a requirement to
+ship every third-party repository or addon. Prior capabilities remain in
+the source package. See README and detailed guides for tested boundaries.
+
+| Area | Current functionality | Still missing or limited |
+|---|---|---|
+| Geometry/CAD | Parametric solids, measured rectangular modules, socket fastener primitives, structural extrusions, tongue-and-groove joints, slotted brackets, louvres, profiles, booleans, curves, lofts, sweeps, CadQuery including variable-radius contour fillets, convex roofs, concave orthogonal courtyard roofs, convex sharp-parent recovery, smooth axial profile lofts and four-rail Coons shells, C1 bicubic patch strips | Arbitrary nonorthogonal concave straight skeletons, concave bevel reconstruction and general NURBS surfacing and arbitrary patch networks |
+| Organic/softgoods | Cushions, piping, harmonic deformation, native remesh, nearest-surface fitting, named skin weights, pinned native cloth drape, editable creased subdivision cages, branching Skin skeletons, pinned local sculpt displacement, edge-graph connected brushes, host ARAP deformation, nonrigid surface fitting and multi-pose linear-skin rest clearance fitting, scalar pose-dependent corrective shape keys | Automatic garment correspondence, multidimensional activation and runtime driver conversion, sewing, global collision assurance, exact continuous geodesics, dynamic topology sculpting |
+| Mesh processing | Repair, QuadriFlow/voxel candidates, sampled error and sharp-feature guards, BVH/curvature, explicit planar-face corner-normal auditing and targeted repair, simultaneous plane-patch alignment, selected multi-width bevel offsets, local stepped blind cavities and rounded lips on convex planar faces, continuous wrapped grooves and ridges on closed prismatic quad belts, existing circular/elliptical strip correction with fixed rails and analytic extrusion normals, automatic sampled chart correspondence, protected planar patch retriangulation, native feature-locked curved reduction, shared-domain seam subdivision and authored cylindrical registration, multi-hypothesis rigid registration, locally initialized complete/partial nonrigid fitting with explicit parts | General curved retopology, global/semantic/symmetric registration, robust self-intersection/overlap certification |
+| Collision | Exact prism/orthogonal 3D box decomposition, bounded general-polyhedral convex partition, OBB/hull, placement/clearance | Dense curved-mesh approximate decomposition (CoACD unqualified), exact-arithmetic collision certification |
+| Procedural nodes | Typed nested groups, arrays, radial/face patterns, wire lattices, chart-conforming closed relief tiles, explicit linked mesh placement with GLB reuse | General surface tessellation/deformation across UV seams, broader reusable generators, automated scene deduplication and full graph roundtrip coverage |
+| Materials | Metric recipes, mask layers, authored graphics, shared PBR trims, world/part metric planar UVs, deterministic periodic PBR tile generation, geometric edge/curvature/height masks | Broader graph libraries, arbitrary trim shapes, mip validation |
+| UV/bake/export | Qualified unique atlases, density/detail protection, direct shared trim export | Curved/CAD and upholstery examples remain construction-only; diverse runtime qualification |
+| Reference review | Indexed module reconciliation with holdouts, planar calibration, metric multi-view PnP, bounded focal fit, triangulation, fixed-camera landmark comparison, calibrated Blender review, named geometry silhouette masks, per-view diagnostics, local and bounded multi-hypothesis photo matching, paired detail crops, locked-camera iteration comparisons | Deferred: automatic photo-pose estimation, real-photo camera-fitting qualification, distortion estimation, automatic feature matching and bundle adjustment |
+| Delivery | Organized source archive, unified CLI, compact evidence, setup requirements, dependency doctor, general regression runner | Full historical and renderer/interoperability qualification, external backend acquisition |
+
+## Current priorities (0.45.1 audit)
+
+New feature development is paused. Use existing APIs on actual assets; fix
+reproducible integration failures, improve selection/diagnostics, and qualify
+runtime outputs. The missing capabilities in the ledger are not an active
+implementation backlog. Start with [AGENT QUICKSTART](../AGENT_QUICKSTART.md).
+
+## Deferred TODO
+
+Automatic photo-pose estimation and further camera-matching work are
+not active priorities. See [TODO.md](TODO.md). Use the Tsumiki office
+reference to guide refinement of existing models (form, manufactured
+construction, surface shading, materials and runtime fidelity), not
+initial sampling. Use ordinary review views unless stricter calibration
+has a specific practical benefit.
+
+A working candidate generator is not universal production approval.

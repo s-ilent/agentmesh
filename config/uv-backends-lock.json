@@ -1,0 +1,61 @@
+[
+  {
+    "name": "xatlas-f700c7790aaa.tar.gz",
+    "url": "https://codeload.github.com/jpcy/xatlas/tar.gz/f700c7790aaa030e794b52ba7791a05c085faf0c",
+    "repo": "jpcy/xatlas",
+    "commit": "f700c7790aaa030e794b52ba7791a05c085faf0c",
+    "license_blob": "7af8b33238802fccddb9b24de9229d2bc95c7032",
+    "actual_sha256": "57b56dbedab3bf0a487e4c0ed3cc3fe79210d4a008d59a8326af59196a3487eb",
+    "bytes": 6477279
+  },
+  {
+    "name": "uvunwrap-255d5f3fc219.tar.gz",
+    "url": "https://codeload.github.com/archonic/uvunwrap/tar.gz/255d5f3fc21909dea2586e10b27cccc61c573b20",
+    "repo": "archonic/uvunwrap",
+    "commit": "255d5f3fc21909dea2586e10b27cccc61c573b20",
+    "license_blob": "9c398f0fe6518b19f887668da675db906268baa3",
+    "actual_sha256": "5bdb007fc32be2e3984fed5e4aaee89ee8e251f028f99c8385d8f6763c471a97",
+    "bytes": 356754
+  },
+  {
+    "name": "AutoUV-f0e0ff896321.tar.gz",
+    "url": "https://codeload.github.com/visualbruno/AutoUV/tar.gz/f0e0ff8963210b35e362a15eaf56d88d07fdd778",
+    "repo": "visualbruno/AutoUV",
+    "commit": "f0e0ff8963210b35e362a15eaf56d88d07fdd778",
+    "license_blob": "d1d5ecd668137f83fbc52035b55900982856eb5e",
+    "actual_sha256": "2006195cefd9b237e2e246b1dc5b755a83c49f205fde2293231efe5ccfcaf20a",
+    "bytes": 46944
+  },
+  {
+    "name": "Foil-3a525785a230.tar.gz",
+    "url": "https://codeload.github.com/codepawl/foil/tar.gz/3a525785a23092b85a918e7f5a3b9a31217c319a",
+    "repo": "codepawl/foil",
+    "commit": "3a525785a23092b85a918e7f5a3b9a31217c319a",
+    "license_blob": "ea755f9446285e9c4c0e2c6ba508ab11c14eae7c",
+    "actual_sha256": "67564f12099a50ba7e7ffa115363c5f6dde2adbc623663c5c6cd2592e11ffbd3",
+    "bytes": 4407049
+  },
+  {
+    "name": "PartUV-46bad07092a9.tar.gz",
+    "url": "https://codeload.github.com/EricWang12/PartUV/tar.gz/46bad07092a9396f00d7e04ea90369ded7de3d18",
+    "repo": "EricWang12/PartUV",
+    "commit": "46bad07092a9396f00d7e04ea90369ded7de3d18",
+    "license_blob": null,
+    "actual_sha256": "8f8e3199eb3f4ccd9a887b16fbb096de89478ec5eac08ea9fde1b0db9695475b",
+    "bytes": 14281236
+  },
+  {
+    "name": "uvunwrap-0.3.0.tar.gz",
+    "url": "https://files.pythonhosted.org/packages/37/62/8f5a50377684ffcdb772c2f658d67cdc834a1ed037765704147b5c6cb10f/uvunwrap-0.3.0.tar.gz",
+    "sha256": "3358cc36fb18850765da137b0e795afc361742456b175e795a67b7dcf1390964",
+    "actual_sha256": "3358cc36fb18850765da137b0e795afc361742456b175e795a67b7dcf1390964",
+    "bytes": 110327
+  },
+  {
+    "name": "uvunwrap-0.3.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/38/7d/df9ecdd4a25039d7a9f76f56e0ade050b6301d290e36d2489cc8f44cd50a/uvunwrap-0.3.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "sha256": "490e0061aa0a9e1b38e4356c209eee075dfa27b94c9745c4aca9b2e2c6776b95",
+    "actual_sha256": "490e0061aa0a9e1b38e4356c209eee075dfa27b94c9745c4aca9b2e2c6776b95",
+    "bytes": 1227787
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "version": "0.45.6",
+  "scope": "Standalone source migration; generic historical evidence retained in history.json; current full suite not rerun",
+  "independent_agent_trials": 0,
+  "required_trials": 3
+}
