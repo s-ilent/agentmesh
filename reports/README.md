@@ -22,3 +22,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-workspace.json`: fresh offline setup, workspace launcher, dependency doctor, existing AO fixture build and rendered export, and nine host controls.
 
 - `qualification-lks-host.json`: direct CPU registry, eight methods, height HBAO and image-filter controls with many-island rejection.
+
+- `qualification-toolkit-probe.json`: independent-process execution of eight provisioned toolkit fixtures (seven operation checks and one registration check), legacy fixture and runner controls; LKS Baker absent in this workspace.

@@ -97,3 +97,7 @@ independent-agent qualification.
 Use `python am.py --workspace ./workspace doctor --blender /path/to/blender` (or `build`, `qualify`, `exec`) to use a provisioned workspace without sourcing a shell script. See [setup instructions](docs/SETUP.md#run-directly-from-a-provisioned-workspace).
 
 Optional [LKS Baker CPU map tools](docs/LKS_BAKER.md) expose original host-side curvature, ID, wireframe and normal-map operations. Provision with `--extra-toolkit LKS_Baker`; full Blender addon registration is not qualified.
+
+### Verify upstream toolkit operations
+
+Run `python am.py --workspace ./workspace probe ./toolkit-probe --blender /path/to/blender` to exercise the existing provisioned toolkit smoke fixtures independently. Inspect `probe.json`, scoped results and logs. See [toolkit probing](docs/TOOLKITS.md#verify-provisioned-toolkit-operations).

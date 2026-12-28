@@ -123,3 +123,36 @@ and UV results in report.json. Use a fresh output directory. See
 ## LKS Baker (host)
 
 Use `load("LKS_Baker")` from host Python, not `enable`. See [LKS_BAKER.md](LKS_BAKER.md) for the 39-method registry, tested CPU subset and many-island filter limitation.
+
+## Verify provisioned toolkit operations
+
+Use `doctor` for dependency/source discovery without importing Blender
+addons. To actually exercise the existing upstream smoke fixtures, use
+the workspace launcher and the new scoped probe command:
+
+```sh
+python am.py --workspace ./workspace probe ./toolkit-probe --blender /path/to/blender
+python am.py --workspace ./workspace probe ./uv-probe --blender /path/to/blender --toolkit uv-toolkit
+python am.py --workspace ./workspace probe ./lks-probe --toolkit LKS_Baker
+```
+
+Use fresh output directories. The default probes known provisioned
+toolkits and lists unprovisioned ones as skipped. Repeat `--toolkit` to
+select specific toolkits; explicitly requested missing sources fail.
+Each Blender test runs in a fresh process with factory startup and its
+own user resource directories. LKS Baker uses the host Python fixture.
+The runner continues after individual failures, checks nonempty expected
+outputs and JSON receipts, and writes probe.json plus per-toolkit logs.
+A nonzero exit status indicates a failed request (including zero executed
+checks). Use `--timeout` for a per-toolkit timeout in seconds.
+
+A passed probe applies only to the operation named in its scope, not an
+entire addon. NodeToPython checks registration only and is explicitly not
+execution-qualified. UV Toolkit checks the existing seam, density, island,
+transform and overlap operations; its oversized-chart packer remains
+rejected. CurioMesh checks separate-result quad retopology; Ucupaint checks
+the five actual masked PBR bake targets. LKS Baker's host test is wired
+in but its source was absent from this particular workspace and its
+execution through the new launcher was not rerun here. Use trusted
+sources only; process isolation is not a security sandbox.
+See [fresh probe receipt](../reports/qualification-toolkit-probe.json).

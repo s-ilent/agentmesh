@@ -1,0 +1,90 @@
+{
+  "scope": "Standalone per-toolkit launcher regression; existing upstream fixtures, no new modelling algorithms or production assets.",
+  "base_commit": "7743b42aa7fe434d6caa506712a9bce16ad94114",
+  "blender": "4.5.17 LTS 2f5ec98689b8",
+  "command": "python am.py --workspace WORKSPACE probe OUT --blender BLENDER --timeout 120",
+  "source_blobs": {
+    "cli": "7f82befda1bf9693fedc7c8935830cabab4eb3bc",
+    "runner": "bddfeadc109dadcf1a883ccd9d2e1f3f365c3711",
+    "direct_fixture": "59507d21924f21216cd3106e30d779d8c543b89f",
+    "host_tests": "f2766e8e3536f9d662f274b203be433e273127d5",
+    "loader": "a5eccfb78ce439acd94193e1e59a3e476667fe2d",
+    "curio_fixture": "6c97aee48a4aa1b3001a3a1a79adfb8d2ba97ac4",
+    "ucupaint_fixture": "69126f914f7095f2fb2e03df13b779ded134bd24"
+  },
+  "actual_results": {
+    "OmooNodes": {
+      "status": "passed",
+      "vertices": 40,
+      "faces": 30
+    },
+    "BoltFactory": {
+      "status": "passed",
+      "heads": [
+        "hex",
+        "cap",
+        "pan"
+      ]
+    },
+    "tissue": {
+      "status": "passed",
+      "input_faces": 80,
+      "output_faces": 42
+    },
+    "simple_collider": {
+      "status": "passed",
+      "sphere_radius_m": 0.10000000819563833
+    },
+    "NodeToPython": {
+      "status": "passed_registration_only",
+      "execution_qualified": false
+    },
+    "uv-toolkit": {
+      "status": "passed_scoped_operations",
+      "seam_edges": 12,
+      "islands": 6,
+      "density_ratio": 0.25,
+      "overlap_detected": [
+        1,
+        2
+      ],
+      "oversized_packer": "rejected"
+    },
+    "CurioMesh": {
+      "status": "passed",
+      "source_faces": 3968,
+      "receiver_quads": 256,
+      "nonmanifold_edges": 0,
+      "view_change_pct": 3.05,
+      "source_preserved": true
+    },
+    "ucupaint": {
+      "status": "passed",
+      "resolution": 128,
+      "channels": [
+        "Color",
+        "Metallic",
+        "Roughness",
+        "Height",
+        "Normal"
+      ],
+      "all_packed": true,
+      "editable_blend_saved": true
+    },
+    "LKS_Baker": {
+      "status": "skipped_unprovisioned",
+      "execution_through_runner_not_tested": true
+    }
+  },
+  "operation_checks_passed": 7,
+  "registration_checks_passed": 1,
+  "host_runner_tests_passed": 7,
+  "legacy_combined_six_toolkit_fixture_exit_code": 0,
+  "missing_explicit_lks_exit_code": 2,
+  "limitations": [
+    "Only selected smoke operations tested. UV packer rejected; NodeToPython export not rerun.",
+    "LKS Baker execution not rerun; host-only dispatch covered by mocked orchestration test and missing-source control.",
+    "No full default/native or independent-agent qualification."
+  ],
+  "independent_agent_qualification": false
+}
