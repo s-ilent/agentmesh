@@ -16,7 +16,8 @@ from agentmesh.construction import enclosing_sphere
 
 out = Path(sys.argv[sys.argv.index("--") + 1])
 out.mkdir(parents=True, exist_ok=False)
-assert all(row["files_present"] for row in status().values()), status()
+required = ("OmooNodes", "BoltFactory", "tissue", "simple_collider", "NodeToPython", "uv-toolkit")
+assert all(status()[name]["files_present"] for name in required), status()
 report = {"blender": bpy.app.version_string, "toolkits": {}}
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)

@@ -33,6 +33,7 @@ Ninja. No network fetch or global addon installation.
 | xatlas, uvunwrap, AutoUV | Separate pinned UV bundle required |
 | glTF Validator | Separately compiled npm module required |
 | UV Toolkit | Direct seam, island, density and overlap APIs tested; packer rejected |
+| CurioMesh, Ucupaint | Optional source setup; direct agent retopology and layered PBR bake qualified |
 | Remaining upstream projects | Acquired sources only, not execution-qualified |
 
 To prepare the separate UV acquisition when available:
@@ -69,3 +70,5 @@ addon execution. A clean offline host wheelhouse, prebuilt distribution and
 remaining backend integrations are outstanding.
 
 Use `python am.py doctor --require uv-toolkit` to check the provisioned UV Toolkit path. See [direct toolkit access](TOOLKITS.md) for the headless examples and limitations.
+
+For CurioMesh and Ucupaint use `python am.py setup acquisition.zip ./workspace --extra-toolkit CurioMesh --extra-toolkit ucupaint`, then source its env.sh. They are available through the same explicit addon loader and individual doctor checks. See [working examples](RETOPO_MATERIAL.md).

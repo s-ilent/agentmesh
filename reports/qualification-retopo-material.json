@@ -1,0 +1,78 @@
+{
+  "scope": "Direct optional CurioMesh and Ucupaint integrations",
+  "runtime": "Blender 4.5.17 LTS Linux x64 (2f5ec98689b8)",
+  "source_integrity": {
+    "CurioMesh": "edda50cf6dee51cf59293165f1c9c38c88b7d25bb47d001bed36ef7fe2e63912",
+    "ucupaint": "953f0c05b6e679f79bd9f1c6ceb2e02f8098043b000ec3d3279200aceba11b1b",
+    "material-maker": "94505f1b1d2a243a2ccc346ab67e882c0229502e054f719d8ba55e368ec22389"
+  },
+  "tested_blobs": {
+    "agentmesh/toolkits.py": "aeb397161df3bdc0e7e630ae2ec7d913063cf36e",
+    "tests/test_curiomesh_agent.py": "6c97aee48a4aa1b3001a3a1a79adfb8d2ba97ac4",
+    "tests/test_ucupaint_material.py": "69126f914f7095f2fb2e03df13b779ded134bd24"
+  },
+  "curiomesh": {
+    "version": "1.0.1",
+    "commands": 104,
+    "source_triangles": 3968,
+    "output_quads": 256,
+    "output_nonmanifold_edges": 0,
+    "upstream_view_change_pct": 3.05,
+    "source_positions_and_face_count_preserved": true,
+    "invalid_argument_rejected": true,
+    "repeat_enable_same_module": true,
+    "saved_editable_blend": true,
+    "negative_probe": {
+      "source_triangles": 960,
+      "detail": 30,
+      "output_quads": 75,
+      "view_change_pct": 28.39,
+      "accepted": false
+    }
+  },
+  "ucupaint": {
+    "version": "3.0.2",
+    "pbr_layer_import": true,
+    "mask": true,
+    "solid_color_mask_duplicate_probe": true,
+    "viewport_override_required": true,
+    "output_size": 128,
+    "channels": {
+      "Color": {
+        "colorspace": "sRGB",
+        "rgb_std": 0.18554458022117615,
+        "packed": true
+      },
+      "Metallic": {
+        "colorspace": "Non-Color",
+        "rgb_std": 0.31967946887016296,
+        "packed": true
+      },
+      "Roughness": {
+        "colorspace": "Non-Color",
+        "rgb_std": 0.10770592093467712,
+        "packed": true
+      },
+      "Height": {
+        "colorspace": "Non-Color",
+        "rgb_std": 0.17631901800632477,
+        "packed": true
+      },
+      "Normal": {
+        "colorspace": "Non-Color",
+        "rgb_std": 0.23486918210983276,
+        "packed": true
+      }
+    },
+    "png_saved": true,
+    "layered_blend_saved": true
+  },
+  "limits": [
+    "Optional snapshots extracted from original acquisition and exact digests checked; full setup/doctor not rerun in this trial.",
+    "Earlier direct-toolkit fixture now checks only its six original requirements; not rerun here.",
+    "CurioMesh synthetic fixture only; native acceleration and other advanced operations not tested.",
+    "Ucupaint image data sanity and persistence on save, not re-opened/visually compared or runtime export qualified.",
+    "Material Maker source inspected, no compatible runtime exercised."
+  ],
+  "independent_agent_trials": 0
+}

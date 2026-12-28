@@ -38,6 +38,7 @@ Setup builds native dependencies with CMake, Ninja and a C++ compiler,
 and provisions the original pipeline, five construction toolkits and UV Toolkit.
 The host Python environment and Blender remain separate. See [direct toolkit access](docs/TOOLKITS.md) and [setup and backend status](docs/SETUP.md), including the separate UV backend bundle.
 A core doctor pass is not complete backend execution qualification.
+For optional [CurioMesh retopology and Ucupaint layered materials](docs/RETOPO_MATERIAL.md), add `--extra-toolkit CurioMesh --extra-toolkit ucupaint` to setup.
 
 - Host tools: `python am.py COMMAND --help`.
 - Blender: import `agentmesh.*` inside background Blender.

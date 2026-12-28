@@ -14,3 +14,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-provisioning.json`: offline preparation, source inventory and functional smoke tests on the 0.45.6 base.
 
 - `qualification-direct-toolkits.json`: fresh offline setup, direct upstream APIs and UV Toolkit negative packing control.
+
+- `qualification-retopo-material.json`: direct CurioMesh agent API and Ucupaint masked PBR layer/bake-target fixtures.

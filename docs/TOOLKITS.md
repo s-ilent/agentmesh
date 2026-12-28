@@ -12,9 +12,10 @@ source ./workspace/env.sh
 python am.py doctor --require OmooNodes --require BoltFactory --require tissue --require simple_collider --require NodeToPython --require uv-toolkit
 ```
 
-Optional source-only acquisitions can be unpacked at the same time, e.g.
-`--extra-toolkit CurioMesh --extra-toolkit ucupaint`. This is not
-installation or certification of their runtime dependencies.
+CurioMesh and Ucupaint are optional, directly usable Blender toolkits. Add
+`--extra-toolkit CurioMesh --extra-toolkit ucupaint` to the setup command.
+See [retopology and material authoring](RETOPO_MATERIAL.md) for the executed
+workflows. Other optional snapshots remain source-only until qualified.
 
 Run scripts using Blender 4.5.17, in a fresh background process. Isolate
 Blender user resources (BLENDER_USER_CONFIG, BLENDER_USER_SCRIPTS,
@@ -41,6 +42,9 @@ sandbox or a re-verification of extracted archive bytes.
 | Simple Collider | load("simple_collider") | Use direct functions and existing enclosing_sphere adapter; GUI-invoke-dependent operators not supported |
 | NodeToPython | enable("NodeToPython") | Original ntp.export operator exposed; earlier graph export/rebuild test remains applicable |
 | UV Toolkit | enable("uv-toolkit") | Original UV operators and core modules; headless seam/density/transform/overlap operations tested; packing not qualified |
+
+| CurioMesh | enable("CurioMesh") | 104 discoverable upstream agent commands; Python retopology and separate-result apply tested |
+| Ucupaint | enable("ucupaint") | Layered PBR image authoring, mask and five-channel bake-target workflow tested |
 
 For operator parameters, inspect the actual RNA in the installed Blender
 version, e.g. `bpy.ops.mesh.bolt_add.get_rna_type().properties`.
@@ -99,7 +103,10 @@ snapshot is not a compatible replacement for OmooNodes on 4.5.
 Simple Collider can register with addon preferences, but the direct
 bounding-box operator fails in a headless execute path (missing
 tmp_meshes); its existing direct sphere function is still usable.
-CurioMesh has been unpacked for subsequent evaluation, not qualified.
+CurioMesh's optional Rust acceleration and advanced commands are not
+execution-qualified. Ucupaint's bake requires an explicit VIEW_3D context
+override in background Blender; its deprecated y_bake_channels operator
+is not registered. See RETOPO_MATERIAL.md.
 The optional xatlas/uvunwrap/AutoUV acquisition and host wheelhouse
 remain separate distribution work.
 

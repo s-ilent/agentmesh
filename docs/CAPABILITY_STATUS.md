@@ -39,3 +39,7 @@ Packed geometric AO is supported for opaque matched donor/receiver pairs and the
 ## Direct upstream access
 
 `agentmesh.toolkits` exposes the pinned upstream modules and supported addon operators; see [TOOLKITS.md](TOOLKITS.md). UV Toolkit is provisioned by default. Its seam marking, island extraction, texel density, affine transform and overlap operations have headless fixture evidence; the MaxRects packer fails the oversized-chart negative control and is not promoted. Existing Blender and external UV engines are unchanged.
+
+## Retopology and layered materials
+
+The pinned CurioMesh GitHub addon (1.0.1) exposes its original 104-command agent API through the existing toolkit loader. A triangulated 3,968-face source produced a separate closed 256-quad receiver, with 3.05% upstream camera change. Ucupaint 3.0.2 supports headless PBR image-layer creation with a mask and five baked targets. The new fixture uses the current bake-target API with an explicit viewport context; all five 128-square maps are saved and packed. See [RETOPO_MATERIAL.md](RETOPO_MATERIAL.md). The optional native CurioMesh core, advanced agent operations, runtime export and Material Maker remain unqualified.

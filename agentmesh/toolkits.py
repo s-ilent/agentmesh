@@ -17,6 +17,8 @@ TOOLKITS = {
     "simple_collider": ("AGENTMESH_CONSTRUCTION_SRC", "simple_collider", "simple_collider", False),
     "NodeToPython": ("AGENTMESH_CONSTRUCTION_SRC", "NodeToPython/NodeToPython", "NodeToPython", True),
     "uv-toolkit": ("AGENTMESH_UPSTREAM_SRC", "uv-toolkit/uv-toolkit", "uv_toolkit", True),
+    "CurioMesh": ("AGENTMESH_UPSTREAM_SRC", "CurioMesh", "CurioMesh", True),
+    "ucupaint": ("AGENTMESH_UPSTREAM_SRC", "ucupaint", "ucupaint", True),
 }
 
 
