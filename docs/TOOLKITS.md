@@ -1,0 +1,114 @@
+# Direct upstream toolkit access
+
+The convenience adapters in AgentMesh are not the extent of the upstream
+toolkits. Use their original modules and Blender operators directly.
+The setup command now provisions UV Toolkit as well as the original
+five construction toolkits. No separate UV-engine archive is needed
+for UV Toolkit itself.
+
+```sh
+python am.py setup acquisition.zip ./workspace
+source ./workspace/env.sh
+python am.py doctor --require OmooNodes --require BoltFactory --require tissue --require simple_collider --require NodeToPython --require uv-toolkit
+```
+
+Optional source-only acquisitions can be unpacked at the same time, e.g.
+`--extra-toolkit CurioMesh --extra-toolkit ucupaint`. This is not
+installation or certification of their runtime dependencies.
+
+Run scripts using Blender 4.5.17, in a fresh background process. Isolate
+Blender user resources (BLENDER_USER_CONFIG, BLENDER_USER_SCRIPTS,
+BLENDER_USER_DATAFILES) when experimenting with addons. No preferences
+are saved by the toolkit loader. Addon code may have its own side effects.
+
+```python
+import os, sys
+sys.path.insert(0, os.environ["AGENTMESH_SRC"])
+from agentmesh.toolkits import load, enable, status
+```
+
+`load(name)` returns the original imported module. `enable(name)`
+loads and enables supported addons in the current Blender process.
+The loader checks the import origin against the explicit setup directory,
+not the user's existing global addons; it is not a runtime security
+sandbox or a re-verification of extracted archive bytes.
+
+| Toolkit | Access | Use and qualification scope |
+|---|---|---|
+| OmooNodes | load("OmooNodes") | Original Python graph builder and node catalogue; evaluated array fixture |
+| BoltFactory | enable("BoltFactory") | Original mesh.bolt_add operator and all its RNA options; hex, cap and pan donors checked |
+| Tissue | enable("tissue") | Original object operators; dual-mesh operation exercised, other operators need context-specific checks |
+| Simple Collider | load("simple_collider") | Use direct functions and existing enclosing_sphere adapter; GUI-invoke-dependent operators not supported |
+| NodeToPython | enable("NodeToPython") | Original ntp.export operator exposed; earlier graph export/rebuild test remains applicable |
+| UV Toolkit | enable("uv-toolkit") | Original UV operators and core modules; headless seam/density/transform/overlap operations tested; packing not qualified |
+
+For operator parameters, inspect the actual RNA in the installed Blender
+version, e.g. `bpy.ops.mesh.bolt_add.get_rna_type().properties`.
+BoltFactory's dimensions are in millimetres; the resulting Blender
+geometry is in metres in a metre-scale scene. Full-thread geometry is
+a donor, not a default runtime mesh.
+
+```python
+import bpy
+enable("BoltFactory")
+bpy.ops.mesh.bolt_add(bf_Model_Type="bf_Model_Bolt", bf_Head_Type="bf_Head_Hex")
+```
+
+## UV Toolkit
+
+Use original core modules without viewport context. This example edits
+a copy of an existing UV-mapped mesh in Object Mode. Existing UVs are
+required. Rebuild or rebake affected maps after changing a layout.
+
+```python
+import bmesh
+load("uv-toolkit")
+from uv_toolkit.core import island, seam, density, overlap
+
+bm = bmesh.new()
+try:
+    bm.from_mesh(obj.data)
+    bm.normal_update()
+    uv = bm.loops.layers.uv.active
+    if uv is None:
+        raise ValueError("Create an authored UV layer first")
+    seam.mark_seams_by_angle(bm, 66, True, False)
+    islands = island.get_islands(bm, uv)
+    # Upstream density is texels per square metre (not linear texels/m).
+    values = [density.compute_texel_density(i, 1024) for i in islands]
+    # Scale a specific island by changing its area density.
+    density.set_texel_density(islands[0], values[0] * .25, 1024, uv)
+    print(overlap.find_overlapping_islands(islands))
+    # Inspect and validate the candidate before writing it to the mesh.
+    # bm.to_mesh(obj.data)
+finally:
+    bm.free()
+```
+
+UV Toolkit's overlap helper is a diagnostic; use the existing AgentMesh
+triangle-level UV validation before accepting an atlas. Do not use
+UV Toolkit's current packer as a production replacement. Two charts
+with 0.8 x 0.8 bounding boxes return identical origin placements
+instead of a packing failure. The original code is unchanged; do
+not interpret addon registration as packer qualification.
+
+## Known backend limits
+
+The pinned Geometry Script manifest requires Blender 5.2, so that
+snapshot is not a compatible replacement for OmooNodes on 4.5.
+Simple Collider can register with addon preferences, but the direct
+bounding-box operator fails in a headless execute path (missing
+tmp_meshes); its existing direct sphere function is still usable.
+CurioMesh has been unpacked for subsequent evaluation, not qualified.
+The optional xatlas/uvunwrap/AutoUV acquisition and host wheelhouse
+remain separate distribution work.
+
+## Reproduction
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P tests/test_direct_toolkits.py -- ./direct-test
+```
+
+The fixture runs original upstream operations and records actual geometry
+and UV results in report.json. Use a fresh output directory. See
+[qualification receipt](../reports/qualification-direct-toolkits.json).

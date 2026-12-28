@@ -36,7 +36,9 @@ def backend_files():
             present = present and os.access(p, os.X_OK)
         return {"env": var, "path": str(p) if p else None, "files_present": present,
                 "missing": missing, "execution_qualified": False}
+    from agentmesh.toolkits import status
     return {
+        **status(),
         "pipeline": files("AGENTMESH_PIPELINE_SRC", ("pipeline/build.py", "pipeline/export.py")),
         "construction": files("AGENTMESH_CONSTRUCTION_SRC", (
             "OmooNodes/OmooNodes/src/omoonodes", "BoltFactory/BoltFactory/source",

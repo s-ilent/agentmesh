@@ -1,0 +1,73 @@
+{
+  "scope": "Direct pinned upstream access and UV Toolkit provisioning on 0.46.0",
+  "blender": "4.5.17 LTS Linux x64 (2f5ec98689b8)",
+  "checks": {
+    "fresh_setup": {
+      "verified_members": 8,
+      "default_uv_toolkit": true,
+      "extra_source": "CurioMesh",
+      "native_requested": false,
+      "separate_uv_bundle_requested": false
+    },
+    "backend_path_probe": {
+      "all_six_present": true,
+      "missing_uv_path_negative_control": true
+    },
+    "direct_toolkit_fixture": {
+      "passes": true,
+      "bolt_factory": {
+        "hex_triangles": 5468,
+        "cap_triangles": 6332,
+        "pan_triangles": 6836,
+        "all_nonmanifold_edges": 0,
+        "all_degenerate_faces": 0
+      },
+      "omoonodes": {
+        "vertices": 40,
+        "faces": 30
+      },
+      "tissue": {
+        "input_faces": 80,
+        "output_faces": 42
+      },
+      "simple_collider": {
+        "sphere_contains_all_points": true
+      },
+      "NodeToPython": {
+        "operator_registered": true,
+        "scope": "earlier export/roundtrip not rerun"
+      },
+      "uv_toolkit": {
+        "seams": 12,
+        "islands": 6,
+        "density_ratio": 0.25,
+        "overlap_detected": [
+          1,
+          2
+        ],
+        "oversized_pack_placements": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "packing": "rejected"
+      }
+    }
+  },
+  "limitations": [
+    "Full doctor subprocess timed out in the host environment; backend_files positive and negative path checks passed in-process.",
+    "Only tested operations are qualified; not full addon regression suites.",
+    "Simple Collider bounding-box execute path missing tmp_meshes; direct API only.",
+    "Geometry Script pinned manifest minimum Blender 5.2.",
+    "CurioMesh source unpacked only.",
+    "No new native build, UV engine acquisition or offline host wheelhouse qualification."
+  ],
+  "independent_agent_trials": 0
+}

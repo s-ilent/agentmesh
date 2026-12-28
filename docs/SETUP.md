@@ -18,8 +18,9 @@ python am.py doctor --blender /path/to/blender --require pipeline --require cons
 
 Use a fresh workspace. Setup verifies exact digests before extraction,
 supports quarantine/ and upstream-snapshots/ layouts, and writes local
-setup.json and env.sh. Without --native it provisions the pipeline and
-construction toolkits only. Native mode needs a C++ compiler, CMake and
+setup.json and env.sh. Without --native it provisions the pipeline, construction toolkits and
+UV Toolkit. `--extra-toolkit NAME` (repeatable) unpacks other pinned sources
+into the same workspace; it does not certify them. Native mode needs a C++ compiler, CMake and
 Ninja. No network fetch or global addon installation.
 
 | Backend | Current provisioning trial |
@@ -31,6 +32,7 @@ Ninja. No network fetch or global addon installation.
 | CadQuery, OpenCV | Optional host dependencies, not requalified in this trial |
 | xatlas, uvunwrap, AutoUV | Separate pinned UV bundle required |
 | glTF Validator | Separately compiled npm module required |
+| UV Toolkit | Direct seam, island, density and overlap APIs tested; packer rejected |
 | Remaining upstream projects | Acquired sources only, not execution-qualified |
 
 To prepare the separate UV acquisition when available:
@@ -65,3 +67,5 @@ The setup trial used the 0.45.6 source base; the separately qualified 0.46.0
 AO changes are retained. Doctor checks explicit paths and host imports, not
 addon execution. A clean offline host wheelhouse, prebuilt distribution and
 remaining backend integrations are outstanding.
+
+Use `python am.py doctor --require uv-toolkit` to check the provisioned UV Toolkit path. See [direct toolkit access](TOOLKITS.md) for the headless examples and limitations.

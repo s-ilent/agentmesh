@@ -35,3 +35,7 @@ has a specific practical benefit.
 A working candidate generator is not universal production approval.
 
 Packed geometric AO is supported for opaque matched donor/receiver pairs and the existing manifest atlas pipeline; see [Packed AO](PACKED_AO.md). Post-bake AO chart reuse remains unsupported. Independent-agent qualification is unchanged.
+
+## Direct upstream access
+
+`agentmesh.toolkits` exposes the pinned upstream modules and supported addon operators; see [TOOLKITS.md](TOOLKITS.md). UV Toolkit is provisioned by default. Its seam marking, island extraction, texel density, affine transform and overlap operations have headless fixture evidence; the MaxRects packer fails the oversized-chart negative control and is not promoted. Existing Blender and external UV engines are unchanged.

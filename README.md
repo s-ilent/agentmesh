@@ -35,8 +35,8 @@ python am.py build examples/panel-module.json ./build/panel --blender /path/to/b
 ```
 
 Setup builds native dependencies with CMake, Ninja and a C++ compiler,
-and provisions the original pipeline and five construction toolkits.
-The host Python environment and Blender remain separate. See [setup and backend status](docs/SETUP.md), including the separate UV backend bundle.
+and provisions the original pipeline, five construction toolkits and UV Toolkit.
+The host Python environment and Blender remain separate. See [direct toolkit access](docs/TOOLKITS.md) and [setup and backend status](docs/SETUP.md), including the separate UV backend bundle.
 A core doctor pass is not complete backend execution qualification.
 
 - Host tools: `python am.py COMMAND --help`.
