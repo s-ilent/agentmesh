@@ -105,3 +105,5 @@ The [workspace launcher receipt](../reports/qualification-workspace.json)
 records a fresh offline provisioning, doctor, real build and rendered
 export, plus nine host controls. Native and separate UV engine execution
 were not rerun.
+
+For the optional LKS Baker host map engine, add `--extra-toolkit LKS_Baker` to setup. See [LKS_BAKER.md](LKS_BAKER.md). This is direct CPU access, not Blender addon qualification.

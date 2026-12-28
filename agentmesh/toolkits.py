@@ -19,7 +19,13 @@ TOOLKITS = {
     "uv-toolkit": ("AGENTMESH_UPSTREAM_SRC", "uv-toolkit/uv-toolkit", "uv_toolkit", True),
     "CurioMesh": ("AGENTMESH_UPSTREAM_SRC", "CurioMesh", "CurioMesh", True),
     "ucupaint": ("AGENTMESH_UPSTREAM_SRC", "ucupaint", "ucupaint", True),
+    "LKS_Baker": ("AGENTMESH_UPSTREAM_SRC", "LKS_Baker", "lks_baker", False),
 }
+
+# The archive uses an uppercase directory, but upstream imports its own
+# modules using the lower-case extension ID. Bind that exact source package
+# without renaming it, adding aliases to sys.path, or registering the addon.
+PACKAGE_DIRS = {"LKS_Baker": "LKS_Baker"}
 
 
 def location(name):
@@ -28,7 +34,7 @@ def location(name):
     if not base:
         raise RuntimeError(f"{name}: set {env} from the provisioned workspace")
     directory = (Path(base) / relative).resolve(strict=True)
-    expected = (directory / module / "__init__.py").resolve(strict=True)
+    expected = (directory / PACKAGE_DIRS.get(name, module) / "__init__.py").resolve(strict=True)
     if not expected.is_file() or not expected.is_relative_to(directory):
         raise RuntimeError(f"{name}: invalid pinned package location")
     return directory, module, expected
@@ -52,6 +58,31 @@ def status():
 def load(name):
     """Return the original upstream module; reject a shadowing installation."""
     directory, module, expected = location(name)
+    if name in PACKAGE_DIRS:
+        # Never replace a different already-imported or installed module.
+        current = sys.modules.get(module)
+        if current is not None:
+            origin = getattr(current, "__file__", None)
+            if not origin or Path(origin).resolve() != expected:
+                raise RuntimeError(f"{name}: conflicting module {module}; use a fresh process")
+            return current
+        spec = importlib.util.find_spec(module)
+        if spec is not None:
+            if not spec.origin or Path(spec.origin).resolve() != expected:
+                raise RuntimeError(f"{name}: conflicting module {module}; use a fresh process")
+            return importlib.import_module(module)
+        spec = importlib.util.spec_from_file_location(
+            module, expected, submodule_search_locations=[str(expected.parent)])
+        if spec is None or spec.loader is None:
+            raise RuntimeError(f"{name}: cannot load pinned package")
+        result = importlib.util.module_from_spec(spec)
+        sys.modules[module] = result
+        try:
+            spec.loader.exec_module(result)
+        except BaseException:
+            sys.modules.pop(module, None)
+            raise
+        return result
     sys.path.insert(0, str(directory))
     try:
         spec = importlib.util.find_spec(module)

@@ -119,3 +119,7 @@ blender -b --factory-startup --python-exit-code 1 -P tests/test_direct_toolkits.
 The fixture runs original upstream operations and records actual geometry
 and UV results in report.json. Use a fresh output directory. See
 [qualification receipt](../reports/qualification-direct-toolkits.json).
+
+## LKS Baker (host)
+
+Use `load("LKS_Baker")` from host Python, not `enable`. See [LKS_BAKER.md](LKS_BAKER.md) for the 39-method registry, tested CPU subset and many-island filter limitation.

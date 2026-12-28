@@ -20,3 +20,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-ao-runner.json`: fresh standalone focused-runner execution and missing-pipeline control, plus host orchestration tests.
 
 - `qualification-workspace.json`: fresh offline setup, workspace launcher, dependency doctor, existing AO fixture build and rendered export, and nine host controls.
+
+- `qualification-lks-host.json`: direct CPU registry, eight methods, height HBAO and image-filter controls with many-island rejection.

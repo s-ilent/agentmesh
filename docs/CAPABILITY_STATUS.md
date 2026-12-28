@@ -43,3 +43,7 @@ Packed geometric AO is supported for opaque matched donor/receiver pairs and the
 ## Retopology and layered materials
 
 The pinned CurioMesh GitHub addon (1.0.1) exposes its original 104-command agent API through the existing toolkit loader. A triangulated 3,968-face source produced a separate closed 256-quad receiver, with 3.05% upstream camera change. Ucupaint 3.0.2 supports headless PBR image-layer creation with a mask and five baked targets. The new fixture uses the current bake-target API with an explicit viewport context; all five 128-square maps are saved and packed. See [RETOPO_MATERIAL.md](RETOPO_MATERIAL.md). The optional native CurioMesh core, advanced agent operations, runtime export and Material Maker remain unqualified.
+
+## LKS Baker CPU processing
+
+The pinned upstream registry exposes 39 methods. Eight CPU map methods, direct height HBAO and image filters were executed on a two-chart fixture. A 49-touching-label filter control failed; full addon registration, GPU and runtime export are not qualified. See [LKS_BAKER.md](LKS_BAKER.md).

@@ -1,0 +1,69 @@
+{
+  "scope": "LKS Baker direct host CPU map access",
+  "archive": "LKS_Baker-4d55ac76053e.tar.gz",
+  "archive_sha256": "ad5ed84c601bc76133044d7d2285f6a78a70fb397f93237c72186d7985b11f59",
+  "digest_verified": true,
+  "host_python": "3.13.5",
+  "tested_blobs": {
+    "agentmesh/toolkits.py": "a5eccfb78ce439acd94193e1e59a3e476667fe2d",
+    "tests/test_lks_baker_host.py": "8a36027322fbadca3e3767443a287f90221c5a68"
+  },
+  "registry_entries": 39,
+  "fixture": {
+    "resolution": 128,
+    "coverage": 7600,
+    "methods": {
+      "uv_island_from_mesh": {
+        "unique_colors": 2
+      },
+      "group_id_raster": {
+        "unique_colors": 2
+      },
+      "wireframe_uv_raster": {
+        "signal": true
+      },
+      "normal_cavity": {
+        "min": 0.34326690435409546,
+        "flat_chart_exact_white": true
+      },
+      "soft_curvature": {
+        "min": 0,
+        "max": 0.7928658723831177,
+        "flat_chart_mid_gray": true
+      },
+      "convexity_from_curvature": {
+        "max": 0.5857317447662354
+      },
+      "cavity_from_curvature": {
+        "max": 1
+      },
+      "normal_object_from_tangent": {
+        "known_frame_error_below": 0.000002
+      }
+    },
+    "height_hbao": {
+      "min": 0.6869164705276489,
+      "flat_chart_exact_white": true
+    },
+    "curvature_split_reconstructs_input": true,
+    "normal_flip_roundtrip": true,
+    "two_island_blur": "pass",
+    "many_islands_negative_control": {
+      "touching_labels": 49,
+      "max_error": 0.6170079708099365,
+      "accepted": false
+    },
+    "source_mesh_arrays_preserved": true,
+    "shadowing_module_rejected": true,
+    "unqualified_addon_enable_rejected": true,
+    "png_outputs": 9,
+    "exit_code": 0
+  },
+  "limits": [
+    "Exact source extracted and verified directly; setup and doctor not rerun.",
+    "Synthetic map fixture, not production atlas or exported runtime qualification.",
+    "Blender addon not qualified; initial package naming failure and missing Blender SciPy/Pillow.",
+    "GPU and other registry methods not tested.",
+    "Material Maker runtime unavailable; PropGon snapshot lacks addon code; build123d dependencies unavailable."
+  ]
+}
