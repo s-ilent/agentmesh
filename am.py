@@ -3,7 +3,7 @@ import argparse,runpy,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 COMMANDS={
- 'extend':'extend_workspace.py','probe':'probe_toolkits.py','sources':'acquire_sources.py','setup':'setup_backends.py','build':'build_game_asset.py','doctor':'agentmesh_doctor.py','qualify':'qualify_agentmesh.py',
+ 'compare-runtime':'compare_runtime.py','extend':'extend_workspace.py','probe':'probe_toolkits.py','sources':'acquire_sources.py','setup':'setup_backends.py','build':'build_game_asset.py','doctor':'agentmesh_doctor.py','qualify':'qualify_agentmesh.py',
  'cad':'build_cad.py','profile':'build_profile.py','roof':'build_roof.py',
  'tiles':'build_surface_tiles.py','texture':'build_texture_tile.py','trim':'build_trim.py',
  'reference':'fit_reference.py','multiview':'fit_multiview.py','compare':'compare_reference.py','compare-masks':'compare_masks.py','photo-review':'photo_review.py','photo-iterations':'compare_photo_iterations.py',

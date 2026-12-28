@@ -1,0 +1,60 @@
+{
+  "scope": "Host-side GLB preservation comparison; actual previously baked standalone fixtures plus synthetic negative controls",
+  "base_commit": "c3ee9667a4beee28ee4a38ba354027141fa5797b",
+  "source_blobs": {
+    "agentmesh/runtime_compare.py": "246973af7446d67be3f1438fa9cf54bb5e85e4c9",
+    "tools/compare_runtime.py": "8a9016bfbfa18545b55c0f3a3cedc0f819411144",
+    "tests/test_runtime_compare.py": "e81eb84a47a8dc168a8acede059464d1ab326f0e"
+  },
+  "host_tests": {
+    "passed": 11
+  },
+  "actual_exports": {
+    "baseline_sha256": "8cc37054349bdea237519a33355d777eab87c16d86d7e6f02bfa95d14a01db88",
+    "variants": [
+      {
+        "name": "isolated",
+        "sha256": "8d6344497beeb0dea03d57e87219933f33d54fe0a474330bbea2dac3aefe0acd",
+        "strict_rejected": true,
+        "allow_ao_passed": true,
+        "all_preservation_checks_passed": true,
+        "orm_changed_channels": {
+          "R": 11437,
+          "G": 0,
+          "B": 0
+        }
+      },
+      {
+        "name": "moving",
+        "sha256": "5ba15f15ecfc016b4ba410a8e3d64ce97fdf5517a6304df2d9255c1dc256d1a6",
+        "strict_rejected": true,
+        "allow_ao_passed": true,
+        "all_preservation_checks_passed": true,
+        "orm_changed_channels": {
+          "R": 22996,
+          "G": 0,
+          "B": 0
+        }
+      },
+      {
+        "name": "rigid",
+        "sha256": "a60c9cce52d9dba06d438a348fbd4cdb68a50e09f81e1e72e9a01257bf849a31",
+        "strict_rejected": true,
+        "allow_ao_passed": true,
+        "all_preservation_checks_passed": true,
+        "orm_changed_channels": {
+          "R": 32190,
+          "G": 0,
+          "B": 0
+        }
+      }
+    ],
+    "independent_moving_fixture_rebuild_strict_pass": true
+  },
+  "limitations": [
+    "Existing standalone exports reused; no fresh Blender bake or render in this pass.",
+    "Not a glTF conformance validator or visual approval.",
+    "Stable vertex/primitive/node ordering required; unsupported representations rejected.",
+    "No independent-agent qualification."
+  ]
+}

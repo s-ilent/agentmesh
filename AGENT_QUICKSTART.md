@@ -203,3 +203,5 @@ Before choosing an upstream addon for a task, run `python am.py --workspace ./wo
 If a needed optional toolkit is absent, use `python am.py extend acquisition.zip ./workspace NAME` rather than provisioning everything again. Probe the added toolkit separately; extension only installs verified source.
 
 If no acquisition ZIP is available, use `python am.py sources collect acquisition.zip --cache ./source-cache --fetch` to attempt exact locked Git exports, or collect offline from individually verified snapshots. Keep the cache for retries; never change the pins to bypass a digest mismatch. See [source collection](docs/SETUP.md#collect-an-acquisition-zip-from-pinned-sources).
+
+For a material-only edit of a static GLB, use `python am.py compare-runtime BEFORE AFTER --report comparison.json` with only the required `--allow-image NAME=CHANNELS` or `--allow-ao` exception. It checks actual accessor payloads and resolved material/texture bindings. See [runtime preservation](docs/RUNTIME_COMPARE.md); retain original bake validation and matched render review.

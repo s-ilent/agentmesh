@@ -109,3 +109,5 @@ The normal setup already contains the pinned Simple Collider CoACD executable. O
 Add optional pinned sources to an existing workspace with `python am.py extend acquisition.zip ./workspace NAME [NAME ...]`. See [additive setup](docs/SETUP.md#add-optional-toolkits-to-an-existing-workspace).
 
 Prepare the pinned source ZIP using `python am.py sources collect acquisition.zip --cache ./source-cache --fetch` (network opt-in) or an offline verified cache. See [source collection](docs/SETUP.md#collect-an-acquisition-zip-from-pinned-sources).
+
+Compare existing static runtime exports using `python am.py compare-runtime BEFORE AFTER`, with explicit permitted image-channel exceptions. See [runtime preservation comparison](docs/RUNTIME_COMPARE.md).
