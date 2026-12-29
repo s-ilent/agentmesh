@@ -44,6 +44,7 @@ jobs:
           git -C upstream/CurioMesh/CurioMesh fsck --full
           test -z "$(git -C upstream/CurioMesh/CurioMesh status --porcelain)"
           python -m pip install numpy shapely
+          python am.py uvunwrap uv-runtime --fetch
       - name: Fetch public organic benchmark (Keenan Crane's Spot)
         run: |
           curl --fail --location --retry 3 https://raw.githubusercontent.com/alecjacobson/common-3d-test-models/8a4f8642acaf43f9cd7b67858a1502e1055ef202/data/spot.obj -o spot.obj
@@ -53,7 +54,7 @@ jobs:
           CURIOMESH_TURBO: '0'
           CURIOMESH_GPU: '0'
         run: |
-          AGENTMESH_SRC="$PWD" AGENTMESH_UPSTREAM_SRC="$PWD/upstream" "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/curiomesh_organic_bake.py -- spot.obj organic-output
+          AGENTMESH_SRC="$PWD" AGENTMESH_UPSTREAM_SRC="$PWD/upstream" "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/curiomesh_organic_bake.py -- spot.obj organic-output --uv-runtime uv-runtime
           python examples/audit_curiomesh_organic.py organic-output
       - uses: actions/upload-artifact@v4
         if: always()

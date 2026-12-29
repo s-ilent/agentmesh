@@ -16,6 +16,7 @@ from mathutils.bvhtree import BVHTree
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("asset",type=Path)
 p.add_argument("out",type=Path)
+p.add_argument("--uv-runtime",type=Path,required=True)
 p.add_argument("--detail",type=int,default=6)
 p.add_argument("--resolution",choices=["512","1024"],default="512")
 a=p.parse_args(sys.argv[sys.argv.index("--")+1:])
@@ -24,7 +25,11 @@ a.out.mkdir(parents=True,exist_ok=False)
 sys.path.insert(0,os.environ["AGENTMESH_SRC"])
 from agentmesh.toolkits import enable
 enable("CurioMesh")
-from CurioMesh import agentcmd
+from CurioMesh import agentcmd, textures
+from CurioMesh.triadq import uvbake
+sys.path.insert(0,str((a.uv_runtime/"wheel").resolve(strict=True)))
+import uvunwrap
+assert Path(uvunwrap.__file__).resolve().is_relative_to((a.uv_runtime/"wheel").resolve())
 replies=[]
 def call(name,args=None):
     reply=agentcmd.run(name,args)
@@ -95,8 +100,7 @@ bpy.context.scene.render.engine="CYCLES"
 bpy.context.scene.cycles.device="CPU"
 bpy.context.scene.render.threads_mode="FIXED"
 bpy.context.scene.render.threads=4
-call("bake.set",{"detail":"NORMAL","size":a.resolution,"sets":1})
-reply=call("apply",{"mode":"NEW","bake":"NORMAL","bake_size":a.resolution,"uvs":False})
+reply=call("apply",{"mode":"NEW","bake":"OFF","uvs":False})
 wait()
 receiver=bpy.data.objects.get(reply.get("object",""))
 if receiver is None or receiver==src:
@@ -106,7 +110,58 @@ assert digest(src)==source_hash
 stats=topology(receiver)
 assert stats["zero_area_faces"]==0 and stats["faces"]<source_stats["faces"],stats
 assert stats["nonmanifold_edges"]<=source_stats["nonmanifold_edges"],stats
-assert receiver.data.uv_layers.active
+# Keep the editable quad result; bake a separate receiver triangulated
+# exactly once, using the same shortest-diagonal policy as CurioMesh.
+quad_receiver=receiver
+receiver=quad_receiver.copy()
+receiver.data=quad_receiver.data.copy()
+receiver.name="Organic runtime receiver"
+bpy.context.collection.objects.link(receiver)
+for o in bpy.context.selected_objects:o.select_set(False)
+receiver.select_set(True)
+bpy.context.view_layer.objects.active=receiver
+mesh=receiver.data
+attr=mesh.attributes.new("source_quad","INT","FACE")
+attr.data.foreach_set("value",np.arange(len(mesh.polygons),dtype=np.int32))
+mod=receiver.modifiers.new("Bake diagonals","TRIANGULATE")
+mod.quad_method="SHORTEST_DIAGONAL"
+mod.min_vertices=4
+bpy.ops.object.modifier_apply(modifier=mod.name)
+mesh=receiver.data
+assert all(len(p.vertices)==3 for p in mesh.polygons)
+polyids=np.empty(len(mesh.polygons),np.int32)
+mesh.attributes["source_quad"].data.foreach_get("value",polyids)
+while mesh.uv_layers:mesh.uv_layers.remove(mesh.uv_layers[0])
+positions=np.array([tuple(receiver.matrix_world@v.co) for v in mesh.vertices],np.float32)
+faces=np.array([tuple(p.vertices) for p in mesh.polygons],np.uint32)
+materials=np.array([p.material_index for p in mesh.polygons],np.uint32)
+margin=uvbake.gap_px(int(a.resolution))
+atlas=uvunwrap.generate([uvunwrap.Mesh(positions,faces,polygons=polyids,face_materials=materials)],
+    page_size=int(a.resolution),padding=max(4,2*margin),block_align=True)
+r=atlas.meshes[0]
+ix=np.asarray(r.indices).reshape(-1,3)
+assert atlas.page_count==1 and np.array_equal(np.asarray(r.xref)[ix],faces)
+assert np.all(np.asarray(r.page)[ix]==0) and np.all(np.asarray(r.chart)[ix]>=0)
+corners=np.asarray(r.corner_uvs,np.float32).reshape(-1,2)
+assert np.isfinite(corners).all() and np.all((corners>=0)&(corners<=1))
+layer=mesh.uv_layers.new(name="BakeUV")
+layer.data.foreach_set("uv",corners.ravel())
+layer.active_render=True
+# No texture transfer is claimed here. Neutral private material for a normal-only bake.
+mesh.materials.clear()
+mat=bpy.data.materials.new("Organic baked surface")
+mat.use_nodes=True
+mesh.materials.append(mat)
+mesh.update()
+quad_receiver.hide_render=True
+quad_receiver.hide_set(True)
+# Use actual original CurioMesh bake implementation on the supplied UVs.
+cage=1.5*sampled_error(receiver,src)["p95_m"]+.002*.4
+cage=max(cage,1.5*sampled_error(receiver,src)["max_m"]+.002*.4)
+before_uv=np.array([tuple(x.uv) for x in layer.data],np.float32)
+textures.bake_detail(src,receiver,with_color=False,resolution=int(a.resolution),cage=cage,new_uvs=False)
+assert len(mesh.uv_layers)==1
+assert np.array_equal(np.array([tuple(x.uv) for x in mesh.uv_layers[0].data],np.float32),before_uv),"Bake changed UV layout"
 normal_images={}
 for mat in receiver.data.materials:
     if not mat or not mat.use_nodes:continue
@@ -144,7 +199,7 @@ bpy.ops.wm.save_as_mainfile(filepath=str(a.out/"organic.blend"))
 assert bpy.ops.export_scene.gltf(filepath=str(a.out/"organic.glb"),export_format="GLB",use_selection=True,
     export_apply=True,export_texcoords=True,export_normals=True,export_tangents=True)=={"FINISHED"}
 report={"blender":bpy.app.version_string,"source_sha256":source_file_hash,
-        "source":source_stats,"receiver":stats,"upstream_result":numbers,"normal_maps":image_rows,
+        "source":source_stats,"receiver":stats,"runtime_triangles":len(receiver.data.polygons),"uv_engine":uvunwrap.__version__,"uv_charts":atlas.chart_count,"uv_padding":max(4,2*margin),"bake_margin":margin,"cage_m":cage,"upstream_result":numbers,"normal_maps":image_rows,
         "sampled_surface_error":errors,"source_preserved":True,"working_scale":scale,
         "seconds":time.perf_counter()-started}
 (a.out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
