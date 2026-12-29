@@ -161,3 +161,5 @@ The LKS Baker host probe has subsequently passed after adding the pinned source 
 ## Specialist acquisition checks
 
 The pinned PropGon UV Trim commit contains only LICENSE and README.md; no executable addon source. Do not register or qualify it from this snapshot. The build123d pinned source is an execution-qualified isolated CAD environment for constrained surface filling and textured STEP/GLB export; see [BUILD123D.md](BUILD123D.md).
+
+The [Khronos glTF Validator](GLTF_VALIDATOR.md) builds from its pinned Dart source and checks actual GLB structure, accessor data and embedded resources. Two textured CAD exports passed the error gate; missing explicit tangents remain warnings.

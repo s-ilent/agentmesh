@@ -1,0 +1,46 @@
+{
+  "commit": "68b73dd0b6f1e4758ce39c67c26bfa24ab5aefc8",
+  "run": 52467918909,
+  "artifact": 18122691455,
+  "source_commit": "40a561dad1bfaee4f1adbcb3d0fb0718fdf6b200",
+  "version": "2.0.0-dev.3.11",
+  "dart": "2.19.6",
+  "platform": "Ubuntu 24.04 x86-64",
+  "cad_run": 52455400053,
+  "assets": [
+    {
+      "name": "low_crown.glb",
+      "triangles": 2300,
+      "vertices": 1406,
+      "draw_calls": 3,
+      "embedded_images": 3,
+      "errors": 0,
+      "warnings": 3,
+      "warning_code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+      "returncode": 0
+    },
+    {
+      "name": "high_crown.glb",
+      "triangles": 1846,
+      "vertices": 1179,
+      "draw_calls": 3,
+      "embedded_images": 3,
+      "errors": 0,
+      "warnings": 3,
+      "warning_code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+      "returncode": 0
+    }
+  ],
+  "negative_control": {
+    "modification": "NaN in actual float POSITION accessor",
+    "errors": 3,
+    "warnings": 3,
+    "returncode": 1,
+    "error_codes": [
+      "ACCESSOR_INVALID_FLOAT",
+      "ACCESSOR_MAX_MISMATCH",
+      "ACCESSOR_MIN_MISMATCH"
+    ]
+  },
+  "scope": "self-contained GLB; no runtime rendering or Unity import qualification"
+}

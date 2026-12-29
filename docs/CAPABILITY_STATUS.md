@@ -67,3 +67,7 @@ mismatch; the selected specialist workspace works without modifying any lock.
 ## Direct UV parameterization and shared packing
 
 The pinned xatlas Python binding and its exact submodules build in an isolated host environment. Two actual CAD meshes were unwrapped and repacked into one 1024-square page with chart correspondence, 4,146 triangles, 12 charts and zero overlaps, degeneracy or out-of-bounds triangles. Pre-bake geometry-only candidates; no texture reprojection or preservation of existing attributes is claimed. See [XATLAS_PYTHON.md](XATLAS_PYTHON.md).
+
+## Official runtime file validation
+
+Khronos glTF Validator is execution-qualified from its pinned source for self-contained GLB inputs. Both actual CAD exports passed with zero errors and three generated-tangent-space warnings each. A corrupted POSITION accessor was rejected. See [GLTF_VALIDATOR.md](GLTF_VALIDATOR.md); specification validation does not replace renderer, UV, bake or engine checks.
