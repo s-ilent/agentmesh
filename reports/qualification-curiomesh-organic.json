@@ -1,0 +1,136 @@
+{
+  "commit": "f654e4217d1eaa0d09cf295fa6ab8614c16728a8",
+  "run": 52488109476,
+  "artifact": 18131070872,
+  "upstream_commit": "8b18fd05501ccee09a264985a543e3752f08b566",
+  "upstream_tree": "e71654bc94a24e35707665c7e80f406e15e973c0",
+  "source_model": "Spot by Keenan Crane",
+  "source_repository": "alecjacobson/common-3d-test-models",
+  "source_commit": "8a4f8642acaf43f9cd7b67858a1502e1055ef202",
+  "source_blob": "87ecce512bdd6f068d5c636268da700643e1761c",
+  "blender": "4.5.17 LTS",
+  "source_sha256": "0738b5e8608fed74e5e8c7aa8dd0af97b4b74f9f6cbf7aac84cd7e40b2e44a75",
+  "source": {
+    "verts": 2930,
+    "faces": 5856,
+    "quads": 0,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0
+  },
+  "receiver": {
+    "verts": 852,
+    "faces": 850,
+    "quads": 850,
+    "nonmanifold_edges": 0,
+    "zero_area_faces": 0
+  },
+  "runtime_triangles": 1700,
+  "uv_engine": "0.3.0",
+  "uv_charts": 32,
+  "uv_padding": 8,
+  "bake_margin": 4,
+  "cage_m": 0.0050411515023559336,
+  "upstream_result": {
+    "faces": 850,
+    "quads": 850,
+    "tris": 0,
+    "ngons": 0,
+    "quad_pct": 100,
+    "source_faces": 5856,
+    "view_change_pct": 5.85,
+    "tidiness": 37,
+    "shading_change_pct": 0.9033715115341184,
+    "seconds": 5.7,
+    "parts": 1,
+    "most_detail_loss": {
+      "on": false,
+      "percent": 1
+    },
+    "verdict": {
+      "level": "GOOD",
+      "title": "Good for game"
+    },
+    "use": "GAME",
+    "detail_asked": 6,
+    "step": 1
+  },
+  "normal_maps": [
+    {
+      "name": "Organic runtime receiver_CurioMesh_Normal",
+      "size": [
+        512,
+        512
+      ],
+      "rgb_std": [
+        0.044160325080156326,
+        0.043443404138088226,
+        0.022272495552897453
+      ],
+      "file": "normal-0.png"
+    }
+  ],
+  "sampled_surface_error": {
+    "source_to_receiver": {
+      "samples": 8786,
+      "rms_m": 0.0006107549019338336,
+      "p95_m": 0.0012803813442587852,
+      "max_m": 0.0034336368553340435
+    },
+    "receiver_to_source": {
+      "samples": 2552,
+      "rms_m": 0.0005692654907034641,
+      "p95_m": 0.0011835299374070014,
+      "max_m": 0.0028274343349039555
+    }
+  },
+  "source_preserved": true,
+  "working_scale": 0.23284119080699245,
+  "seconds": 7.526207333000002,
+  "exported": {
+    "triangles": 1700,
+    "primitives": 1,
+    "materials": 1,
+    "images": 1,
+    "attributes": [
+      [
+        "NORMAL",
+        "POSITION",
+        "TANGENT",
+        "TEXCOORD_0"
+      ]
+    ],
+    "texture_coordinates": [
+      {
+        "normal": 0,
+        "albedo": 0
+      }
+    ]
+  },
+  "exported_uv_audit": {
+    "triangles": 1700,
+    "overlap_pairs": 0,
+    "overlap_area": 0,
+    "degenerate": 0,
+    "outside": 0,
+    "occupancy": 0.4667013885799635
+  },
+  "rejected_runs": [
+    {
+      "run": 52487580213,
+      "reason": "pinned source tar mismatch; no lock change"
+    },
+    {
+      "run": 52487778806,
+      "reason": "original automatic bake UV layout failed independent exported UV audit",
+      "overlap_pairs": 44,
+      "outside": 4
+    }
+  ],
+  "limitations": [
+    "exact Git checkout used; archive recollection remains blocked",
+    "CPU Python retopology, no Turbo/GPU qualification",
+    "neutral material and normal-only bake",
+    "no visual render, animation or full PBR qualification",
+    "surface error sampled at vertices and face centres, not exact Hausdorff"
+  ]
+}

@@ -43,7 +43,7 @@ sandbox or a re-verification of extracted archive bytes.
 | NodeToPython | enable("NodeToPython") | Original ntp.export operator; nested procedural shader and Geometry Nodes group export, independent reconstruction, editable parameter refinement and evaluated GLB export tested; see [NodeToPython](NODETOPYTHON.md) |
 | UV Toolkit | enable("uv-toolkit") | Original UV operators and core modules; headless seam/density/transform/overlap operations tested; packing not qualified |
 
-| CurioMesh | enable("CurioMesh") | 104 discoverable upstream agent commands; Python retopology and separate-result apply tested |
+| CurioMesh | enable("CurioMesh") | 104 discoverable upstream agent commands; Python retopology, separate-result apply and [organic normal baking with uvunwrap](CURIOMESH_ORGANIC.md) tested |
 | Ucupaint | enable("ucupaint") | Layered PBR image authoring, mask and five-channel bake-target workflow tested |
 
 For operator parameters, inspect the actual RNA in the installed Blender
