@@ -1,0 +1,43 @@
+name: Specialist UV atlas
+on:
+  push:
+    paths:
+      - '.github/workflows/xatlas.yml'
+      - 'tools/xatlas_runtime.py'
+      - 'examples/xatlas_shared_atlas.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unwrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Provision pinned binding and build exact native dependencies
+        run: |
+          python am.py sources collect acquisition.zip xatlas-python --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit xatlas-python
+          python am.py --workspace workspace xatlas install --fetch
+      - name: Recover actual CAD mesh outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: specialist-cad-output
+          run-id: 52455400053
+          github-token: ${{ github.token }}
+          path: cad-input
+      - name: Unwrap and share atlas without reparameterizing the charts
+        run: |
+          find cad-input -name '*.glb'
+          python am.py --workspace workspace xatlas exec examples/xatlas_shared_atlas.py uv-output cad-input/surface-output/low_crown.glb cad-input/surface-output/high_crown.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: specialist-uv-output
+          path: |
+            uv-output/
+            workspace/runtime/xatlas/receipt.json
