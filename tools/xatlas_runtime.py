@@ -8,6 +8,7 @@ import subprocess
 import sys
 import venv
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from acquire_sources import registry
 from collect_sources import _git
 
