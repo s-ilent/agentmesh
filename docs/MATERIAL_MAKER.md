@@ -1,6 +1,6 @@
 # Material Maker — upstream Godot project
 
-**Runtime candidate, pending execution qualification.** The pinned Material Maker
+**Execution-qualified: upstream wood graph export and parameter refinement.** The pinned Material Maker
 snapshot is a Godot 4.8 project (not compatible with older Godot versions).
 AgentMesh invokes the original project and its material export CLI, with no
 replacement shader or graph implementation.
@@ -29,5 +29,4 @@ connected channels only (albedo and normal PNG, roughness/metallic/height/AO
 EXR). Keep the original .ptex as editable source. The wood example edits
 actual upstream grain parameters and compares decoded albedo and normal pixels;
 it does not substitute new geometry or textures. A workflow checks this
-operation against the pinned project and Godot build. Until it passes, do
-not treat this command as execution-qualified.
+operation against the pinned project and Godot build. The [recorded successful run](https://github.com/s-ilent/agentmesh/actions/runs/52449351395) used the pinned source and exact Godot 4.8 stable on Mesa software Vulkan. Both graphs produced four decoded 512×512 maps; mean absolute albedo and normal changes were 18.70 and 52.92 (8-bit RGB). See [receipt](../reports/qualification-material-maker.json). Upstream emits Steam/user-target and shutdown cleanup warnings; export succeeded. The upstream wood graph's metallic map is not physically appropriate for wood; override metalness for a dielectric. This scope does not qualify all graph nodes, export profiles or graphics devices.

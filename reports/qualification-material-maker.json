@@ -1,0 +1,30 @@
+{
+  "commit": "710ac15a97943225e431591542c04c05da714cf1",
+  "run": 52449351395,
+  "artifact": 18113234162,
+  "upstream": "bc8ed144edba4229d50913ad485664b7bc40b6af",
+  "godot": "4.8.stable.official.6b1d9928d",
+  "renderer": "Forward Mobile / Mesa llvmpipe Vulkan",
+  "size": [
+    512,
+    512
+  ],
+  "maps_per_graph": [
+    "albedo PNG",
+    "normal PNG",
+    "metallic EXR",
+    "roughness EXR"
+  ],
+  "decoded_all": true,
+  "finite_all": true,
+  "mean_absolute_pixel_change": {
+    "albedo": 18.704920450846355,
+    "normal": 52.922918955485024
+  },
+  "scope": "original wood.ptex and actual Perlin scale_x refinement; no replacement renderer",
+  "warnings": [
+    "Steam not running",
+    "user export targets absent",
+    "upstream shutdown cleanup warnings"
+  ]
+}

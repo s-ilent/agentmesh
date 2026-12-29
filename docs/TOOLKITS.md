@@ -15,7 +15,7 @@ python am.py doctor --require OmooNodes --require BoltFactory --require tissue -
 CurioMesh and Ucupaint are optional, directly usable Blender toolkits. Add
 `--extra-toolkit CurioMesh --extra-toolkit ucupaint` to the setup command.
 See [retopology and material authoring](RETOPO_MATERIAL.md) for the executed
-workflows. Other optional snapshots remain source-only until qualified.
+workflows. Other optional snapshots remain source-only until qualified. Material Maker runs outside Blender: see [Godot runtime and graph export](MATERIAL_MAKER.md).
 
 Run scripts using Blender 4.5.17, in a fresh background process. Isolate
 Blender user resources (BLENDER_USER_CONFIG, BLENDER_USER_SCRIPTS,
@@ -158,3 +158,7 @@ sources only; process isolation is not a security sandbox.
 See [fresh probe receipt](../reports/qualification-toolkit-probe.json).
 
 The LKS Baker host probe has subsequently passed after adding the pinned source using the [workspace extension command](SETUP.md#add-optional-toolkits-to-an-existing-workspace). The original probe receipt remains historical; the fresh receipt is [here](../reports/qualification-workspace-extension.json). CPU methods only; addon registration and the rejected 49-label blur remain unchanged.
+
+## Specialist acquisition checks
+
+The pinned PropGon UV Trim commit contains only LICENSE and README.md; no executable addon source. Do not register or qualify it from this snapshot. The build123d pinned source is a separate CAD environment candidate; see [BUILD123D.md](BUILD123D.md).
