@@ -83,3 +83,11 @@ NodeToPython 4.3.0 exports nested shader groups as executable Python from Blende
 ## Non-destructive curved surface deformation
 
 Tissue's original surface lattice operator creates an editable 9 × 7 × 8 control cage and Blender lattice modifier. The existing 40-motif screen was flattened in a working copy and then reshaped onto a compound-curved quad grid; 1,280 vertices, 1,280 quads, original rest positions and material indices were retained. Corrected GLB export explicitly evaluates the lattice; reimport confirms the evaluated 147.25 mm span, replacing the earlier undeformed export. See [TISSUE.md](TISSUE.md). The tested donor has no UVs; strain, clearance and texture distortion are not certified.
+
+## Direct solid sectioning and capped cutting
+
+The isolated acquired trimesh runtime uses original section_multiplane and
+slice_plane APIs with constrained Triangle caps. Both CAD crown variants
+passed six DXF profile roundtrips and four watertight GLB half-solid exports
+in total, with volume conservation and source preservation. Geometry-only
+candidates; attributes must be regenerated. See [TRIMESH.md](TRIMESH.md).

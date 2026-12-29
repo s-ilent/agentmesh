@@ -1,0 +1,68 @@
+{
+  "commit": "1cf4377efb4a65e71a167493a65865f6c921c41c",
+  "run": 52480647269,
+  "artifact": 18126159222,
+  "source_commit": "87548dfe8c31cc4d084ebb75873c43290f2bddf4",
+  "trimesh": "5.2.6",
+  "triangle": "20250106",
+  "cad_input_run": 52455400053,
+  "engine": "triangle",
+  "section_fractions": [
+    0.15,
+    0.57,
+    0.91
+  ],
+  "cut_fraction": 0.57,
+  "results": {
+    "low": {
+      "source_triangles": 2300,
+      "source_volume_mm3": 10526.373797307993,
+      "section_areas_mm2": [
+        314.0290809298206,
+        314.02908092982034,
+        283.66752821429134
+      ],
+      "half_triangles": [
+        2552,
+        752
+      ],
+      "half_volume_mm3": [
+        4261.514944140176,
+        6264.858853167814
+      ],
+      "relative_volume_error": 1.609353731046336e-16
+    },
+    "high": {
+      "source_triangles": 1846,
+      "source_volume_mm3": 11192.176538431313,
+      "section_areas_mm2": [
+        314.02908092982034,
+        314.02908092982045,
+        232.54707256964682
+      ],
+      "half_triangles": [
+        2098,
+        752
+      ],
+      "half_volume_mm3": [
+        4390.3795469551915,
+        6801.7969914761225
+      ],
+      "relative_volume_error": 1.5136161305994194e-16
+    }
+  },
+  "dxf_roundtrips": 6,
+  "watertight_glb_roundtrips": 4,
+  "source_preserved": true,
+  "geometry_only": true,
+  "rejected_control": {
+    "run": 52480143613,
+    "engine": "earcut",
+    "reason": "near-zero-area face on high crown; retained area rejection threshold"
+  },
+  "limitations": [
+    "no UV/material transfer",
+    "arbitrary cuts, holes and nonmanifold input not comprehensively qualified",
+    "offline wheelhouse installation not exercised in this run"
+  ]
+}

@@ -22,4 +22,17 @@ bounds. The candidate explicitly discards UV/material data, welds geometry
 and rejects non-volume input. It is not a finished runtime mesh editor.
 Recreate affected UVs and bake maps after geometry changes. Verification checks
 closed volume, orientation, cap half-space, volume conservation and reimport.
-Execution qualification pending.
+## Execution evidence
+
+[Run 52480647269](https://github.com/s-ilent/agentmesh/actions/runs/52480647269)
+provisioned the exact acquired source and executed both build123d crown
+variants from run 52455400053. Three closed cross-sections per asset were
+exported to DXF and reloaded with matching area. The two capped halves of
+each asset were exported and reimported as positive, watertight solids;
+face area, half-space and volume checks passed. Relative volume error before
+export was below 2e-16; GLB reimport volume error was below 1e-5. The source
+GLBs were unchanged. The earcut backend produced a near-zero-area cap face
+on the high crown and was rejected; constrained Triangle is the default.
+Arbitrary cut orientations, holes, nonmanifold inputs and production UVs
+are not comprehensively qualified. See the [receipt](../reports/qualification-trimesh-sections.json).
+
