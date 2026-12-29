@@ -38,7 +38,7 @@ def result(atlas, i, faces):
     assert np.array_equal(mapping[indices], faces), "Triangle correspondence changed"
     assert np.isfinite(uv).all() and np.all((uv >= 0) & (uv <= 1))
     assignment, charts = atlas.get_mesh_vertex_assignment(i)
-    assert np.all(assignment == 0)
+    assert np.all(assignment == 0), f'Unassigned vertices: {np.count_nonzero(assignment != 0)}; check input units and small faces'
     assert np.all(charts[indices] == charts[indices][:, :1])
     return mapping, indices, uv, charts
 
@@ -55,15 +55,16 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("out", type=Path)
 p.add_argument("meshes", nargs="+", type=Path)
 p.add_argument("--resolution", type=int, default=1024)
+p.add_argument("--unwrap-scale", type=float, default=1.0, help="Uniform temporary coordinate scale for xatlas geometric tolerances")
 a = p.parse_args()
-assert len(a.meshes) >= 2 and a.resolution >= 64
+assert len(a.meshes) >= 2 and a.resolution >= 64 and np.isfinite(a.unwrap_scale) and a.unwrap_scale > 0
 a.out.mkdir(parents=True, exist_ok=False)
 parts = []
-report = {"binding": xatlas.__version__, "inputs": []}
+report = {"binding": xatlas.__version__, "unwrap_scale": a.unwrap_scale, "inputs": []}
 for i, path in enumerate(a.meshes):
     vertices, faces = load(path)
     atlas = xatlas.Atlas()
-    atlas.add_mesh(vertices, faces)
+    atlas.add_mesh(vertices * a.unwrap_scale, faces)
     atlas.generate(pack_options=options(a.resolution))
     mapping, indices, uv, charts = result(atlas, 0, faces)
     dims = np.array([atlas.width, atlas.height], dtype=np.float32)

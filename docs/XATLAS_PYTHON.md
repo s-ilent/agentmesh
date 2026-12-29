@@ -27,4 +27,7 @@ rebaking the affected maps. The actual atlas dimensions may differ from the
 requested approximate resolution. Use pixel-space aspect when comparing shape.
 The example checks overlapping triangles across the entire shared atlas,
 degeneracy, bounds, face mapping and per-triangle shape after repacking.
-Execution qualification pending.
+Small metre-unit CAD triangles were ignored by xatlas at native scale. Use
+`--unwrap-scale 1000` to unwrap in millimetre-equivalent units without altering
+the exported mesh coordinates. Unassigned vertices are rejected, not silently
+removed. Execution qualification pending.

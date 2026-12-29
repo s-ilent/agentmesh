@@ -33,7 +33,7 @@ jobs:
       - name: Unwrap and share atlas without reparameterizing the charts
         run: |
           find cad-input -name '*.glb'
-          python am.py --workspace workspace xatlas exec examples/xatlas_shared_atlas.py uv-output cad-input/surface-output/low_crown.glb cad-input/surface-output/high_crown.glb
+          python am.py --workspace workspace xatlas exec examples/xatlas_shared_atlas.py uv-output cad-input/surface-output/low_crown.glb cad-input/surface-output/high_crown.glb --unwrap-scale 1000
       - uses: actions/upload-artifact@v4
         if: always()
         with:
