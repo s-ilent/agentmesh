@@ -148,7 +148,7 @@ bpy.ops.object.camera_add(location=center+Vector((1.15,-1.65,1.0))*span)
 cam=bpy.context.object
 cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
 cam.data.type="ORTHO"
-cam.data.ortho_scale=span*1.35
+cam.data.ortho_scale=span*1.8
 scene.camera=cam
 for delta,energy in [((-.8,-1.2,1.5),35),((1.0,.6,.7),20)]:
     bpy.ops.object.light_add(type="AREA",location=center+Vector(delta)*span)
