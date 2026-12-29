@@ -38,7 +38,7 @@ sandbox or a re-verification of extracted archive bytes.
 |---|---|---|
 | OmooNodes | load("OmooNodes") | Original Python graph builder and node catalogue; evaluated array fixture |
 | BoltFactory | enable("BoltFactory") | Original mesh.bolt_add operator and all its RNA options; hex, cap and pan donors checked |
-| Tissue | enable("tissue") | Original object operators; dual-mesh operation exercised, other operators need context-specific checks |
+| Tissue | enable("tissue") | Original dual mesh and curved PATCH component tessellation, editable source motif refresh and GLB export tested; see [Tissue](TISSUE.md) |
 | Simple Collider | load("simple_collider") | Use direct functions and existing enclosing_sphere adapter; GUI-invoke-dependent operators not supported |
 | NodeToPython | enable("NodeToPython") | Original ntp.export operator exposed; earlier graph export/rebuild test remains applicable |
 | UV Toolkit | enable("uv-toolkit") | Original UV operators and core modules; headless seam/density/transform/overlap operations tested; packing not qualified |

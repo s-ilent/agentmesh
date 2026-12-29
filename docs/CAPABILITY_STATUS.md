@@ -71,3 +71,7 @@ The pinned xatlas Python binding and its exact submodules build in an isolated h
 ## Official runtime file validation
 
 Khronos glTF Validator is execution-qualified from its pinned source for self-contained GLB inputs. Both actual CAD exports passed with zero errors and three generated-tangent-space warnings each. A corrupted POSITION accessor was rejected. See [GLTF_VALIDATOR.md](GLTF_VALIDATOR.md); specification validation does not replace renderer, UV, bake or engine checks.
+
+## Curved procedural component tessellation
+
+Tissue's original PATCH mode runs with Blender 4.5.17 LTS from a selected pinned-source workspace. A 40-cell curved aperture screen was generated and refined through the original refresh operator, preserving its carrier and 40 closed motif components. The editable blend, GLB exports and actual render passed the documented scope. See [TISSUE.md](TISSUE.md).

@@ -1,0 +1,38 @@
+{
+  "commit": "a7b0327e5516eb80f07e60421f463d4607a9848f",
+  "run": 52468908100,
+  "artifact": 18123405207,
+  "source_commit": "896cc8ea7a1d0c6273e842cadf001aa39d4c3a05",
+  "blender": "4.5.17 LTS",
+  "tissue": "0.3.76",
+  "carrier_faces": 40,
+  "before": {
+    "vertices": 1280,
+    "faces": 1280,
+    "closed_components": 40,
+    "volume_m3": 0.0011427089021789204
+  },
+  "after": {
+    "vertices": 1280,
+    "faces": 1280,
+    "closed_components": 40,
+    "volume_m3": 0.0007681814819015249
+  },
+  "volume_reduction": 0.32775400590933146,
+  "carrier_preserved": true,
+  "editable_sources_retained": true,
+  "exports": {
+    "triangles_each": 2560,
+    "materials_each": 1,
+    "attributes": [
+      "POSITION",
+      "NORMAL"
+    ]
+  },
+  "render_reviewed": true,
+  "limitations": [
+    "disconnected motifs by design",
+    "no UVs or baked maps",
+    "no independent intersection/clearance certification"
+  ]
+}

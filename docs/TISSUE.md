@@ -24,4 +24,21 @@ offset along the surface normal. Retain the source objects and call
 `bpy.ops.object.tissue_update_tessellate()` with the result active after edits.
 Check output topology, material assignment and physical clearances. This
 example does not certify arbitrary patch boundaries or intersections.
-Execution qualification pending.
+## Verified result
+
+[Run 52468908100](https://github.com/s-ilent/agentmesh/actions/runs/52468908100)
+used Blender 4.5.17 LTS and the exact acquired Tissue 0.3.76 source.
+The 40-face carrier produced 40 individually closed ring components,
+1,280 vertices and 1,280 quads. Increasing the aperture reduced total
+signed mesh volume from 1.143 L to 0.768 L (32.8%) without changing
+the carrier's vertex coordinates or the tessellated vertex/face counts.
+The two exported GLBs each have 2,560 triangles, one material and explicit
+normals. The refined Blender render was reviewed; the actual editable
+blend and GLBs are retained as workflow evidence, not source-package files.
+
+The rings intentionally have gaps and are not one connected manufacturable
+sheet. The material is a simple procedural satin brass shader; there are
+no UVs or baked maps in these GLBs. Clearance, intersection and complete
+Tissue operator qualification remain outside the tested scope.
+See [qualification receipt](../reports/qualification-tissue-patch.json).
+
