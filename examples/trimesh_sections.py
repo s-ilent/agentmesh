@@ -42,7 +42,10 @@ for i,(fraction,section) in enumerate(zip(a.fractions,sections)):
     path_mm.apply_scale(1000.)
     path_mm.units="mm"
     dxf=a.out/f"section-{i:02d}.dxf"
-    path_mm.export(dxf)
+    path_mm.export(str(dxf))
+    dxf_reload=trimesh.load_path(str(dxf))
+    assert dxf_reload.is_closed
+    assert abs(dxf_reload.area-section.area*1e6)/(section.area*1e6)<1e-6
     assert dxf.stat().st_size>0
     # Preserve the exact transform from 2D metres back to original 3D.
     rows.append({"fraction":fraction,"area_mm2":float(section.area*1e6),
