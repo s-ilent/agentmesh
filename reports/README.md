@@ -64,3 +64,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [Robust weight inpainting](qualification-robust-weights.json): official native runtime, derived variable-clearance hand shell, nearest/inpaint/smoothing comparison and normalized live GLB export/reimport.
 
 - [OmooNodes helical component](qualification-omoo-spring.json): original repeat-zone asset, edited pitch/turn count, closed mesh, actual render and evaluated GLB reimport.
+
+- [Section-derived planar flange](qualification-profile-flange.json): existing Shapely profiles, round/slotted cutouts, rejected minimum web, constrained cap coverage and DXF/GLB reimport.

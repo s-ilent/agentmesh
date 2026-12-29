@@ -197,3 +197,7 @@ produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md
 ## Editable helical component authoring
 
 [OmooNodes](OMOO_NODES.md) uses the original O Screw group and native curve sweep to build and refine closed parametric spring geometry. Use the actual node asset source rather than another helical generator.
+
+## Measured planar profiles
+
+[Section-derived planar profiles](PLANAR_PROFILES.md) compose the existing Shapely profile operations with measured DXF sections, Boolean apertures and mounting cutouts, constrained cap triangulation and checked solid export. No separate geometry framework or custom triangulator is needed.

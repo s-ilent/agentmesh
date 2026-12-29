@@ -125,3 +125,7 @@ The official Robust Weight Transfer native release is independently provisioned.
 ## Parametric helical components
 
 The original OmooNodes O Screw repeat-zone group produces a helical path, swept with native Blender curve geometry. Two spring configurations passed closed topology, volume and dimension checks, with the refined 6,172-triangle GLB independently reimported. The original seed is unchanged; see [OMOO_NODES.md](OMOO_NODES.md). Geometric authoring only, not mechanical engineering or bake qualification.
+
+## Section-derived planar flange construction
+
+Shapely's original offset, union, difference and constrained Delaunay operations construct round and slotted mounting variants from an existing measured CAD section. Both retained five openings, passed unchanged 1 mm minimum-web requirements and produced closed positive-volume solids; DXF roundtrip and actual GLB resection checks passed. See [PLANAR_PROFILES.md](PLANAR_PROFILES.md). No engineering, exact analytic curve or bake qualification.
