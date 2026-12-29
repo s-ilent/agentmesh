@@ -14,7 +14,10 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from agentmesh.attribute_transfer_blender import transfer,coordinates
+from specialists.fitting.weights.attribute_transfer_blender import transfer,coordinates
+# Legacy AgentMesh imports must resolve to the same implementation.
+from agentmesh.attribute_transfer_blender import transfer as legacy_entry
+assert legacy_entry is transfer
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("asset",type=Path)

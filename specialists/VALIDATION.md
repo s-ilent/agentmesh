@@ -15,5 +15,7 @@ Node 24, using the original supplied source snapshots and pinned npm packages:
 - Online fitting and Plant Lab provisioning completed against pinned commits; all five original plant tests also passed with online sources. The public TreeGen and SeedThree commit archives include additional original assets; their full verified content hashes are recorded separately.
 
 This is not a general production skinning, collision or Blender/Unity/VRChat
-qualification. The original native weight-transfer addon/research code,
-Overgrowth and full botanical composition pipelines remain separately scoped.
+qualification. The independently installed official Robust Weight Transfer native library
+has subsequently been execution-qualified; see [weight inpainting](../docs/ROBUST_WEIGHTS.md).
+The original research code, MochiFitter, Overgrowth and full botanical
+composition pipelines remain separately scoped.

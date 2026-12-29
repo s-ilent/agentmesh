@@ -1,6 +1,6 @@
 # Transfer rig weights and relative shapes to a different mesh topology
 
-The [Blender attribute transfer module](../agentmesh/attribute_transfer_blender.py)
+The [Fitting Lab Blender attribute transfer module](../specialists/fitting/weights/attribute_transfer_blender.py)
 uses Blender's original BVH nearest-point query and mathutils barycentric
 transform to construct a shared source-triangle correspondence. It transfers
 signed shape-key displacements, not absolute shape positions, and
@@ -18,7 +18,7 @@ and coordinate frame; the transfer converts displacement vectors between
 the two frames. Do not transfer pose-space positions as rest-space deltas.
 
 ```python
-from agentmesh.attribute_transfer_blender import transfer
+from specialists.fitting.weights.attribute_transfer_blender import transfer
 # receiver_copy is a separate, aligned mesh with appropriate rig parenting.
 # distance is in scene world units; set it to the actual part tolerance.
 report = transfer(donor, receiver_copy, max_distance=0.005,

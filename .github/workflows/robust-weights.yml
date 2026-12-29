@@ -6,6 +6,9 @@ on:
       - 'examples/robust_weight_shell.py'
       - 'agentmesh/robust_weights_blender.py'
       - 'tools/robust_weights_runtime.py'
+      - 'am.py'
+      - 'specialists/fitting/weights/robust_weights_runtime.py'
+      - 'specialists/fitting/weights/robust_weights_blender.py'
   workflow_dispatch:
 permissions:
   contents: read

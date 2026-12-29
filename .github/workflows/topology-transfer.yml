@@ -5,6 +5,7 @@ on:
       - '.github/workflows/topology-transfer.yml'
       - 'examples/transfer_rigged_topology.py'
       - 'agentmesh/attribute_transfer_blender.py'
+      - 'specialists/fitting/weights/attribute_transfer_blender.py'
   workflow_dispatch:
 permissions:
   contents: read

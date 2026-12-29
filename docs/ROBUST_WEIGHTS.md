@@ -1,6 +1,6 @@
 # Surface-aware weight inpainting
 
-Use the original [Robust Weight Transfer](https://github.com/sentfromspacevr/robust-weight-transfer)
+This is a [Fitting Lab](../specialists/fitting/README.md) workflow. Use the original [Robust Weight Transfer](https://github.com/sentfromspacevr/robust-weight-transfer)
 native library for aligned clothing and body parts when blindly copying
 nearest-surface weights is unsuitable. Its matching rejects distance and
 normal mismatches; the native inpainting fills rejected regions using the
@@ -34,7 +34,7 @@ seams on a working copy only. Set physical correspondence tolerances
 for the specific garment, not the entire avatar's bounding box.
 
 ```python
-from agentmesh.robust_weights_blender import load, solve, apply
+from specialists.fitting.weights.robust_weights_blender import load, solve, apply
 api = load("/path/to/rwt-runtime")
 names, weights, diagnostics = solve(
     api, body_part, garment_copy, rig,

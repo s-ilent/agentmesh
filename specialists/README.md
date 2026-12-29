@@ -1,6 +1,6 @@
 # Optional modelling specialists
 
-These are the existing Plant Lab and Fitting Tools source kits, shared through
+These are the existing Plant Lab and Fitting Lab source kits, shared through
 AgentMesh rather than rebuilt as competing algorithms. Neither is installed
 by core setup. Run them with a separate host Python environment. Source
 generators remain editable and independently usable; build outputs belong
@@ -8,7 +8,7 @@ in the consuming project, not this repository or an archive of past outputs.
 
 ## Plant Lab
 
-Plant Lab v0.19 provides native procedural species, parameter editing, custom
+Plant Lab provides native procedural species, parameter editing, custom
 botanical programming, leaf/wood materials, LODs, support-guided growth,
 composition and diagnostic previews. It uses TreeGen Studio, SeedThree,
 EZ-Tree and VegetationGeneratorThreeJS rather than reimplementing their growth.
@@ -43,13 +43,15 @@ No private architecture textures or reference meshes are bundled. Some stock
 SeedThree/EZ-Tree textures are unavailable in the upstream snapshots; their
 diagnostic material path is not a verified production PBR replacement.
 
-## Fitting Tools
+## Fitting Lab
 
 The reusable geometry solver retains paired anatomical controls, RBF and
 offset-field fitting, footwear policies, connected layer transport, morph
 control transport, and anatomy-relative welded-edge strain projection.
-These complement AgentMesh's existing local surface fitting, weight transfer,
-corrective generation, pose validation and skinned subdivision.
+Fitting Lab owns the garment/anatomical fitting and attribute-transfer workflows,
+including corrective shapes and posed clothing refinement. AgentMesh provides
+shared mesh, deformation, baking and export primitives; do not create parallel
+fitting implementations. See the [Fitting Lab guide](fitting/README.md).
 
 ```sh
 python -m pip install -r specialists/fitting/requirements.txt
@@ -74,9 +76,11 @@ python am.py specialists setup fitting ./fitting-upstreams --fetch
 
 This installs exact source snapshots of MochiFitter Kai, Robust Weight
 Transfer and the original Robust Skin Weights Transfer research
-implementation. Enable/build the appropriate upstream toolkit following
-its own instructions. No claim of headless addon or native weight-transfer
-qualification is made. The reusable fallback array routines and FBX parser
+implementation. Source provisioning is separate from native execution. The official matching
+Robust Weight Transfer release has an independently qualified native runtime:
+`python am.py robust-weights rwt-runtime --fetch`. See the [Fitting Lab guide](fitting/README.md)
+for execution scope. MochiFitter and the original research implementation
+are source-only here. The reusable fallback array routines and FBX parser
 are under `fitting/weights/`; the SciPy cotangent Laplacian fallback is not
 the research implementation. Use the existing AgentMesh native deformation
 and export APIs for production validation rather than adapting historical

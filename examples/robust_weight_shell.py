@@ -14,7 +14,10 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from agentmesh.robust_weights_blender import load,arrays,source_weights,solve,apply
+from specialists.fitting.weights.robust_weights_blender import load,arrays,source_weights,solve,apply
+# Legacy AgentMesh imports must resolve to the same implementation.
+from agentmesh.robust_weights_blender import load as legacy_entry
+assert legacy_entry is load
 
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("runtime",type=Path)
