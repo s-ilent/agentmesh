@@ -133,3 +133,7 @@ Shapely's original offset, union, difference and constrained Delaunay operations
 ## Hollow swept CAD components
 
 The original build123d annular sweep and hole-aware ruled loft produced two single-solid hollow elbow variants (24 and 32 mm bend radii), with four analytic cross-section checks repeated after STEP reimport. Independent GLB topology and volume checks passed; tessellation volume error was below 0.084%. See [BUILD123D_DUCT.md](BUILD123D_DUCT.md). Planar tangent paths and linear conical transition only, not arbitrary smooth lofts or engineering qualification.
+
+## Smooth multisection CAD lofts and oriented spatial sweeps
+
+Original build123d non-ruled loft through five elliptical stations and Frenet sweep of a 6 × 3 mm ellipse along a half-helix produced valid three-face solids. Sampled station dimensions, finite-difference section slopes, radial orientation and STEP roundtrip passed. Actual GLB meshes were closed, with volume error below 0.58%. See [BUILD123D_SPATIAL.md](BUILD123D_SPATIAL.md). No formal G1/G2, arbitrary guide-rail or game receiver qualification.

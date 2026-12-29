@@ -1,0 +1,263 @@
+{
+  "commit": "cacf8c6b9f5affa82d89dfe8b4ce823c9c114047",
+  "run": 52580400755,
+  "artifact": 18170416821,
+  "upstream_commit": "a57e0e9de57b6760ffa71b47b57fbf4bb48a6002",
+  "stations": [
+    [
+      0,
+      8,
+      5
+    ],
+    [
+      12,
+      8.5,
+      5.5
+    ],
+    [
+      24,
+      10,
+      6
+    ],
+    [
+      36,
+      10.75,
+      6.5
+    ],
+    [
+      48,
+      11,
+      7
+    ]
+  ],
+  "helix_pitch_mm": 40,
+  "loft": {
+    "volume_mm3": 8832.198042068063,
+    "step_volume_mm3": 8832.198042066813,
+    "faces": 3,
+    "bounds_mm": [
+      [
+        -11.000000098542342,
+        -7.00000008958521,
+        -1e-7
+      ],
+      [
+        11.000000100000001,
+        7.000000089585181,
+        48.0000001
+      ]
+    ],
+    "measurements": {
+      "interior_stations": [
+        {
+          "z_mm": 12,
+          "area_mm2": 146.86969622119452,
+          "width_mm": 17.00000019887361,
+          "height_mm": 11.000000183633848
+        },
+        {
+          "z_mm": 24,
+          "area_mm2": 188.4957838782834,
+          "width_mm": 20.000000198674833,
+          "height_mm": 12.000000182146014
+        },
+        {
+          "z_mm": 36,
+          "area_mm2": 219.5182198585024,
+          "width_mm": 21.500000198575467,
+          "height_mm": 13.00000018065818
+        }
+      ],
+      "slope_checks": [
+        {
+          "z_mm": 12,
+          "finite_difference_slope_jump": {
+            "width_mm": 0.0005874470490851991,
+            "height_mm": 3.552713678800501e-14
+          }
+        },
+        {
+          "z_mm": 24,
+          "finite_difference_slope_jump": {
+            "width_mm": 0.0006389055911171226,
+            "height_mm": 3.552713678800501e-14
+          }
+        },
+        {
+          "z_mm": 36,
+          "finite_difference_slope_jump": {
+            "width_mm": 0.00045881007295633935,
+            "height_mm": 0
+          }
+        }
+      ]
+    },
+    "step_measurements": {
+      "interior_stations": [
+        {
+          "z_mm": 12,
+          "area_mm2": 146.8696962211754,
+          "width_mm": 17.00000019887143,
+          "height_mm": 11.000000183633821
+        },
+        {
+          "z_mm": 24,
+          "area_mm2": 188.49578387817743,
+          "width_mm": 20.000000198671856,
+          "height_mm": 12.0000001821459
+        },
+        {
+          "z_mm": 36,
+          "area_mm2": 219.51821985847877,
+          "width_mm": 21.50000019857218,
+          "height_mm": 13.00000018065816
+        }
+      ],
+      "slope_checks": [
+        {
+          "z_mm": 12,
+          "finite_difference_slope_jump": {
+            "width_mm": 0.0005874470490851991,
+            "height_mm": 0
+          }
+        },
+        {
+          "z_mm": 24,
+          "finite_difference_slope_jump": {
+            "width_mm": 0.0006389055910460684,
+            "height_mm": 3.552713678800501e-14
+          }
+        },
+        {
+          "z_mm": 36,
+          "finite_difference_slope_jump": {
+            "width_mm": 0.00045881007302739363,
+            "height_mm": 3.552713678800501e-14
+          }
+        }
+      ]
+    }
+  },
+  "sweep": {
+    "volume_mm3": 1145.7650736893722,
+    "step_volume_mm3": 1145.7650736893122,
+    "faces": 3,
+    "bounds_mm": [
+      [
+        -28.000000100000058,
+        -0.3701588855835698,
+        -1.453610251813509
+      ],
+      [
+        28.00000010000003,
+        28.000000080975486,
+        21.453610251813533
+      ]
+    ],
+    "measurements": {
+      "expected_volume_mm3": 1145.7650736706914,
+      "path_length_mm": 81.04630004299563,
+      "radial_sections": [
+        {
+          "path_fraction": 0.15,
+          "area_mm2": 14.137115708996136,
+          "width_mm": 6.000000200614254,
+          "height_mm": 3.000000199961542
+        },
+        {
+          "path_fraction": 0.35,
+          "area_mm2": 14.13712042333897,
+          "width_mm": 6.000000201085588,
+          "height_mm": 3.0000002002775905
+        },
+        {
+          "path_fraction": 0.55,
+          "area_mm2": 14.137226720938688,
+          "width_mm": 6.000000199489277,
+          "height_mm": 3.0000001998138375
+        },
+        {
+          "path_fraction": 0.75,
+          "area_mm2": 14.13711570459234,
+          "width_mm": 6.000000199057283,
+          "height_mm": 3.0000001998059806
+        },
+        {
+          "path_fraction": 0.85,
+          "area_mm2": 14.13711570899654,
+          "width_mm": 6.00000020061433,
+          "height_mm": 3.000000199961536
+        }
+      ]
+    },
+    "step_measurements": {
+      "expected_volume_mm3": 1145.7650736706914,
+      "path_length_mm": 81.04630004299563,
+      "radial_sections": [
+        {
+          "path_fraction": 0.15,
+          "area_mm2": 14.137115708994129,
+          "width_mm": 6.000000200613641,
+          "height_mm": 3.0000001999616392
+        },
+        {
+          "path_fraction": 0.35,
+          "area_mm2": 14.13712042333893,
+          "width_mm": 6.0000002010851965,
+          "height_mm": 3.000000200277733
+        },
+        {
+          "path_fraction": 0.55,
+          "area_mm2": 14.137226720937738,
+          "width_mm": 6.000000199489282,
+          "height_mm": 3.000000199813763
+        },
+        {
+          "path_fraction": 0.75,
+          "area_mm2": 14.137115704592897,
+          "width_mm": 6.000000199058168,
+          "height_mm": 3.0000001998057577
+        },
+        {
+          "path_fraction": 0.85,
+          "area_mm2": 14.137115708996381,
+          "width_mm": 6.000000200614536,
+          "height_mm": 3.000000199961477
+        }
+      ]
+    }
+  },
+  "mesh_audit": {
+    "loft": {
+      "triangles": 5694,
+      "vertices": 2849,
+      "volume_mm3": 8798.20586024391,
+      "relative_volume_error": 0.003848666171461204,
+      "extent_m": [
+        0.021999658085405827,
+        0.04800000041723251,
+        0.013997603207826614
+      ],
+      "closed": true
+    },
+    "sweep": {
+      "triangles": 28488,
+      "vertices": 14246,
+      "volume_mm3": 1139.1429340001275,
+      "relative_volume_error": 0.005779666217195261,
+      "extent_m": [
+        0.0560000017285347,
+        0.022906840196810663,
+        0.02836941252462566
+      ],
+      "closed": true
+    }
+  },
+  "limitations": [
+    "aligned solid elliptical profiles only, no holes in smooth loft",
+    "slope tests are finite differences of section bounds, not formal G1/G2 certification",
+    "Frenet frame on one half-helix only; no arbitrary curve inflection handling or guide-rail qualification",
+    "dense geometry-only donors, no visual review, UV or bake qualification",
+    "parameter options other than defaults not exercised"
+  ]
+}

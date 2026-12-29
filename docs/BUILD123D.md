@@ -44,3 +44,7 @@ qualified by this example.
 ## Hollow swept components
 
 The separate [hollow elbow and lofted transition workflow](BUILD123D_DUCT.md) uses the original annular sweep and hole-aware loft, verifies analytic sections after STEP reimport, and audits the actual GLB tessellation independently.
+
+## Smooth lofts and spatial sweeps
+
+The [noncircular multisection and spatial sweep example](BUILD123D_SPATIAL.md) exercises original non-ruled loft and Frenet frame operations, sampled station dimensions and slopes, STEP reimport and independent GLB topology checks.

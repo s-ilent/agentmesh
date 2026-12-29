@@ -68,3 +68,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [Section-derived planar flange](qualification-profile-flange.json): existing Shapely profiles, round/slotted cutouts, rejected minimum web, constrained cap coverage and DXF/GLB reimport.
 
 - [Hollow CAD sweeps and lofts](qualification-build123d-duct.json): fresh isolated build123d runtime, annular sweep, ruled hole-aware loft, STEP and independent GLB checks.
+
+- [Smooth loft and spatial sweep](qualification-build123d-spatial.json): original non-ruled elliptical loft and Frenet-oriented helix sweep, sampled section/slope checks, STEP and actual GLB audit.
