@@ -288,7 +288,7 @@ primitives=[p for m in d["meshes"] for p in m["primitives"]]
 skin_primitives=[p for p in primitives if {"JOINTS_0","WEIGHTS_0"}<=set(p["attributes"])]
 assert skin_primitives
 bl,kind=struct.unpack_from("<I4s",b,20+n)
-assert kind==b"BIN\\x00"
+assert kind == bytes((66, 73, 78, 0))
 buf=b[28+n:28+n+bl]
 def accessor(i):
     ac=d["accessors"][i];view=d["bufferViews"][ac["bufferView"]]
