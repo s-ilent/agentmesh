@@ -32,10 +32,17 @@ jobs:
             tar xf blender-4.5.17-linux-x64.tar.xz
           fi
           blender-4.5.17-linux-x64/blender --version
-      - name: Provision pinned CurioMesh and audit dependencies
+      - name: Check out exact upstream CurioMesh Git tree (archive collection separately blocked)
         run: |
-          python am.py sources collect acquisition.zip CurioMesh --profile selected --fetch
-          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit CurioMesh
+          # Do not relax the historical acquisition digest. Test the actual
+          # pinned Git tree directly, with separate provenance.
+          git init -q upstream/CurioMesh/CurioMesh
+          git -C upstream/CurioMesh/CurioMesh fetch --depth=1 --no-tags https://github.com/CurioCrafter/CurioMesh 8b18fd05501ccee09a264985a543e3752f08b566
+          git -C upstream/CurioMesh/CurioMesh checkout --detach FETCH_HEAD
+          test "$(git -C upstream/CurioMesh/CurioMesh rev-parse HEAD)" = 8b18fd05501ccee09a264985a543e3752f08b566
+          test "$(git -C upstream/CurioMesh/CurioMesh rev-parse HEAD^{tree})" = e71654bc94a24e35707665c7e80f406e15e973c0
+          git -C upstream/CurioMesh/CurioMesh fsck --full
+          test -z "$(git -C upstream/CurioMesh/CurioMesh status --porcelain)"
           python -m pip install numpy shapely
       - name: Fetch public organic benchmark (Keenan Crane's Spot)
         run: |
@@ -46,7 +53,7 @@ jobs:
           CURIOMESH_TURBO: '0'
           CURIOMESH_GPU: '0'
         run: |
-          python am.py --workspace workspace exec "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/curiomesh_organic_bake.py -- spot.obj organic-output
+          AGENTMESH_SRC="$PWD" AGENTMESH_UPSTREAM_SRC="$PWD/upstream" "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/curiomesh_organic_bake.py -- spot.obj organic-output
           python examples/audit_curiomesh_organic.py organic-output
       - uses: actions/upload-artifact@v4
         if: always()
