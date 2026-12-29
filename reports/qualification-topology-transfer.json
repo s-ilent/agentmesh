@@ -1,0 +1,428 @@
+{
+  "commit": "b7426e7dd5e0199494aedc0bed214b5af6b43a06",
+  "run": 52495987010,
+  "artifact": 18133238529,
+  "source_repository": "mrdoob/three.js",
+  "source_commit": "5114066ab06a2040e3ba4f1a13acd80c92c4966c",
+  "source_blob": "6fec9cfb4b41cb319c70d38cf86965aba5630964",
+  "source_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "blender": "4.5.17 LTS",
+  "ratio": 0.85,
+  "parts": [
+    {
+      "source": "Head",
+      "receiver": "Head_transferred",
+      "source_vertices": 1742,
+      "receiver_vertices": 1620,
+      "source_faces": 810,
+      "receiver_faces": 688,
+      "receiver_neutral_preserved": true,
+      "correspondence": {
+        "rms_world": 0.00126037394305996,
+        "p95_world": 8.429369557916289e-8,
+        "max_world": 0.006503416690975428
+      },
+      "shapes": [
+        {
+          "name": "Angry",
+          "moving_vertices": 564,
+          "max_delta_local": 0.0017426364787821958
+        },
+        {
+          "name": "Surprised",
+          "moving_vertices": 564,
+          "max_delta_local": 0.0046622764226390235
+        },
+        {
+          "name": "Sad",
+          "moving_vertices": 494,
+          "max_delta_local": 0.0021274947718483853
+        }
+      ]
+    },
+    {
+      "source": "Hand.R",
+      "receiver": "Hand.R_transferred",
+      "source_vertices": 554,
+      "receiver_vertices": 513,
+      "source_faces": 272,
+      "receiver_faces": 231,
+      "receiver_neutral_preserved": true,
+      "correspondence": {
+        "rms_world": 0.005106827641061712,
+        "p95_world": 0.004125109873712058,
+        "max_world": 0.054112084209918976
+      },
+      "shapes": [],
+      "weights": {
+        "min_sum": 0.9999999999999999,
+        "max_sum": 1.0000000000000002,
+        "max_influences": 4,
+        "max_discarded_weight": 0.03934642469522473,
+        "mean_discarded_weight": 0.0002864539163971203
+      }
+    },
+    {
+      "source": "Hand.L",
+      "receiver": "Hand.L_transferred",
+      "source_vertices": 554,
+      "receiver_vertices": 513,
+      "source_faces": 272,
+      "receiver_faces": 231,
+      "receiver_neutral_preserved": true,
+      "correspondence": {
+        "rms_world": 0.00510689303075007,
+        "p95_world": 0.004125143587589259,
+        "max_world": 0.05411139875650406
+      },
+      "shapes": [],
+      "weights": {
+        "min_sum": 0.9999999999999998,
+        "max_sum": 1.0000000000000002,
+        "max_influences": 4,
+        "max_discarded_weight": 0.04123372060298863,
+        "mean_discarded_weight": 0.0003004758726166624
+      }
+    }
+  ],
+  "checks": [
+    {
+      "label": "rest",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868418697945667,
+          "p95_fraction": 2.872382317945231e-7,
+          "max_fraction": 0.013833613396829437
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0019426657969062267,
+          "p95_fraction": 0.0022763025633560276,
+          "max_fraction": 0.028423034511635352
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0019426816408711371,
+          "p95_fraction": 0.002276518286713128,
+          "max_fraction": 0.028422578766583117
+        }
+      }
+    },
+    {
+      "label": "Angry",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868418697951277,
+          "p95_fraction": 2.872382317945231e-7,
+          "max_fraction": 0.013833613396829437
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0019426657969062267,
+          "p95_fraction": 0.0022763025633560276,
+          "max_fraction": 0.028423034511635352
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0019426816408711371,
+          "p95_fraction": 0.002276518286713128,
+          "max_fraction": 0.028422578766583117
+        }
+      }
+    },
+    {
+      "label": "Sad",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868418698002778,
+          "p95_fraction": 2.872382317945231e-7,
+          "max_fraction": 0.013833613396829437
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0019426657969062267,
+          "p95_fraction": 0.0022763025633560276,
+          "max_fraction": 0.028423034511635352
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0019426816408711371,
+          "p95_fraction": 0.002276518286713128,
+          "max_fraction": 0.028422578766583117
+        }
+      }
+    },
+    {
+      "label": "Surprised",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.000986841869797175,
+          "p95_fraction": 2.872382317945231e-7,
+          "max_fraction": 0.013833613396829437
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0019426657969062267,
+          "p95_fraction": 0.0022763025633560276,
+          "max_fraction": 0.028423034511635352
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0019426816408711371,
+          "p95_fraction": 0.002276518286713128,
+          "max_fraction": 0.028422578766583117
+        }
+      }
+    },
+    {
+      "label": "MIX",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868418697999426,
+          "p95_fraction": 2.872382317945231e-7,
+          "max_fraction": 0.013833613396829437
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0019426657969062267,
+          "p95_fraction": 0.0022763025633560276,
+          "max_fraction": 0.028423034511635352
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0019426816408711371,
+          "p95_fraction": 0.002276518286713128,
+          "max_fraction": 0.028422578766583117
+        }
+      }
+    },
+    {
+      "label": "Dance @ 21",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868421861679501,
+          "p95_fraction": 2.7832286310226496e-7,
+          "max_fraction": 0.013833634553922718
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0018921598404044036,
+          "p95_fraction": 0.0019970899784206753,
+          "max_fraction": 0.026424767109515603
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0018359368640509992,
+          "p95_fraction": 0.0018855484467326055,
+          "max_fraction": 0.025024677711235854
+        }
+      }
+    },
+    {
+      "label": "Dance @ 57",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.000986841023551842,
+          "p95_fraction": 2.6144539584896537e-7,
+          "max_fraction": 0.01383362468061252
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0018921584139445717,
+          "p95_fraction": 0.0019971312719010846,
+          "max_fraction": 0.026424667315409236
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0018359350490173346,
+          "p95_fraction": 0.001885488594731874,
+          "max_fraction": 0.02502479315931246
+        }
+      }
+    },
+    {
+      "label": "Dance mixed morphs",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868410235569982,
+          "p95_fraction": 2.6144539584896537e-7,
+          "max_fraction": 0.01383362468061252
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0018921584139445717,
+          "p95_fraction": 0.0019971312719010846,
+          "max_fraction": 0.026424667315409236
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0018359350490173346,
+          "p95_fraction": 0.001885488594731874,
+          "max_fraction": 0.02502479315931246
+        }
+      }
+    },
+    {
+      "label": "WalkJump @ 6",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.000986841580452569,
+          "p95_fraction": 2.858598182416566e-7,
+          "max_fraction": 0.013833664173853307
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0018921566141900021,
+          "p95_fraction": 0.001997113202563811,
+          "max_fraction": 0.026424553824072588
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0018359351483338848,
+          "p95_fraction": 0.0018855613123445324,
+          "max_fraction": 0.025024777505335973
+        }
+      }
+    },
+    {
+      "label": "WalkJump @ 15",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868412032135307,
+          "p95_fraction": 2.6945569747582027e-7,
+          "max_fraction": 0.013833619038720978
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0018921564848598583,
+          "p95_fraction": 0.001997088792142695,
+          "max_fraction": 0.0264246594884205
+        },
+        "Hand.L": {
+          "rms_fraction": 0.001835936243597934,
+          "p95_fraction": 0.0018855174384065218,
+          "max_fraction": 0.02502472271641826
+        }
+      }
+    },
+    {
+      "label": "WalkJump mixed morphs",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868412032387026,
+          "p95_fraction": 2.6945569747582027e-7,
+          "max_fraction": 0.013833619038720978
+        },
+        "Hand.R": {
+          "rms_fraction": 0.0018921564848598583,
+          "p95_fraction": 0.001997088792142695,
+          "max_fraction": 0.0264246594884205
+        },
+        "Hand.L": {
+          "rms_fraction": 0.001835936243597934,
+          "p95_fraction": 0.0018855174384065218,
+          "max_fraction": 0.02502472271641826
+        }
+      }
+    },
+    {
+      "label": "Walking @ 7",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.00098684192538879,
+          "p95_fraction": 2.90461067424925e-7,
+          "max_fraction": 0.01383367545763639
+        },
+        "Hand.R": {
+          "rms_fraction": 0.001892155202194111,
+          "p95_fraction": 0.001997100624348321,
+          "max_fraction": 0.026424596872510628
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0018359361718626424,
+          "p95_fraction": 0.0018855289404103403,
+          "max_fraction": 0.025024728586659443
+        }
+      }
+    },
+    {
+      "label": "Walking @ 17",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.0009868409428705229,
+          "p95_fraction": 2.473900968219978e-7,
+          "max_fraction": 0.013833658531961767
+        },
+        "Hand.R": {
+          "rms_fraction": 0.001892156823158418,
+          "p95_fraction": 0.001997068704909888,
+          "max_fraction": 0.026424569478050056
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0018359343197000238,
+          "p95_fraction": 0.0018855331351868526,
+          "max_fraction": 0.025024644446535817
+        }
+      }
+    },
+    {
+      "label": "Walking mixed morphs",
+      "parts": {
+        "Head": {
+          "rms_fraction": 0.000986840942866315,
+          "p95_fraction": 2.473900968219978e-7,
+          "max_fraction": 0.013833658531961767
+        },
+        "Hand.R": {
+          "rms_fraction": 0.001892156823158418,
+          "p95_fraction": 0.001997068704909888,
+          "max_fraction": 0.026424569478050056
+        },
+        "Hand.L": {
+          "rms_fraction": 0.0018359343197000238,
+          "p95_fraction": 0.0018855331351868526,
+          "max_fraction": 0.025024644446535817
+        }
+      }
+    }
+  ],
+  "exported_skin_weights": [
+    {
+      "vertices": 198,
+      "max_influences": 4,
+      "max_sum_error": 1.1920928955078125e-7
+    },
+    {
+      "vertices": 285,
+      "max_influences": 4,
+      "max_sum_error": 1.1920928955078125e-7
+    },
+    {
+      "vertices": 198,
+      "max_influences": 4,
+      "max_sum_error": 1.1920928955078125e-7
+    },
+    {
+      "vertices": 285,
+      "max_influences": 4,
+      "max_sum_error": 1.1920928955078125e-7
+    }
+  ],
+  "animation_names": [
+    "Dance",
+    "Death",
+    "Idle",
+    "Jump",
+    "No",
+    "Punch",
+    "Running",
+    "Sitting",
+    "Standing",
+    "ThumbsUp",
+    "Walking",
+    "WalkJump",
+    "Wave",
+    "Yes"
+  ],
+  "morph_names": [
+    "Angry",
+    "Sad",
+    "Surprised"
+  ],
+  "source_preserved": true,
+  "glb_reimported": true,
+  "rejected_run": {
+    "run": 52495870293,
+    "collapse_ratio": 0.65,
+    "reason": "Receiver vertex exceeded maximum rest-space correspondence distance"
+  },
+  "limitations": [
+    "Conservative decimation only qualified; externally authored receiver interface not exercised",
+    "Nearest-surface correspondence may cross folds, coincident shells or semantic boundaries",
+    "Shape keys and skin on separate parts, not jointly deforming morph skin",
+    "No source UVs; UV preservation code not exercised",
+    "Sampled distances, not exact Hausdorff or collision certification",
+    "GLB reimport checks named morphs, not full post-export motion; no Unity import or visual review"
+  ]
+}

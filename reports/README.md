@@ -58,3 +58,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [Multiresolution reconstruction](qualification-multires-reconstruction.json): original Blender projection and reshape on the organic quad result, saved editable detail levels and high-level export.
 
 - [Skinned subdivision](qualification-skinned-refinement.json): RobotExpressive, shape reconstruction, normalized weight transfer, real pose sampling and GLB skin/morph/animation checks.
+
+- [Different-topology transfer](qualification-topology-transfer.json): actual head and hand collapse candidates, original morphs and weights, sampled poses and normalized four-influence GLB.

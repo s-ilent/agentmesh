@@ -113,3 +113,7 @@ Blender's original Multires, Shrinkwrap and Reshape operators reconstruct donor 
 ## Skin and expression preserving subdivision
 
 Native Blender subdivision and rest-surface Data Transfer refined the 14-part RobotExpressive character from 7,214 to 18,904 vertices. All three authored expression targets matched subdivided original positions to floating-point precision. Three sampled clips had verified pose variation; maximum world-space RMS difference was 0.057% of resting character span. Actual GLB retained 14 animation names, skin, up to seven normalized influences and three named morphs. See [SKINNED_REFINEMENT.md](SKINNED_REFINEMENT.md); arbitrary retopology, textured meshes, morphs on the same deforming mesh and Unity import are outside this qualification.
+
+## Different-topology morph and weight transfer
+
+Original Blender BVH and barycentric APIs transfer relative displacements and normalized skin weights to independently collapsed RobotExpressive head and hands (1,354 to 1,150 faces). Neutral receiver and donor data remain unchanged. Fourteen sampled expression/pose states passed local surface distance gates; the actual GLB has normalized four-influence skinning, three named morphs and 14 animation names. See [TOPOLOGY_TRANSFER.md](TOPOLOGY_TRANSFER.md). Separate skin and morph parts, no UVs, no Unity or animated reimport certification.

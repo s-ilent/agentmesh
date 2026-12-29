@@ -1,4 +1,4 @@
-# Scalar pose corrective blendshapes (0.36)
+# Scalar pose corrective blendshapes
 
 Use when a single shared rest correction is insufficient. This extends the
 linear-skinning capture in `POSE_FITTING.md`; all coordinates remain metres.
