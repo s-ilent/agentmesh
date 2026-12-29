@@ -1,0 +1,387 @@
+{
+  "commit": "dba39d4df2b7e975824fe64e86c32604469b1e05",
+  "run": 52499397896,
+  "artifact": 18135607520,
+  "upstream_repository": "sentfromspacevr/robust-weight-transfer",
+  "upstream_commit": "682ca2f09466b95370e70197322666f768e13887",
+  "release": "v1.2.0",
+  "archive_sha256": "e11a037c54ffd0701fb2080c4cdacb4d25f8fce1f9a1df9f3fdb5ed1653fe4bc",
+  "source_repository": "mrdoob/three.js",
+  "source_commit": "5114066ab06a2040e3ba4f1a13acd80c92c4966c",
+  "source_blob": "6fec9cfb4b41cb319c70d38cf86965aba5630964",
+  "recommended_example_steps": 0,
+  "reports": [
+    {
+      "source_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+      "blender": "4.5.17 LTS",
+      "source_vertices": 554,
+      "shell_vertices": 818,
+      "shell_triangles": 1632,
+      "components": 1,
+      "matched": 747,
+      "inpainted": 71,
+      "anchor_error": 0,
+      "distance_fraction": 0.014,
+      "angle_degrees": 80,
+      "smooth_steps": 10,
+      "affected_edge_weight_delta": {
+        "nearest_mean": 0.17784547805786133,
+        "inpainted_mean": 0.13821637630462646,
+        "nearest_p95": 0.5266690254211426,
+        "inpainted_p95": 0.3448530480265617
+      },
+      "max_discarded_weight": 0.14370134472846985,
+      "poses": [
+        {
+          "clip": "Dance",
+          "frame": 21,
+          "nearest": {
+            "p95": 0.25836817051000466,
+            "max": 0.6959519813505781
+          },
+          "inpainted": {
+            "p95": 0.276325503517784,
+            "max": 0.656136534599167
+          }
+        },
+        {
+          "clip": "Dance",
+          "frame": 57,
+          "nearest": {
+            "p95": 0.2583673110375318,
+            "max": 0.6959522924075938
+          },
+          "inpainted": {
+            "p95": 0.2763280238070885,
+            "max": 0.6561690185534774
+          }
+        },
+        {
+          "clip": "Punch",
+          "frame": 6,
+          "nearest": {
+            "p95": 0.25836739460038305,
+            "max": 0.6959491477211504
+          },
+          "inpainted": {
+            "p95": 0.2763314433405676,
+            "max": 0.6561655873812209
+          }
+        },
+        {
+          "clip": "Punch",
+          "frame": 15,
+          "nearest": {
+            "p95": 0.25836700531156515,
+            "max": 0.69594651089612
+          },
+          "inpainted": {
+            "p95": 0.27633218677688387,
+            "max": 0.6561474445033976
+          }
+        },
+        {
+          "clip": "Wave",
+          "frame": 12,
+          "nearest": {
+            "p95": 0.25836879958079023,
+            "max": 0.6958985676548453
+          },
+          "inpainted": {
+            "p95": 0.2763544328329697,
+            "max": 0.6564524125966125
+          }
+        },
+        {
+          "clip": "Wave",
+          "frame": 32,
+          "nearest": {
+            "p95": 0.2180348153410206,
+            "max": 0.33813405153694553
+          },
+          "inpainted": {
+            "p95": 0.23502284498240594,
+            "max": 0.4879104150213396
+          }
+        }
+      ],
+      "exported": [
+        {
+          "vertices": 4885,
+          "max_influences": 4,
+          "sum_error": 1.1920928955078125e-7
+        }
+      ],
+      "source_preserved": true,
+      "shell_geometry_preserved": true,
+      "glb_reimported": true,
+      "animation_names": [
+        "Dance",
+        "Death",
+        "Idle",
+        "Jump",
+        "No",
+        "Punch",
+        "Running",
+        "Sitting",
+        "Standing",
+        "ThumbsUp",
+        "Walking",
+        "WalkJump",
+        "Wave",
+        "Yes"
+      ]
+    },
+    {
+      "source_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+      "blender": "4.5.17 LTS",
+      "source_vertices": 554,
+      "shell_vertices": 818,
+      "shell_triangles": 1632,
+      "components": 1,
+      "matched": 747,
+      "inpainted": 71,
+      "anchor_error": 0,
+      "distance_fraction": 0.014,
+      "angle_degrees": 80,
+      "smooth_steps": 0,
+      "affected_edge_weight_delta": {
+        "nearest_mean": 0.17784547805786133,
+        "inpainted_mean": 0.15208619832992554,
+        "nearest_p95": 0.5266690254211426,
+        "inpainted_p95": 0.4276385441422462
+      },
+      "max_discarded_weight": 0.12951405346393585,
+      "poses": [
+        {
+          "clip": "Dance",
+          "frame": 21,
+          "nearest": {
+            "p95": 0.25836817051000466,
+            "max": 0.6959519813505781
+          },
+          "inpainted": {
+            "p95": 0.24534619062441565,
+            "max": 0.3979125131721205
+          }
+        },
+        {
+          "clip": "Dance",
+          "frame": 57,
+          "nearest": {
+            "p95": 0.2583673110375318,
+            "max": 0.6959522924075938
+          },
+          "inpainted": {
+            "p95": 0.24535886469172907,
+            "max": 0.3979186645601186
+          }
+        },
+        {
+          "clip": "Punch",
+          "frame": 6,
+          "nearest": {
+            "p95": 0.25836739460038305,
+            "max": 0.6959491477211504
+          },
+          "inpainted": {
+            "p95": 0.2453575943694029,
+            "max": 0.39791553317609263
+          }
+        },
+        {
+          "clip": "Punch",
+          "frame": 15,
+          "nearest": {
+            "p95": 0.25836700531156515,
+            "max": 0.69594651089612
+          },
+          "inpainted": {
+            "p95": 0.2453637893961924,
+            "max": 0.3979155929745417
+          }
+        },
+        {
+          "clip": "Wave",
+          "frame": 12,
+          "nearest": {
+            "p95": 0.25836879958079023,
+            "max": 0.6958985676548453
+          },
+          "inpainted": {
+            "p95": 0.24527084238738242,
+            "max": 0.3979329023025422
+          }
+        },
+        {
+          "clip": "Wave",
+          "frame": 32,
+          "nearest": {
+            "p95": 0.2180348153410206,
+            "max": 0.33813405153694553
+          },
+          "inpainted": {
+            "p95": 0.20321487121729703,
+            "max": 0.3456645412358218
+          }
+        }
+      ],
+      "exported": [
+        {
+          "vertices": 4885,
+          "max_influences": 4,
+          "sum_error": 1.1920928955078125e-7
+        }
+      ],
+      "source_preserved": true,
+      "shell_geometry_preserved": true,
+      "glb_reimported": true,
+      "animation_names": [
+        "Dance",
+        "Death",
+        "Idle",
+        "Jump",
+        "No",
+        "Punch",
+        "Running",
+        "Sitting",
+        "Standing",
+        "ThumbsUp",
+        "Walking",
+        "WalkJump",
+        "Wave",
+        "Yes"
+      ]
+    },
+    {
+      "source_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+      "blender": "4.5.17 LTS",
+      "source_vertices": 554,
+      "shell_vertices": 818,
+      "shell_triangles": 1632,
+      "components": 1,
+      "matched": 747,
+      "inpainted": 71,
+      "anchor_error": 0,
+      "distance_fraction": 0.014,
+      "angle_degrees": 80,
+      "smooth_steps": 3,
+      "affected_edge_weight_delta": {
+        "nearest_mean": 0.17784547805786133,
+        "inpainted_mean": 0.14379829168319702,
+        "nearest_p95": 0.5266690254211426,
+        "inpainted_p95": 0.3703773066401482
+      },
+      "max_discarded_weight": 0.12951405346393585,
+      "poses": [
+        {
+          "clip": "Dance",
+          "frame": 21,
+          "nearest": {
+            "p95": 0.25836817051000466,
+            "max": 0.6959519813505781
+          },
+          "inpainted": {
+            "p95": 0.2593732984649995,
+            "max": 0.4978409290519453
+          }
+        },
+        {
+          "clip": "Dance",
+          "frame": 57,
+          "nearest": {
+            "p95": 0.2583673110375318,
+            "max": 0.6959522924075938
+          },
+          "inpainted": {
+            "p95": 0.259375097811799,
+            "max": 0.49783930724353687
+          }
+        },
+        {
+          "clip": "Punch",
+          "frame": 6,
+          "nearest": {
+            "p95": 0.25836739460038305,
+            "max": 0.6959491477211504
+          },
+          "inpainted": {
+            "p95": 0.2593776216792248,
+            "max": 0.49784315228503884
+          }
+        },
+        {
+          "clip": "Punch",
+          "frame": 15,
+          "nearest": {
+            "p95": 0.25836700531156515,
+            "max": 0.69594651089612
+          },
+          "inpainted": {
+            "p95": 0.2593741970405448,
+            "max": 0.4978321438365164
+          }
+        },
+        {
+          "clip": "Wave",
+          "frame": 12,
+          "nearest": {
+            "p95": 0.25836879958079023,
+            "max": 0.6958985676548453
+          },
+          "inpainted": {
+            "p95": 0.25937429570443177,
+            "max": 0.49800854638845693
+          }
+        },
+        {
+          "clip": "Wave",
+          "frame": 32,
+          "nearest": {
+            "p95": 0.2180348153410206,
+            "max": 0.33813405153694553
+          },
+          "inpainted": {
+            "p95": 0.20910999186487692,
+            "max": 0.42872802262467047
+          }
+        }
+      ],
+      "exported": [
+        {
+          "vertices": 4885,
+          "max_influences": 4,
+          "sum_error": 1.1920928955078125e-7
+        }
+      ],
+      "source_preserved": true,
+      "shell_geometry_preserved": true,
+      "glb_reimported": true,
+      "animation_names": [
+        "Dance",
+        "Death",
+        "Idle",
+        "Jump",
+        "No",
+        "Punch",
+        "Running",
+        "Sitting",
+        "Standing",
+        "ThumbsUp",
+        "Walking",
+        "WalkJump",
+        "Wave",
+        "Yes"
+      ]
+    }
+  ],
+  "limitations": [
+    "single derived glove shell from actual RobotExpressive hand, not independent garment or body/clothing dataset",
+    "only Linux x86-64 native release tested",
+    "no cloth simulation, collision clearance, self-intersection or appearance certification",
+    "strain comparison on sampled poses only",
+    "four-influence cap discards up to 12.95% for recommended candidate",
+    "reimport validates skin and weights, not full animated playback",
+    "offline archive install not separately exercised"
+  ]
+}

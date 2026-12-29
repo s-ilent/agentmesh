@@ -117,3 +117,7 @@ Native Blender subdivision and rest-surface Data Transfer refined the 14-part Ro
 ## Different-topology morph and weight transfer
 
 Original Blender BVH and barycentric APIs transfer relative displacements and normalized skin weights to independently collapsed RobotExpressive head and hands (1,354 to 1,150 faces). Neutral receiver and donor data remain unchanged. Fourteen sampled expression/pose states passed local surface distance gates; the actual GLB has normalized four-influence skinning, three named morphs and 14 animation names. See [TOPOLOGY_TRANSFER.md](TOPOLOGY_TRANSFER.md). Separate skin and morph parts, no UVs, no Unity or animated reimport certification.
+
+## Surface-aware weight inpainting
+
+The official Robust Weight Transfer native release is independently provisioned. On a variable-clearance shell derived from the authored RobotExpressive hand, native matching accepted 747 of 818 vertices and filled 71 rejected vertices. Anchor-only inpainting reduced worst sampled edge strain from 69.60% to 39.79%; ten smoothing steps worsened p95 strain relative to nearest transfer. All three variants exported and reimported normalized four-influence skinning. See [ROBUST_WEIGHTS.md](ROBUST_WEIGHTS.md). This is a derived shell example, not independent garment or collision qualification.

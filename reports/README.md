@@ -60,3 +60,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [Skinned subdivision](qualification-skinned-refinement.json): RobotExpressive, shape reconstruction, normalized weight transfer, real pose sampling and GLB skin/morph/animation checks.
 
 - [Different-topology transfer](qualification-topology-transfer.json): actual head and hand collapse candidates, original morphs and weights, sampled poses and normalized four-influence GLB.
+
+- [Robust weight inpainting](qualification-robust-weights.json): official native runtime, derived variable-clearance hand shell, nearest/inpaint/smoothing comparison and normalized live GLB export/reimport.

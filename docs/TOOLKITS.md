@@ -187,3 +187,7 @@ produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md
 [Skinned mesh refinement](SKINNED_REFINEMENT.md) composes native Blender Simple subdivision and rest-surface weight transfer with explicit relative shape reconstruction, retaining the original rig and validating sampled animation and actual GLB weights. The qualified workflow is subdivision, not arbitrary retopology or texture transfer.
 
 [Different-topology attribute transfer](TOPOLOGY_TRANSFER.md) uses Blender's original surface query and barycentric APIs to map relative morph displacements and normalized bone weights onto an aligned receiver. The executed example uses conservative collapse meshes, with a four-influence export check.
+
+## Surface-aware clothing weight transfer
+
+[Robust Weight Transfer](ROBUST_WEIGHTS.md) provisions the official native release and uses its original distance/normal matching, component diagnostics and weight inpainting with explicit donor/receiver pairs. The derived hand-shell comparison demonstrates that optional smoothing can worsen posed strain; inspect the measured result rather than automatically selecting the smoothest field.
