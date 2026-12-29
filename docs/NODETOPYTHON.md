@@ -20,6 +20,23 @@ group's exposed roughness, tint, texture scale or relief sockets, rather than
 rebuilding the material manually. Generated code is executable Python: inspect
 it before use and only execute trusted outputs. Respect upstream licensing.
 
-Qualification pending. Geometry-node and compositor export are separate
+## Verified execution
+
+[Run 52471456015](https://github.com/s-ilent/agentmesh/actions/runs/52471456015)
+used the actual curved screen from the Tissue workflow. The pinned
+NodeToPython 4.3.0 exported a seven-node finish and a five-node nested grain
+group. A fresh Blender 4.5.17 process rebuilt the generated code with no
+exporter loaded. The node, link and interface signatures matched and rendered
+RGB pixels were identical. Editing the roughness input from 0.28 to 0.66
+produced a mean absolute normalized RGB difference of 0.03495; mesh position
+and face-index hashes stayed identical.
+
+For direct function use, create the generated dependencies before the parent.
+The generated functions take a dictionary mapping each dependency function
+to its reconstructed node-group name; follow the generated operator's
+dependency ordering. The example demonstrates this without altering upstream
+code. See [qualification receipt](../reports/qualification-nodetopython.json).
+
+Geometry-node and compositor export are separate
 capabilities; this example does not claim them. Procedural shader graphs must
 be baked separately for game-engine runtime use.

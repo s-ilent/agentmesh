@@ -75,3 +75,7 @@ Khronos glTF Validator is execution-qualified from its pinned source for self-co
 ## Curved procedural component tessellation
 
 Tissue's original PATCH mode runs with Blender 4.5.17 LTS from a selected pinned-source workspace. A 40-cell curved aperture screen was generated and refined through the original refresh operator, preserving its carrier and 40 closed motif components. The editable blend, GLB exports and actual render passed the documented scope. See [TISSUE.md](TISSUE.md).
+
+## Reusable procedural shader source
+
+NodeToPython 4.3.0 exports nested shader groups as executable Python from Blender 4.5.17. The actual Tissue screen received a procedural metallic finish, which was reconstructed in an independent process with identical rendered pixels, then refined through its roughness input without changing geometry. See [NODETOPYTHON.md](NODETOPYTHON.md). Geometry-node/compositor export and game-engine material baking are outside this qualification.

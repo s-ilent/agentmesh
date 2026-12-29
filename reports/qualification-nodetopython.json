@@ -1,0 +1,19 @@
+{
+  "commit": "6ae7cee65885bbff1a7be030666c470285174a4f",
+  "run": 52471456015,
+  "artifact": 18123976492,
+  "source_commit": "8515dd0558f9838f225481a60e910bd18d5d2b75",
+  "version": "4.3.0",
+  "blender": "4.5.17 LTS",
+  "tissue_run": 52468908100,
+  "group_nodes": 7,
+  "nested_nodes": 5,
+  "geometry_preserved": true,
+  "mean_absolute_render_error": 0,
+  "max_absolute_render_error": 0,
+  "mean_absolute_refinement_change": 0.03494821861386299,
+  "exporter_loaded_on_rebuild": false,
+  "roughness_before": 0.28,
+  "roughness_after": 0.66,
+  "scope": "nested procedural shader group; no geometry-node/compositor export or runtime bake"
+}

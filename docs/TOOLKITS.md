@@ -40,7 +40,7 @@ sandbox or a re-verification of extracted archive bytes.
 | BoltFactory | enable("BoltFactory") | Original mesh.bolt_add operator and all its RNA options; hex, cap and pan donors checked |
 | Tissue | enable("tissue") | Original dual mesh and curved PATCH component tessellation, editable source motif refresh and GLB export tested; see [Tissue](TISSUE.md) |
 | Simple Collider | load("simple_collider") | Use direct functions and existing enclosing_sphere adapter; GUI-invoke-dependent operators not supported |
-| NodeToPython | enable("NodeToPython") | Original ntp.export operator exposed; earlier graph export/rebuild test remains applicable |
+| NodeToPython | enable("NodeToPython") | Original ntp.export operator; nested procedural shader group export, independent reconstruction and finish refinement tested; see [NodeToPython](NODETOPYTHON.md) |
 | UV Toolkit | enable("uv-toolkit") | Original UV operators and core modules; headless seam/density/transform/overlap operations tested; packing not qualified |
 
 | CurioMesh | enable("CurioMesh") | 104 discoverable upstream agent commands; Python retopology and separate-result apply tested |
@@ -146,8 +146,7 @@ A nonzero exit status indicates a failed request (including zero executed
 checks). Use `--timeout` for a per-toolkit timeout in seconds.
 
 A passed probe applies only to the operation named in its scope, not an
-entire addon. NodeToPython checks registration only and is explicitly not
-execution-qualified. UV Toolkit checks the existing seam, density, island,
+entire addon. The scoped NodeToPython probe checks registration only; the separate [procedural shader workflow](NODETOPYTHON.md) qualifies actual export and reconstruction on the pinned version. UV Toolkit checks the existing seam, density, island,
 transform and overlap operations; its oversized-chart packer remains
 rejected. CurioMesh checks separate-result quad retopology; Ucupaint checks
 the five actual masked PBR bake targets. LKS Baker's host test is wired
