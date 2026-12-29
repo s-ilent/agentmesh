@@ -63,3 +63,7 @@ valid BRep solids, STEP and GLB export with actual Material Maker albedo,
 normal and roughness maps passed. See [BUILD123D.md](BUILD123D.md). Full
 core source recollection still encounters a Simple Collider archive digest
 mismatch; the selected specialist workspace works without modifying any lock.
+
+## Direct UV parameterization and shared packing
+
+The pinned xatlas Python binding and its exact submodules build in an isolated host environment. Two actual CAD meshes were unwrapped and repacked into one 1024-square page with chart correspondence, 4,146 triangles, 12 charts and zero overlaps, degeneracy or out-of-bounds triangles. Pre-bake geometry-only candidates; no texture reprojection or preservation of existing attributes is claimed. See [XATLAS_PYTHON.md](XATLAS_PYTHON.md).

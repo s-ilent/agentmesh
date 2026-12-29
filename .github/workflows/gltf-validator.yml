@@ -1,0 +1,49 @@
+name: Khronos runtime asset validation
+on:
+  push:
+    paths:
+      - '.github/workflows/gltf-validator.yml'
+      - 'tools/gltf_validator_runtime.py'
+      - 'examples/validate_cad_exports.py'
+  workflow_dispatch:
+    inputs:
+      cad_run_id:
+        description: Successful CAD run with actual GLBs
+        default: '52455400053'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: dart-lang/setup-dart@v1.7.1
+        with:
+          sdk: '2.19.6'
+      - name: Build exact Khronos source
+        run: |
+          python am.py sources collect acquisition.zip glTF-Validator --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit glTF-Validator
+          python am.py --workspace workspace gltf-validator install --dart "$(command -v dart)" --fetch
+      - uses: actions/download-artifact@v4
+        with:
+          name: specialist-cad-output
+          run-id: ${{ inputs.cad_run_id || '52455400053' }}
+          github-token: ${{ github.token }}
+          path: cad-input
+      - name: Validate real exported GLBs and binary corruption control
+        run: python am.py --workspace workspace exec python examples/validate_cad_exports.py validation-output cad-input/surface-output/low_crown.glb cad-input/surface-output/high_crown.glb
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gltf-validation-output
+          path: |
+            validation-output/*.json
+            workspace/runtime/gltf-validator/receipt.json

@@ -107,8 +107,7 @@ CurioMesh's optional Rust acceleration and advanced commands are not
 execution-qualified. Ucupaint's bake requires an explicit VIEW_3D context
 override in background Blender; its deprecated y_bake_channels operator
 is not registered. See RETOPO_MATERIAL.md.
-The optional xatlas/uvunwrap/AutoUV acquisition and host wheelhouse
-remain separate distribution work.
+The legacy xatlas CLI/uvunwrap/AutoUV bundle remains separate. Direct [xatlas Python](XATLAS_PYTHON.md) now builds from the pinned binding and both exact native submodules, independently of Blender.
 
 ## Reproduction
 

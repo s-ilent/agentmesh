@@ -35,4 +35,4 @@ Small metre-unit CAD triangles were ignored by xatlas at native scale. Use
 `--unwrap-scale 1000` to unwrap in millimetre-equivalent units without altering
 the exported mesh coordinates. Unassigned vertices are rejected, not silently
 removed. The approximate-resolution workflow passed on Linux CPython 3.13 in run
-52466418101; fixed-resolution qualification pending.
+52466418101; the exact-size run [52466634731](https://github.com/s-ilent/agentmesh/actions/runs/52466634731) also passed. Two CAD meshes, 4,146 triangles, 12 charts, one 1024-square atlas, 62.96% triangle occupancy, zero overlap/degenerate/outside triangles, and maximum relative triangle edge-ratio variation 0.399%. The fixed-size mode reduced density relative to the automatically sized 1509 × 1516 page; it does not guarantee retention of an absolute density target.

@@ -1,0 +1,32 @@
+{
+  "commit": "5628ec8da40a1470bfe85d4ac5e25d5bdf9022d9",
+  "run": 52466634731,
+  "artifact": 18120738664,
+  "approximate_run": 52466418101,
+  "platform": "Ubuntu 24.04 x86-64 CPython 3.13",
+  "binding": "0.0.11",
+  "source_commit": "64bbecad2db3e01767d28f8ad6f41f6fbdb04db3",
+  "submodules": {
+    "extern/xatlas": "f700c7790aaa030e794b52ba7791a05c085faf0c",
+    "extern/pybind11": "a2e59f0e7065404b44dfe92a28aca47ba1378dc4"
+  },
+  "cad_run": 52455400053,
+  "unwrap_scale": 1000,
+  "estimated_shared_dimensions": [
+    1509,
+    1516
+  ],
+  "shared_dimensions": [
+    1024,
+    1024
+  ],
+  "triangles": 4146,
+  "charts": 12,
+  "overlap_pairs": 0,
+  "degenerate": 0,
+  "outside": 0,
+  "occupancy": 0.629616359055806,
+  "max_triangle_shape_error": 0.003986432476211093,
+  "estimated_density": 0.9987577795982361,
+  "accepted_density": 0.6408915356155436
+}

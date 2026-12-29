@@ -45,7 +45,7 @@ transition, distorted highlight, seam, or projection/texture defect. Record
 which part is responsible and its physical dimensions. Ordinary reference
 views suffice; camera fitting is deferred, not a prerequisite.
 
-For procedural material graphs, use [Material Maker](docs/MATERIAL_MAKER.md): install the pinned Godot runtime, edit a copy of the upstream .ptex, and export actual PBR maps. For the qualified CAD surface filling and material transfer workflow see [build123d](docs/BUILD123D.md).
+For standalone UV authoring and shared exact-size packing of pre-bake meshes, use [xatlas Python](docs/XATLAS_PYTHON.md). For procedural material graphs, use [Material Maker](docs/MATERIAL_MAKER.md): install the pinned Godot runtime, edit a copy of the upstream .ptex, and export actual PBR maps. For the qualified CAD surface filling and material transfer workflow see [build123d](docs/BUILD123D.md).
 
 ## 2. Select geometry explicitly
 
