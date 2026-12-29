@@ -1,0 +1,51 @@
+{
+  "commit": "5eb783e9c25d31b6373e2605a26f1562e0278222",
+  "run": 52481719474,
+  "artifact": 18127444569,
+  "source_commit": "8515dd0558f9838f225481a60e910bd18d5d2b75",
+  "blender": "4.5.17 LTS",
+  "input_run": 52480647269,
+  "input_sha256": "8f3a918a007d7faea226387a9ba1daf7c8eabbf0d436ae17752df82fa8057a6c",
+  "rest_vertices": 1278,
+  "rest_triangles": 2552,
+  "rest_sha256": "f66a7c62e6de7c60be508d3cf812714b0a448d4142da4cdddfd207f4dd1bfb0a",
+  "group_nodes": 6,
+  "nested_nodes": 3,
+  "original_and_rebuilt": {
+    "count": 3,
+    "vertices": 3834,
+    "triangles": 7656,
+    "span_m": [
+      0.07999999821186066,
+      0.01999378390610218,
+      0.015049949288368225
+    ],
+    "geometry_sha256": "c33e8807605a1e06ea15e5bff544b5ea850638c3d94cfa05288f91c52b12b286",
+    "pitch_m": 0.029999999552965166
+  },
+  "refined": {
+    "count": 5,
+    "vertices": 6390,
+    "triangles": 12760,
+    "span_m": [
+      0.1600000113248825,
+      0.01999378390610218,
+      0.015049949288368225
+    ],
+    "pitch_m": 0.034999999552965164,
+    "geometry_sha256": "64145a11bd9acd476aee2273ee95677efff3c12292c4a71763843fcdf1602855"
+  },
+  "exported_triangles": 12760,
+  "exported_world_span_m": [
+    0.16000000573694706,
+    0.01999378390610218,
+    0.015049949288368225
+  ],
+  "exporter_loaded_on_rebuild": false,
+  "source_preserved": true,
+  "limitations": [
+    "geometry-only input",
+    "no simulation or arbitrary graph coverage",
+    "no render or material qualification"
+  ]
+}

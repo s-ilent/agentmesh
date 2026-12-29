@@ -78,7 +78,7 @@ Tissue's original PATCH mode runs with Blender 4.5.17 LTS from a selected pinned
 
 ## Reusable procedural shader source
 
-NodeToPython 4.3.0 exports nested shader groups as executable Python from Blender 4.5.17. The actual Tissue screen received a procedural metallic finish, which was reconstructed in an independent process with identical rendered pixels, then refined through its roughness input without changing geometry. See [NODETOPYTHON.md](NODETOPYTHON.md). Geometry-node/compositor export and game-engine material baking are outside this qualification.
+NodeToPython 4.3.0 exports nested shader groups as executable Python from Blender 4.5.17. The actual Tissue screen received a procedural metallic finish, which was reconstructed in an independent process with identical rendered pixels, then refined through its roughness input without changing geometry. See [NODETOPYTHON.md](NODETOPYTHON.md). Compositor export and game-engine material baking are outside this qualification. A separate [Geometry Nodes assembly workflow](NODETOPYTHON.md#editable-geometry-assembly-recipes) reconstructs a nested component rail graph in a fresh Blender process, preserves the source mesh, modifies count and pitch, and verifies the evaluated GLB after reimport. Simulation zones and arbitrary graph coverage remain unqualified.
 
 ## Non-destructive curved surface deformation
 

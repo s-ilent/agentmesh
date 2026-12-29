@@ -40,7 +40,7 @@ sandbox or a re-verification of extracted archive bytes.
 | BoltFactory | enable("BoltFactory") | Original mesh.bolt_add operator and all its RNA options; hex, cap and pan donors checked |
 | Tissue | enable("tissue") | Original dual mesh and curved PATCH component tessellation, editable source motif refresh, non-destructive surface lattice deformation and GLB export tested; see [Tissue](TISSUE.md) |
 | Simple Collider | load("simple_collider") | Use direct functions and existing enclosing_sphere adapter; GUI-invoke-dependent operators not supported |
-| NodeToPython | enable("NodeToPython") | Original ntp.export operator; nested procedural shader group export, independent reconstruction and finish refinement tested; see [NodeToPython](NODETOPYTHON.md) |
+| NodeToPython | enable("NodeToPython") | Original ntp.export operator; nested procedural shader and Geometry Nodes group export, independent reconstruction, editable parameter refinement and evaluated GLB export tested; see [NodeToPython](NODETOPYTHON.md) |
 | UV Toolkit | enable("uv-toolkit") | Original UV operators and core modules; headless seam/density/transform/overlap operations tested; packing not qualified |
 
 | CurioMesh | enable("CurioMesh") | 104 discoverable upstream agent commands; Python retopology and separate-result apply tested |
