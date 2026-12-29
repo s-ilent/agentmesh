@@ -175,3 +175,7 @@ produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md
 ## Low-seam texture layout
 
 [AutoUV](AUTOUV.md) provides original cone segmentation, chart merging and ARAP refinement on pre-bake geometry. Compare distortion and true occupancy; the tested refinement reduces distortion but loses packing efficiency.
+
+## Native Blender sculpt reconstruction
+
+[Multiresolution reconstruction](MULTIRES.md) combines the original Blender modifiers and Reshape with CurioMesh's editable quad output. Use it for high-detail editable donors, rather than building a new sculpting engine.

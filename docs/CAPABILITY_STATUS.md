@@ -105,3 +105,7 @@ CurioMesh's original Auto and Apply operations on Spot produced 850 closed quads
 ## Native organic retopology and scoped refinement
 
 The exact matching official CurioMesh native library executes CPU kernels from the existing addon. On Spot, native Auto took 2.93 s against 10.82 s for Python, with different output quad counts (950 vs 850). A guarded 78-face Source Relax operation improved loop quality without introducing bad faces; undo and redo reproduced exact geometry. See [CURIOMESH_TURBO.md](CURIOMESH_TURBO.md). GPU and animation remain unqualified.
+
+## Editable multiresolution detail reconstruction
+
+Blender's original Multires, Shrinkwrap and Reshape operators reconstruct donor detail on the existing organic quad cage. Two levels produced 13,600 closed quads, reduced sampled donor-to-candidate RMS error from 1.358 to 0.248 mm, and preserved original donor and cage geometry. The saved blend reopens with editable levels; evaluated high-level GLB bounds and triangle count were verified. See [MULTIRES.md](MULTIRES.md). Nearest-point projection and donor faceting limit visual quality.

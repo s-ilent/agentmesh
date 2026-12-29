@@ -1,0 +1,57 @@
+{
+  "commit": "64be49be0f33c520848b10de921480ba17418349",
+  "run": 52492436970,
+  "artifact": 18131323424,
+  "organic_input_run": 52488109476,
+  "organic_input_artifact": 18131070872,
+  "blender": "4.5.17 LTS",
+  "base_quads": 850,
+  "levels": 2,
+  "base_vertices": 852,
+  "reconstructed": {
+    "vertices": 13602,
+    "faces": 13600,
+    "nonmanifold_edges": 0,
+    "degenerate_faces": 0
+  },
+  "before": {
+    "donor_to_candidate": {
+      "samples": 8786,
+      "rms_m": 0.001358410602207776,
+      "p95_m": 0.002378640929237008,
+      "max_m": 0.003988377749919891
+    },
+    "candidate_to_donor": {
+      "samples": 27202,
+      "rms_m": 0.0012157842970943237,
+      "p95_m": 0.002071933203842491,
+      "max_m": 0.003983096219599247
+    }
+  },
+  "after": {
+    "donor_to_candidate": {
+      "samples": 8786,
+      "rms_m": 0.0002484287170835711,
+      "p95_m": 0.00046709207526873797,
+      "max_m": 0.002735340502113104
+    },
+    "candidate_to_donor": {
+      "samples": 27202,
+      "rms_m": 0.00011953258223853062,
+      "p95_m": 0.00025010674435179634,
+      "max_m": 0.0019402297912165523
+    }
+  },
+  "source_and_base_preserved": true,
+  "saved_multires_reopened": true,
+  "exported_triangles": 27200,
+  "projection": "Blender nearest surface point",
+  "review_render_inspected": true,
+  "limitations": [
+    "nearest-point projection can cross nearby surfaces and preserve donor faceting",
+    "no self-intersection certification",
+    "single closed organic test",
+    "no new sculpted detail, texture or animation transfer",
+    "sampled distances not exact Hausdorff"
+  ]
+}
