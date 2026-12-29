@@ -41,7 +41,9 @@ jobs:
           test "$(git hash-object robot.glb)" = 6fec9cfb4b41cb319c70d38cf86965aba5630964
       - name: Transfer skinning to variable-clearance shell with original native inpainting
         run: |
-          "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/robust_weight_shell.py -- rwt-runtime robot.glb rwt-output
+          "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/robust_weight_shell.py -- rwt-runtime robot.glb rwt-output/default
+          "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/robust_weight_shell.py -- rwt-runtime robot.glb rwt-output/anchors --smooth-steps 0
+          "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/robust_weight_shell.py -- rwt-runtime robot.glb rwt-output/light --smooth-steps 3
       - uses: actions/upload-artifact@v4
         if: always()
         with:

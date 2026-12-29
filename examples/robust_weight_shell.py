@@ -20,6 +20,9 @@ p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("runtime",type=Path)
 p.add_argument("asset",type=Path)
 p.add_argument("out",type=Path)
+p.add_argument("--smooth-steps",type=int,default=10)
+p.add_argument("--distance-fraction",type=float,default=.014)
+p.add_argument("--angle",type=float,default=80.)
 a=p.parse_args(sys.argv[sys.argv.index("--")+1:])
 a.out.mkdir(parents=True,exist_ok=False)
 api=load(a.runtime)
@@ -69,7 +72,7 @@ neutral=q.copy()
 # The baseline intentionally accepts all nearest matches; same influence cap.
 allmatch,baseline=api.find_matches_closest_surface(v,f,n,q,m,w,(span*10)**2,180.,True)
 assert allmatch.all()
-bnames,robust,info=solve(api,src,dst,rig,distance=span*.014,angle=80.,smooth_steps=10,max_influences=4)
+bnames,robust,info=solve(api,src,dst,rig,distance=span*a.distance_fraction,angle=a.angle,smooth_steps=a.smooth_steps,max_influences=4)
 assert bnames==names
 matched=info["matched"]
 print("MATCHES",int(matched.sum()),len(matched),flush=True)
@@ -140,6 +143,8 @@ for o in bpy.context.scene.objects:
 dst.hide_set(False);dst.hide_render=False
 for o in bpy.context.selected_objects:o.select_set(False)
 dst.select_set(True);rig.select_set(True);bpy.context.view_layer.objects.active=rig
+rig.data.pose_position="POSE"
+bpy.context.view_layer.update()
 bpy.ops.wm.save_as_mainfile(filepath=str(a.out/"shell.blend"))
 assert bpy.ops.export_scene.gltf(filepath=str(a.out/"shell.glb"),export_format="GLB",use_selection=True,export_apply=False,export_skins=True,export_animations=True)=={"FINISHED"}
 import struct
@@ -164,13 +169,23 @@ for mesh in doc["meshes"]:
         assert np.isfinite(x).all() and np.max(np.abs(x.sum(axis=1)-1))<1e-5
         exported.append({"vertices":len(x),"max_influences":int(np.count_nonzero(x>1e-7,axis=1).max()),"sum_error":float(np.max(np.abs(x.sum(axis=1)-1)))})
 assert exported
+animation_names=[x.get("name","") for x in doc.get("animations",[])]
+assert len(animation_names)>=3,animation_names
+bpy.ops.wm.read_factory_settings(use_empty=True)
+assert bpy.ops.import_scene.gltf(filepath=str(a.out/"shell.glb"))=={"FINISHED"}
+reimported=[o for o in bpy.context.scene.objects if o.type=="MESH" and any(m.type=="ARMATURE" for m in o.modifiers)]
+assert len(reimported)==1
+imported=reimported[0]
+ri=next(m.object for m in imported.modifiers if m.type=="ARMATURE")
+_,imported_weights=source_weights(imported,ri)
+assert np.count_nonzero(imported_weights>1e-7,axis=1).max()<=4
 report={"source_sha256":hashlib.sha256(a.asset.read_bytes()).hexdigest(),"blender":bpy.app.version_string,
         "source_vertices":len(v),"shell_vertices":len(q),"shell_triangles":len(g),
         "components":len(set(info["labels"].tolist())),"matched":int(matched.sum()),"inpainted":int((~matched).sum()),
-        "anchor_error":info["anchor_error"],"distance_fraction":.014,"angle_degrees":80,
+        "anchor_error":info["anchor_error"],"distance_fraction":a.distance_fraction,"angle_degrees":a.angle,"smooth_steps":a.smooth_steps,
         "affected_edge_weight_delta":{"nearest_mean":float(base_j.mean()),"inpainted_mean":float(rob_j.mean()),
             "nearest_p95":float(np.quantile(base_j,.95)),"inpainted_p95":float(np.quantile(rob_j,.95))},
         "max_discarded_weight":float(info["discarded"].max()),"poses":poses,"exported":exported,
-        "source_preserved":True,"shell_geometry_preserved":True}
+        "source_preserved":True,"shell_geometry_preserved":True,"glb_reimported":True,"animation_names":animation_names}
 (a.out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2),flush=True)
