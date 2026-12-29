@@ -1,5 +1,7 @@
 # AgentMesh
 
+![Detailed digital audio tape deck model created for Resonance](docs/images/agentmesh-header.webp)
+
 General-purpose collection of modelling toolkits for agents. Use established upstream
 tools, headless Blender 4.5 LTS, native/Python adapters and complementary geometry
 operations. AgentMesh's job is to make tools discoverable, provisioned and composable.
