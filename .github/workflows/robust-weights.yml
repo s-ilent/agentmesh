@@ -1,0 +1,49 @@
+name: Native surface-aware weight inpainting
+on:
+  push:
+    paths:
+      - '.github/workflows/robust-weights.yml'
+      - 'examples/robust_weight_shell.py'
+      - 'agentmesh/robust_weights_blender.py'
+      - 'tools/robust_weights_runtime.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: blender-4.5.17-linux-x64
+          key: blender-official-linux-x64-4.5.17
+      - name: Exact Blender LTS runtime
+        run: |
+          if [ ! -x blender-4.5.17-linux-x64/blender ]; then
+            base=https://download.blender.org/release/Blender4.5
+            curl --fail --location --retry 3 "$base/blender-4.5.17.sha256" -o blender.sha256
+            curl --fail --location --retry 3 "$base/blender-4.5.17-linux-x64.tar.xz" -o blender-4.5.17-linux-x64.tar.xz
+            grep 'blender-4.5.17-linux-x64.tar.xz$' blender.sha256 | sha256sum -c -
+            tar xf blender-4.5.17-linux-x64.tar.xz
+          fi
+          blender-4.5.17-linux-x64/blender --version
+      - name: Install verified official native release
+        run: python am.py robust-weights rwt-runtime --fetch
+      - name: Fetch CC0 RobotExpressive character with authored animations and morphs
+        run: |
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/mrdoob/three.js/5114066ab06a2040e3ba4f1a13acd80c92c4966c/examples/models/gltf/RobotExpressive/RobotExpressive.glb -o robot.glb
+          test "$(git hash-object robot.glb)" = 6fec9cfb4b41cb319c70d38cf86965aba5630964
+      - name: Transfer skinning to variable-clearance shell with original native inpainting
+        run: |
+          "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/robust_weight_shell.py -- rwt-runtime robot.glb rwt-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: robust-weights-output
+          path: rwt-output/
