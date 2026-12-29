@@ -1,7 +1,7 @@
 {
-  "commit": "401688ce26753518d4ec97b63ecc26335b6eec8b",
-  "run": 52477755737,
-  "artifact": 18126746697,
+  "commit": "a67a8ad08f795f73c8eab766ee74bf83c765f667",
+  "run": 52479826122,
+  "artifact": 18127591899,
   "source_commit": "896cc8ea7a1d0c6273e842cadf001aa39d4c3a05",
   "blender": "4.5.17 LTS",
   "tissue_run": 52468908100,
@@ -29,5 +29,17 @@
     "no UVs in donor",
     "no clearance or strain certification",
     "grid is not live-linked to lattice"
-  ]
+  ],
+  "exported_y_span_m": 0.1472482718527317,
+  "reimported_extents_m": [
+    0.79035494,
+    0.14724827,
+    0.48994328
+  ],
+  "superseded_run": {
+    "run": 52477755737,
+    "artifact": 18126746697,
+    "defect": "GLB exporter did not evaluate lattice; original GLB retained 6 mm span"
+  },
+  "export_apply": true
 }

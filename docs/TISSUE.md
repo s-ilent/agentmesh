@@ -58,14 +58,17 @@ python am.py --workspace workspace exec /path/to/blender -b screen.blend --pytho
 
 The example recovers a planar version of the existing Tissue screen and
 uses the upstream lattice operator to reshape it onto a compound-curved
-carrier. [Execution run 52477755737](https://github.com/s-ilent/agentmesh/actions/runs/52477755737)
+carrier. [Execution run 52479826122](https://github.com/s-ilent/agentmesh/actions/runs/52479826122)
 passed on Blender 4.5.17. The original 1,280 vertices, 1,280 quads, material
 indices and rest positions were preserved, while the evaluated vertical span
 increased from 6.0 mm to 147.25 mm. The editable 9 × 7 × 8 lattice has 504
 control points. The evaluated mesh had manifold edges, positive signed
 volume and no zero-area faces. The actual exported GLB contains 2,560
 triangles and one material; the matched planar and deformed renders were
-reviewed. See [qualification receipt](../reports/qualification-tissue-lattice.json).
+reviewed. The original run 52477755737 exported the undeformed rest mesh
+because glTF modifier evaluation was disabled. The corrected export uses
+`export_apply=True`; actual GLB reimport verifies the 147.25 mm vertical
+span and 2,560 triangles, while the saved blend remains editable. See [qualification receipt](../reports/qualification-tissue-lattice.json).
 This is a topology-preserving deformation of a pre-UV patterned mesh, not
 a guarantee of UV stretch, collision freedom, constant thickness or
 strain-limited deformation. It is not a replacement for cloth simulation.
