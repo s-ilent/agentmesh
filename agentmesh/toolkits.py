@@ -31,7 +31,7 @@ PACKAGE_DIRS = {"LKS_Baker": "LKS_Baker"}
 def location(name):
     env, relative, module, _ = TOOLKITS[name]
     base = os.environ.get(env)
-    if not base and name == "tissue":
+    if not base and name in ("tissue", "NodeToPython"):
         # Selected standalone acquisition has the same verified archive layout.
         base = os.environ.get("AGENTMESH_UPSTREAM_SRC")
     if not base:
