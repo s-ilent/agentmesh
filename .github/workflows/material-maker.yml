@@ -1,12 +1,10 @@
-name: Material Maker and specialist toolkit export
+name: Material Maker upstream export
 on:
   push:
     paths:
       - '.github/workflows/material-maker.yml'
       - 'tools/material_maker.py'
-      - 'tools/build123d_runtime.py'
       - 'examples/material_maker_wood.py'
-      - 'examples/build123d_surface.py'
       - 'config/upstream-lock.json'
   workflow_dispatch:
 permissions:
@@ -27,8 +25,8 @@ jobs:
           python -m pip install numpy pillow
       - name: Provision pinned upstream source
         run: |
-          python am.py sources collect acquisition.zip material-maker build123d --profile core --fetch
-          python am.py setup acquisition.zip workspace --extra-toolkit material-maker --extra-toolkit build123d
+          python am.py sources collect acquisition.zip material-maker --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit material-maker
       - name: Install exact upstream Godot
         run: python am.py --workspace workspace material-maker install --fetch
       - name: Export real upstream wood graph and refinement
@@ -38,10 +36,6 @@ jobs:
           export VK_ICD_FILENAMES="$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)"
           test -f "$VK_ICD_FILENAMES"
           python am.py --workspace workspace exec python examples/material_maker_wood.py material-output --size 512
-      - name: Install isolated upstream CAD toolkit
-        run: python am.py --workspace workspace build123d install --fetch
-      - name: Compose CAD surface refinement with exported PBR maps
-        run: python am.py --workspace workspace build123d exec examples/build123d_surface.py surface-output --maps material-output/refined/maps
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,5 +46,3 @@ jobs:
             material-output/**/*.log
             material-output/comparison.json
             material-output/fine_wood.ptex
-            surface-output/
-            workspace/runtime/build123d/receipt.json

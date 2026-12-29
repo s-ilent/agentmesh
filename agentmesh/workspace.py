@@ -37,7 +37,11 @@ def environment(workspace, *, inherited=None, root=ROOT):
         raise ValueError("Invalid or unsupported setup environment")
     if type(receipt.get("native_requested")) is not bool or type(receipt.get("uv_requested")) is not bool:
         raise ValueError("Missing setup backend flags")
-    expected = {"AGENTMESH_SRC", *DIRECTORIES}
+    specialist = receipt.get("specialist_only", False)
+    if type(specialist) is not bool or specialist and (receipt["native_requested"] or receipt["uv_requested"]):
+        raise ValueError("Invalid specialist-only setup flags")
+    directories = {"AGENTMESH_UPSTREAM_SRC": DIRECTORIES["AGENTMESH_UPSTREAM_SRC"]} if specialist else DIRECTORIES
+    expected = {"AGENTMESH_SRC", *directories}
     if receipt["native_requested"]:
         expected.update(NATIVE_FILES)
     if receipt["uv_requested"]:
@@ -61,7 +65,7 @@ def environment(workspace, *, inherited=None, root=ROOT):
     for key in MANAGED:
         env.pop(key, None)
     env["AGENTMESH_SRC"] = str(Path(root).resolve(strict=True))
-    for key, rel in DIRECTORIES.items():
+    for key, rel in directories.items():
         env[key] = checked(values[key], rel, directory=True)
     for key, rel in {**NATIVE_FILES, **UV_FILES}.items():
         if key in values:

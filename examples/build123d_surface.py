@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import struct
+import shutil
 import os
 os.environ["OPENCV_IO_ENABLE_OPENEXR"] = "1"
 
@@ -29,10 +30,14 @@ if rough.ndim == 3:
     assert np.max(np.abs(rough[:,:,0]-rough[:,:,2])) < .001
     rough = rough[:,:,0]
 assert rough.min() >= -1e-5 and rough.max() <= 1.00001
-rough_path = a.out.resolve() / "roughness.png"
+texture_dir = a.out.resolve() / "textures"
+texture_dir.mkdir()
+for name in ("fine_wood_albedo.png", "fine_wood_normal.png"):
+    shutil.copyfile(maps / name, texture_dir / name)
+rough_path = texture_dir / "roughness.png"
 Image.fromarray(np.rint(np.clip(rough,0,1)*255).astype(np.uint8)).save(rough_path)
 pbr = PbrProperties.create("fine_wood", color=(1,1,1), metalness=0., roughness=1.,
-    color_map=str(maps / "fine_wood_albedo.png"), normal_map=str(maps / "fine_wood_normal.png"),
+    color_map=str(texture_dir / "fine_wood_albedo.png"), normal_map=str(texture_dir / "fine_wood_normal.png"),
     roughness_map=str(rough_path))
 material = wood.custom_wood("Wood grain study", density=600, pbr=pbr)
 # Keep the original cylindrical side and bottom. Replace only the upper face.

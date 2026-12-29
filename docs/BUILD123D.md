@@ -11,6 +11,14 @@ python am.py --workspace workspace build123d install --fetch
 python am.py --workspace workspace build123d exec examples/build123d_surface.py surface-output --maps wood-output/refined/maps
 ```
 
+For a new CAD/material-only workspace, avoid downloading unrelated Blender addons:
+```sh
+python am.py sources collect acquisition.zip material-maker build123d --profile selected --fetch
+python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit material-maker --extra-toolkit build123d
+```
+The full core source collector currently rejects the pinned Simple Collider
+archive on the hosted runner (byte digest mismatch); retain the original lock
+and verified archive. The specialist-only mode avoids that unrelated dependency.
 Offline installation accepts `--wheelhouse DIR` with all build and runtime wheels.
 The installer records the resolved versions, runs pip check, and uses the
 original build123d library directly. The example retains a cylinder's side

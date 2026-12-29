@@ -14,11 +14,29 @@ from acquisition import read_pinned
 from acquire_sources import registry, unpack
 
 
-def setup(archive, destination, *, native=False, uv_archive=None, extra_toolkits=()):
+def setup(archive, destination, *, native=False, uv_archive=None, extra_toolkits=(), specialist_only=False):
     archive = Path(archive).resolve(strict=True)
     destination = Path(destination).resolve()
     if destination.exists():
         raise FileExistsError(f"Use a fresh setup directory: {destination}")
+    if specialist_only:
+        if native or uv_archive or not extra_toolkits:
+            raise ValueError("Specialist-only setup requires explicit toolkits and excludes core/native/UV setup")
+        names = list(dict.fromkeys(extra_toolkits))
+        unpack(archive, destination / "upstream", names)
+        try:
+            env = {"AGENTMESH_SRC": str(ROOT), "AGENTMESH_UPSTREAM_SRC": str(destination / "upstream")}
+            report = {"schema": 1, "status": "provisioned_not_qualified", "specialist_only": True,
+                      "environment": env, "additional_source_toolkits": names,
+                      "verified_source_members": [registry()[n]["archive"] for n in names],
+                      "native_requested": False, "uv_requested": False,
+                      "host_python": sys.executable, "host_requirements_installed": False}
+            (destination / "setup.json").write_text(json.dumps(report, indent=2) + "\n")
+            (destination / "env.sh").write_text("".join(f"export {k}={shlex.quote(v)}\n" for k,v in env.items()))
+            return report
+        except BaseException:
+            shutil.rmtree(destination)
+            raise
     # Verify every required snapshot before running any extractor or compiler.
     from prepare_native import PINS
     construction = json.loads((ROOT / 'config/construction-lock.json').read_text())
@@ -83,6 +101,7 @@ if __name__ == '__main__':
     p.add_argument('--uv-archive', type=Path)
     p.add_argument('--extra-toolkit', action='append', choices=list(registry()), default=[],
                    help='Unpack an additional verified source snapshot; not an execution qualification.')
+    p.add_argument('--specialist-only', action='store_true', help='Provision only explicitly selected standalone upstream toolkits.')
     args = p.parse_args()
     print(json.dumps(setup(args.archive, args.destination, native=args.native, uv_archive=args.uv_archive,
-                           extra_toolkits=args.extra_toolkit), indent=2))
+                           extra_toolkits=args.extra_toolkit, specialist_only=args.specialist_only), indent=2))

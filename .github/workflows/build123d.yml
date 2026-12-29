@@ -1,0 +1,55 @@
+name: Specialist CAD surfacing
+on:
+  push:
+    paths:
+      - '.github/workflows/build123d.yml'
+      - 'tools/build123d_runtime.py'
+      - 'examples/build123d_surface.py'
+      - 'tools/setup_backends.py'
+      - 'agentmesh/workspace.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Provision selected pinned sources
+        run: |
+          python am.py sources collect acquisition.zip material-maker build123d --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit material-maker --extra-toolkit build123d
+      - name: Recover previously qualified Material Maker output
+        uses: actions/download-artifact@v4
+        with:
+          name: material-maker-wood
+          run-id: 52449351395
+          github-token: ${{ github.token }}
+          path: material-output
+      - name: Verify original map digests
+        run: |
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          root = Path("material-output/refined")
+          receipt = json.loads((root / "export.json").read_text())
+          for name, row in receipt["outputs"].items():
+              path = root / "maps" / name
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == row["sha256"], name
+          PY
+      - name: Install isolated upstream CAD toolkit
+        run: python am.py --workspace workspace build123d install --fetch
+      - name: Compose CAD surface refinement with exported PBR maps
+        run: python am.py --workspace workspace build123d exec examples/build123d_surface.py surface-output --maps material-output/refined/maps
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: specialist-cad-output
+          path: |
+            surface-output/
+            workspace/runtime/build123d/receipt.json
