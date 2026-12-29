@@ -1,6 +1,6 @@
 # Optional modelling specialists
 
-These are the existing Plant Lab and Fitting Lab source kits, shared through
+These are the existing Plant Lab and Fitting Lab source kits and the optional architecture/BIM tool, shared through
 AgentMesh rather than rebuilt as competing algorithms. Neither is installed
 by core setup. Run them with a separate host Python environment. Source
 generators remain editable and independently usable; build outputs belong
@@ -85,6 +85,13 @@ are under `fitting/weights/`; the SciPy cotangent Laplacian fallback is not
 the research implementation. Use the existing AgentMesh native deformation
 and export APIs for production validation rather than adapting historical
 project-specific export scripts.
+
+## Architecture / BIM
+
+Use the [BIM specialist](bim/README.md) for structured space recipes,
+shared wall boundaries, explicit door/window openings, separate structural
+and finish layers, real IFC validation and editable native Blender output.
+Homemaker is a pinned external dependency, not copied into AgentMesh.
 
 ## Source and license boundaries
 

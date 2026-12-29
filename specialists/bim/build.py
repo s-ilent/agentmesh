@@ -1,0 +1,248 @@
+"""Build a shared-boundary architectural foundation from a metric cell recipe."""
+import argparse, json, subprocess, sys
+from pathlib import Path
+import numpy as np
+import shapely as sh
+from shapely.geometry import Polygon, LineString
+from shapely.ops import polygonize
+import trimesh as tm
+import ifcopenshell
+import ifcopenshell.geom
+from ifcopenshell.api import project, root, unit, context, aggregate, spatial, geometry, feature, material
+
+HERE=Path(__file__).resolve().parent
+def union(items):
+    return sh.union_all(list(items),grid_size=1e-7)
+def pieces(p):
+    for x in sh.get_parts(p):
+        if x.geom_type=="Polygon" and x.area>1e-8:
+            yield sh.orient_polygons(x)
+def prism(p,z0,z1):
+    v=[];ix={};faces=[]
+    def vertex(x,y,z):
+        key=(round(x,9),round(y,9),round(z,9))
+        if key not in ix:ix[key]=len(v);v.append(key)
+        return ix[key]
+    for t in sh.constrained_delaunay_triangles(p).geoms:
+        xy=list(sh.orient_polygons(t).exterior.coords)[:3]
+        faces.extend([[vertex(x,y,z1) for x,y in xy],
+                      [vertex(x,y,z0) for x,y in xy[::-1]]])
+    for ring in [p.exterior,*p.interiors]:
+        for a,b in zip(ring.coords,list(ring.coords)[1:]):
+            u,w=vertex(*a,z0),vertex(*b,z0);q,r=vertex(*a,z1),vertex(*b,z1)
+            faces.extend([[u,w,r],[u,r,q]])
+    mesh=tm.Trimesh(vertices=v,faces=faces,process=False)
+    if not mesh.is_watertight or not mesh.is_winding_consistent or mesh.volume<=0:
+        raise ValueError("invalid IFC solid")
+    return mesh
+
+class Building:
+    def __init__(self,name,z):
+        self.file=project.create_file(version="IFC4")
+        f=self.file
+        pr=root.create_entity(f,ifc_class="IfcProject",name=name)
+        metre=unit.add_si_unit(f,unit_type="LENGTHUNIT")
+        unit.assign_unit(f,units=[metre])
+        model=context.add_context(f,context_type="Model")
+        self.body=context.add_context(f,context_type="Model",context_identifier="Body",
+                                      target_view="MODEL_VIEW",parent=model)
+        site=root.create_entity(f,ifc_class="IfcSite",name="Site")
+        b=root.create_entity(f,ifc_class="IfcBuilding",name=name)
+        aggregate.assign_object(f,products=[site],relating_object=pr)
+        aggregate.assign_object(f,products=[b],relating_object=site)
+        self.storeys={}
+        for z in [z]:
+            s=root.create_entity(f,ifc_class="IfcBuildingStorey",name=f"Level {z:g}")
+            s.Elevation=z
+            aggregate.assign_object(f,products=[s],relating_object=b)
+            self.storeys[z]=s
+        self.products={}
+        self.space_ids={}
+        self.materials={}
+    def add(self,name,cls,g,z0,z1,level,kind,mat=None, container=True):
+        meshes=[prism(p,z0,z1) for p in pieces(g)]
+        if not meshes:return None
+        f=self.file
+        obj=root.create_entity(f,ifc_class=cls,name=name)
+        joined=tm.util.concatenate(meshes)
+        rep=geometry.add_mesh_representation(f,self.body,
+                vertices=[joined.vertices.tolist()],
+                faces=[joined.faces.tolist()],unit_scale=1.)
+        geometry.assign_representation(f,obj,rep)
+        geometry.edit_object_placement(f,obj,is_si=True)
+        if cls=="IfcSpace":
+            aggregate.assign_object(f,products=[obj],relating_object=self.storeys[level])
+            self.space_ids[name]=obj.GlobalId
+        elif container:
+            spatial.assign_container(f,products=[obj],relating_structure=self.storeys[level])
+        if mat:
+            if mat not in self.materials:self.materials[mat]=material.add_material(f,name=mat)
+            material.assign_material(f,products=[obj],type="IfcMaterial",material=self.materials[mat])
+        self.products[obj.GlobalId]={"name":name,"ifc_class":cls,"kind":kind,"level":level,
+                                      "material":mat,"volume":sum(m.volume for m in meshes),
+                                      "bounds":[np.min([m.bounds[0] for m in meshes],axis=0).tolist(),
+                                                np.max([m.bounds[1] for m in meshes],axis=0).tolist()]}
+        return obj
+    def hole(self,wall,name,g,z0,z1,level):
+        o=self.add(name,"IfcOpeningElement",g,z0,z1,level,"opening",container=False)
+        if o:feature.add_feature(self.file,feature=o,element=wall)
+        return o
+
+def cross_section(mesh,height):
+    """Actual OpenCascade triangulation sliced at a non-vertex elevation.
+
+    Polygonize closed contour edges and classify nested rings by parity.
+    This checks the full portal footprint, not just a few centreline rays.
+    """
+    seg=tm.intersections.mesh_plane(mesh,[0,0,1],[0,0,height])[:,:,:2]
+    if not len(seg):return Polygon()
+    seg=np.round(seg,7)
+    polygons=polygonize(sh.union_all([LineString(s) for s in seg]))
+    result=[]
+    for p in polygons:
+        q=p.representative_point();x,y=q.x,q.y
+        n=sum((ay>y)!=(by>y) and x<ax+(y-ay)*(bx-ax)/(by-ay)
+              for (ax,ay),(bx,by) in seg)
+        if n%2:result.append(p)
+    return union(result)
+
+def checked(label, geom):
+    if geom.area > 1e-5:
+        pt = geom.representative_point()
+        raise ValueError(f"{label}: {geom.area:.6f} m² near ({pt.x:.4f}, {pt.y:.4f})")
+
+def build(recipe, out, homemaker):
+    out.mkdir(parents=True,exist_ok=True)
+    if any(out.iterdir()):
+        raise ValueError("Output directory must be empty; choose a fresh build location")
+    z=float(recipe.get("elevation",0))
+    h=float(recipe["clear_height"])
+    t=float(recipe["wall_thickness"])
+    lining=float(recipe["wall_finish"])
+    ff=float(recipe["floor_finish"])
+    slab=float(recipe["slab_depth"])
+    cf=float(recipe["ceiling_finish"])
+    roof=float(recipe["roof_depth"])
+    if not np.isfinite([z,h,t,lining,ff,slab,cf,roof]).all() or min(h,t,lining,ff,cf)<=0 or 2*lining>=t or slab<=ff or roof<=cf:
+        raise ValueError("Invalid layer dimensions")
+    cells={}
+    indoor={}
+    for r in recipe["rooms"]:
+        key=r["name"]
+        raw=Polygon(r["vertices"])
+        if not raw.is_valid or not np.isfinite(r["vertices"]).all():
+            raise ValueError(f"Invalid cell {key}")
+        p=sh.set_precision(raw,1e-7)
+        if key in cells or not p.is_valid or p.is_empty or p.area<=.01 or p.interiors:
+            raise ValueError(f"Invalid or duplicate cell {key}")
+        checked(f"{key} overlaps another cell",p.intersection(union(cells.values())))
+        cells[key]=p
+        if not r.get("outdoor",False): indoor[key]=p
+    if not indoor: raise ValueError("At least one indoor cell required")
+    doc={"format":"homemaker-rooms","name":recipe["name"],"rooms":[
+        dict(name=k,vertices=list(p.exterior.coords)[:-1],elevation=z,height=h,
+             usage="living" if k in indoor else "outside") for k,p in cells.items()]}
+    (out/"rooms.json").write_text(json.dumps(doc,indent=2))
+    subprocess.run([sys.executable,str(HERE/"topology.py"),str(out/"rooms.json"),str(out/"topology.json"),str(homemaker)],check=True)
+    topo=json.loads((out/"topology.json").read_text())
+    # Read the resolved cells, not independently authored wall endpoints.
+    cells={r["name"]:Polygon(r["vertices"]) for r in topo["cells"]}
+    indoor={k:cells[k] for k in indoor}
+    wall=union(p.boundary.buffer(t/2,cap_style="flat",join_style="mitre") for p in indoor.values())
+    # Keep one continuous core ring, and separate non-overlapping finish layers.
+    roomfaces=union(p.boundary.buffer(t/2-lining,cap_style="flat",join_style="mitre") for p in indoor.values())
+    core=wall.intersection(roomfaces)
+    skin=wall.difference(core)
+    allfloor=union([*cells.values(),wall])
+    allroof=union([*indoor.values(),wall])
+    cuts=[]
+    names=set()
+    traversable=[]
+    for a in recipe.get("apertures",[]):
+        key=a["name"]; owners=a["rooms"]
+        if key in names: raise ValueError(f"Duplicate aperture {key}")
+        names.add(key)
+        if len(owners)!=2 or owners[0] not in indoor or owners[1]==owners[0] or (owners[1]!="exterior" and owners[1] not in cells):
+            raise ValueError(f"{key}: aperture requires indoor room and adjacent cell or exterior")
+        edge=LineString(a["segment"]);lo=float(a.get("sill",0));hi=float(a["head"])
+        if len(edge.coords)!=2 or edge.length<=.01 or not 0<=lo<hi<h:
+            raise ValueError(f"{key}: invalid aperture segment or height")
+        boundary=cells[owners[0]].boundary
+        if owners[1]=="exterior":
+            boundary=boundary.intersection(union(cells.values()).boundary)
+        else:
+            boundary=boundary.intersection(cells[owners[1]].boundary)
+            if not any(set(f["rooms"])==set(owners) for f in topo["shared_faces"]):
+                raise ValueError(f"{key}: not a resolved shared face")
+        if edge.difference(boundary.buffer(1e-6)).length>1e-6:
+            raise ValueError(f"{key}: segment must lie on declared boundary")
+        cutter=edge.buffer(t*1.2,cap_style="flat")
+        # Reject slivers at corners/other walls rather than inadvertently cut them.
+        expected=edge.length*t
+        if abs(cutter.intersection(wall).area-expected)>1e-5:
+            raise ValueError(f"{key}: aperture crosses a wall joint or corner")
+        if any(g.intersects(cutter) and max(lo,l)<min(hi,u) for _,g,l,u in cuts):
+            raise ValueError(f"{key}: overlapping apertures")
+        cuts.append((key,cutter,lo,hi))
+        if lo==0: traversable.append(dict(name=key,rooms=owners,width_m=edge.length,head_m=hi))
+    B=Building(recipe["name"],z)
+    for k,p in cells.items():B.add(k,"IfcSpace",p,z,z+h,z,"space")
+    # Finish layer cannot fill wall, except at floor-level openings.
+    floor=allfloor.difference(wall).union(union(g.intersection(wall) for _,g,l,u in cuts if l==0))
+    B.add("Foundation","IfcSlab",allfloor,z-slab,z-ff,z,"structure","Concrete")
+    B.add("Floor finish","IfcCovering",floor,z-ff,z,z,"finish","Floor")
+    B.add("Ceiling slab","IfcSlab",allroof,z+h+cf,z+h+roof,z,"structure","Concrete")
+    B.add("Ceiling finish","IfcCovering",allroof.difference(core),z+h,z+h+cf,z,"finish","Ceiling")
+    expected={}
+    for label,g,cls,kind,mat,top in [("Wall core",core,"IfcWall","structure","Concrete",h+cf),("Wall finish",skin,"IfcCovering","finish","Wall",h)]:
+        for n,p in enumerate(pieces(g)):
+            obj=B.add(f"{label} {n}",cls,p,z-ff,z+top,z,kind,mat)
+            volume=p.area*(top+ff)
+            for name,cutter,lo,hi in cuts:
+                bottom=-ff if lo==0 else lo
+                overlap=p.intersection(cutter)
+                if overlap.area<=1e-8: continue
+                B.hole(obj,name,cutter,z+bottom,z+hi,z)
+                volume-=overlap.area*(hi-bottom)
+            expected[obj.GlobalId]=volume
+    path=out/"building.ifc";B.file.write(str(path))
+    f=ifcopenshell.open(str(path));settings=ifcopenshell.geom.settings();settings.set("use-world-coords",True)
+    records=[]
+    for guid,info in B.products.items():
+        if info["kind"] in ("space","opening"):continue
+        # Keep shape owner alive while converting its C++ data (below).
+        shape=ifcopenshell.geom.create_shape(settings,f.by_guid(guid))
+        m=tm.Trimesh(np.asarray(shape.geometry.verts).reshape(-1,3),np.asarray(shape.geometry.faces).reshape(-1,3),process=True)
+        target=expected.get(guid,info["volume"])
+        if not m.is_watertight or not m.is_winding_consistent or abs(m.volume-target)>max(.001,target*1e-5):
+            raise ValueError(f"{info['name']}: invalid IFC solid, actual {m.volume:g}, expected {target:g}")
+        records.append(dict(info,guid=guid,vertices=m.vertices.tolist(),faces=m.faces.tolist()))
+    def section(prefix,height):
+        return union(cross_section(tm.Trimesh(r["vertices"],r["faces"],process=False),height) for r in records if r["name"].startswith(prefix))
+    checked("foundation coverage",allfloor.symmetric_difference(section("Foundation",z-(slab+ff)/2)))
+    checked("floor coverage",floor.symmetric_difference(section("Floor finish",z-ff/2)))
+    checked("roof coverage",allroof.symmetric_difference(section("Ceiling slab",z+h+(cf+roof)/2)))
+    checked("ceiling join",core.difference(section("Wall core",z+h+cf/2)))
+    checked("wall base support",wall.difference(section("Foundation",z-(slab+ff)/2)))
+    heights=sorted({0.,h,*[v for _,_,l,u in cuts for v in (l,u)]})
+    for a,b in zip(heights,heights[1:]):
+        mid=(a+b)/2
+        actualcore=section("Wall core",z+mid);actualskin=section("Wall finish",z+mid)
+        checked("wall layer overlap",actualcore.intersection(actualskin))
+        target=wall.difference(union(g for _,g,l,u in cuts if l<mid<u))
+        checked(f"wall/portal coverage at {mid:g}m",target.symmetric_difference(union([actualcore,actualskin])))
+    (out/"meshes.json").write_text(json.dumps(records))
+    report={"cells":len(cells),"shared_faces":len(topo["shared_faces"]),"apertures":len(cuts),"ifc_voids":len(f.by_type("IfcRelVoidsElement")),"solids":len(records),"section_checks":len(heights)-1,"status":"passed"}
+    report["walkable_connections"]=traversable
+    (out/"validation.json").write_text(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2))
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("recipe",type=Path);p.add_argument("output",type=Path)
+    p.add_argument("--homemaker",required=True,type=Path,help="Pinned external source checkout")
+    p.add_argument("--blender",help="Optional Blender executable: save native mesh collections and verify reopened file")
+    args=p.parse_args()
+    build(json.loads(args.recipe.read_text()),args.output.resolve(),args.homemaker.resolve())
+    if args.blender:subprocess.run([args.blender,"-b","--factory-startup","--python-exit-code","1","--python",str(HERE/"save_blender.py"),"--",str(args.output.resolve())],check=True)
+if __name__=="__main__":main()

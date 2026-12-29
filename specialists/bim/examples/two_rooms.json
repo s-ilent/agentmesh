@@ -1,0 +1,21 @@
+{
+  "name": "Two rooms and open terrace",
+  "clear_height": 3.2,
+  "wall_thickness": 0.24,
+  "wall_finish": 0.015,
+  "floor_finish": 0.02,
+  "slab_depth": 0.25,
+  "ceiling_finish": 0.015,
+  "roof_depth": 0.25,
+  "rooms": [
+    {"name":"Workshop","vertices":[[0,0],[5,0],[5,4],[0,4]]},
+    {"name":"Gallery","vertices":[[5,0],[9,0],[9,4],[5,4]]},
+    {"name":"Terrace","outdoor":true,"vertices":[[9,0],[12,0],[12,4],[9,4]]}
+  ],
+  "apertures": [
+    {"name":"Internal doorway","rooms":["Workshop","Gallery"],"segment":[[5,1.2],[5,2.8]],"head":2.4},
+    {"name":"Terrace doorway","rooms":["Gallery","Terrace"],"segment":[[9,1.2],[9,2.8]],"head":2.4},
+    {"name":"Exterior entrance","rooms":["Workshop","exterior"],"segment":[[1,0],[3,0]],"head":2.4},
+    {"name":"Workshop window","rooms":["Workshop","exterior"],"segment":[[0,1],[0,3]],"sill":0.9,"head":2.5}
+  ]
+}

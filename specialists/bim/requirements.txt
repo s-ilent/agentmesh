@@ -1,0 +1,7 @@
+# Optional isolated host environment, not Blender's Python.
+topologic_core==8.0.4
+ifcopenshell==0.9.0.post1
+pyaml==26.7.0
+shapely==2.1.2
+numpy==1.26.4
+trimesh==4.11.1

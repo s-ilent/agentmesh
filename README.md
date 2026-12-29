@@ -24,7 +24,7 @@ commit receipt and checksum identify the exact source. Historical qualification
 receipts retain the original revision identifiers. Upstream dependency versions
 and manifest schema versions remain pinned separately.
 
-Optional [Plant Lab and Fitting Tools](specialists/README.md) reuse the existing botanical and garment-fitting toolkits. Use `am.py plant`, `am.py garment-field`, `am.py garment-fit` and `am.py specialists setup`. No additional dependencies are needed for ordinary AgentMesh modelling.
+Optional [Plant Lab and Fitting Tools](specialists/README.md) reuse the existing botanical and garment-fitting toolkits. Use `am.py plant`, `am.py garment-field`, `am.py garment-fit` and `am.py specialists setup`. The optional [architecture/BIM specialist](specialists/bim/README.md) uses `am.py bim` to build and validate shared-boundary IFC foundations and native Blender scenes. No additional dependencies are needed for ordinary AgentMesh modelling.
 
 ## Getting started
 

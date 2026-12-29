@@ -2,7 +2,7 @@
 import argparse,runpy,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
-SPECIALIST_COMMANDS={'plant':'plantlab/plant.py','garment-field':'fitting/geometry/build_field.py','garment-fit':'fitting/geometry/solver.py','robust-weights':'fitting/weights/robust_weights_runtime.py'}
+SPECIALIST_COMMANDS={'bim':'bim/build.py','plant':'plantlab/plant.py','garment-field':'fitting/geometry/build_field.py','garment-fit':'fitting/geometry/solver.py','robust-weights':'fitting/weights/robust_weights_runtime.py'}
 COMMANDS={
  'specialists':'specialists.py',
  'curiomesh-turbo':'curiomesh_turbo.py','autouv':'autouv_runtime.py','uvunwrap':'uvunwrap_runtime.py','trimesh':'trimesh_runtime.py','gltf-validator':'gltf_validator_runtime.py','xatlas':'xatlas_runtime.py','build123d':'build123d_runtime.py','material-maker':'material_maker.py','chart-mask':'chart_mask.py','compare-runtime':'compare_runtime.py','extend':'extend_workspace.py','probe':'probe_toolkits.py','sources':'acquire_sources.py','setup':'setup_backends.py','build':'build_game_asset.py','doctor':'agentmesh_doctor.py','qualify':'qualify_agentmesh.py',

@@ -4,7 +4,7 @@ AgentMesh collects modelling, mesh processing, UV, material, baking and review t
 
 ## 1. Prepare and inspect
 
-Optional [Plant Lab and Fitting Lab](specialists/README.md) reuse the existing botanical and garment-fitting toolkits. Use `am.py plant`, `am.py garment-field`, `am.py garment-fit` and `am.py specialists setup`. No additional dependencies are needed for ordinary AgentMesh modelling.
+Optional [Plant Lab and Fitting Lab](specialists/README.md) reuse the existing botanical and garment-fitting toolkits. Use `am.py plant`, `am.py garment-field`, `am.py garment-fit` and `am.py specialists setup`. The optional [architecture/BIM specialist](specialists/bim/README.md) uses `am.py bim` to build and validate shared-boundary IFC foundations and native Blender scenes. No additional dependencies are needed for ordinary AgentMesh modelling.
 
 For access to the original addon operators and library modules, see [direct toolkit access](docs/TOOLKITS.md). Do not reimplement an upstream operation merely because the convenience adapters expose a narrower API.
 

@@ -103,5 +103,15 @@
     "group": "plants",
     "sha256": "ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728",
     "url": "https://registry.npmjs.org/three/-/three-0.187.0.tgz"
+  },
+  {
+    "filename": "homemaker-addon-3b7caaf.zip",
+    "group": "bim",
+    "sha256": "331cb15be5e4c6f05dfea79e0c8195447393cc184ac4989357287d5d37d92707",
+    "tree": "ccd962c12158f11da19160dbbb488d2d7a615e0b6853a0a8b0ec5b76a9c35b43",
+    "root": "homemaker-addon",
+    "commit": "3b7caafb02889f6e2311c865fa75633f97a946ba",
+    "repo": "brunopostle/homemaker-addon",
+    "url": "https://codeload.github.com/brunopostle/homemaker-addon/zip/3b7caafb02889f6e2311c865fa75633f97a946ba"
   }
 ]

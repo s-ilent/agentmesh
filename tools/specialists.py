@@ -101,7 +101,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('list', help='List optional source and runtime dependencies')
     setup = sub.add_parser('setup', help='Install pinned upstream source into a new directory')
-    setup.add_argument('group', choices=('plants', 'fitting'))
+    setup.add_argument('group', choices=('plants', 'fitting', 'bim'))
     setup.add_argument('destination', type=Path)
     setup.add_argument('--archives', type=Path)
     setup.add_argument('--fetch', action='store_true', help='Fetch missing public pinned sources')
