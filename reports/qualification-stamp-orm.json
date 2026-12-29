@@ -1,0 +1,74 @@
+{
+  "scope": "Channel-safe surface stamping with packed AO; existing standalone panel fixture and independent host controls",
+  "base_commit": "710ac15a97943225e431591542c04c05da714cf1",
+  "tested_blobs": {
+    "agentmesh/surface_stamps.py": "bff82cba77ce28468453064be59bc70a63c6818a",
+    "agentmesh/stamp_glb.py": "ab18dece1b5b68c3620319c4366e55fa93161923",
+    "tests/test_stamp_orm.py": "39f8aa7f99872652b7b1d2587d768ea26e5e77d4"
+  },
+  "host_tests": {
+    "new_tests_passed": 4,
+    "existing_surface_stamp_controls_passed": true,
+    "independent_roughness_and_metallic_gutters": true,
+    "opaque_rgba_retained": true,
+    "invalid_shared_binding_rejected": true,
+    "ancillary_metadata_rejected": true
+  },
+  "fixture": {
+    "name": "panel-ao-moving",
+    "blender": "4.5.17 LTS",
+    "baseline_sha256": "5ba15f15ecfc016b4ba410a8e3d64ce97fdf5517a6304df2d9255c1dc256d1a6",
+    "stamped_sha256": "d940f388fd62719819aeb58cae7142244dc3a5d4d1b6119c2b20081c9dfb688f",
+    "triangles": 376,
+    "resolution": [
+      512,
+      512
+    ],
+    "faces": [
+      25,
+      189
+    ],
+    "stamp_size_m": [
+      0.016,
+      0.003
+    ],
+    "geometry_payloads_equal": true,
+    "geometry_sha256": "0f8b8ebd5a9cddb467294dc02c2b7eff5d144bd13b973c4a0368f75e774ff46d",
+    "all_accessor_values_equal": true,
+    "nonstorage_json_equal": true,
+    "changed_channels": {
+      "albedo": [
+        312,
+        312,
+        312
+      ],
+      "normal": [
+        0,
+        0,
+        0
+      ],
+      "metallic_roughness": [
+        0,
+        312,
+        0
+      ]
+    },
+    "real_fixture_gutter_changes": 0,
+    "review": {
+      "size": [
+        720,
+        520
+      ],
+      "both_exports_reimported_and_rendered": true,
+      "beauty_pair_inspected": true,
+      "beauty_changed_pixels": 1463,
+      "ao_diagnostic_changed_pixels": 0
+    }
+  },
+  "limitations": [
+    "Actual fixture uses existing geometry and the standalone 0.46.0 build path, yielding the exact previously qualified baseline GLB; no new production asset.",
+    "Independent scalar gutter tests use a synthetic control; actual mark did not reach a gutter seed.",
+    "Modified PNGs with ancillary metadata rejected. Existing restricted single-primitive adapter scope retained.",
+    "No Unity or independent-agent qualification."
+  ]
+}

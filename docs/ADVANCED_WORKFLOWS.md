@@ -709,3 +709,68 @@ The controlled thin-triangle and hole fixture passed; the production
 problem chart still failed its metric check when packed via proxy.
 
 Run `python tests/test_packing_proxy.py` for the synthetic packing-proxy control. Fresh bakes and mip review are required before runtime use.
+
+## Post-bake surface stamps on packed AO assets
+
+The existing `agentmesh.stamp_glb.write` adapter supports static,
+single-primitive, single-material opaque GLBs with shared ORM and AO.
+The AO binding must share the exact metallic-roughness texture index,
+UV set and transform with strength 1. The existing no-transform UV0,
+planar receiver, unique atlas and blocker constraints still apply.
+
+Roughness and metallic gutter updates now use separate changed-seed
+masks. AO red is unchanged everywhere, including outside the charts;
+editing only roughness cannot repad metallic, or vice versa. RGB(A)
+image mode and opaque alpha are retained. Changed images carrying
+ancillary PNG metadata are rejected rather than silently stripped.
+Use the existing custom stamp evaluators, ink, artwork and relief
+functions; no new geometry or UV generation is required.
+
+### Reproduce the standalone panel control
+
+Build the existing `examples/panel-ao-moving.json` manifest, then run
+the following host Python from the toolkit root (using new output paths).
+The mark is a deliberately simple authoring test, not a design proposal.
+
+```python
+import numpy as np
+from agentmesh.stamp_glb import read, write
+from agentmesh.surface_stamps import Stamp, ink_rectangle
+
+src = "panel/runtime.glb"
+dst = "stamped.glb"
+_, _, attributes, indices, _, _ = read(src)
+tri = attributes["POSITION"][indices]
+n = np.cross(tri[:,1]-tri[:,0], tri[:,2]-tri[:,0])
+n /= np.linalg.norm(n, axis=1)[:,None]
+faces = tuple(map(int, np.where(
+    (np.max(abs(tri[:,:,1]-.006), axis=1)<2e-6) & (n[:,1]>.999)
+)[0]))
+mark = Stamp("edge-mark", (-.05,.006,-.0425), (1,0,0), (0,0,-1),
+             (.008,.0015), faces,
+             ink_rectangle(.016,.003,[.7,.3,.06],roughness=.31))
+print(write(src, dst, [mark], supersample=8, gutter=12))
+```
+
+Use the runtime comparator with explicit allowances for the two modified
+maps, and optional independently selected chart masks:
+
+```sh
+python am.py compare-runtime panel/runtime.glb stamped.glb --allow-image albedo=RGB --allow-image metallic_roughness=G
+python tests/test_stamp_orm.py
+python tests/test_surface_stamps.py
+```
+
+Four new host tests exercise independent G/B padding with deliberately
+nonuniform protected bytes, shared AO, RGB/RGBA, incompatible binding
+rejection and metadata rejection. Existing surface stamp controls also
+pass. A freshly baked moving-AO panel GLB matched its previously recorded
+SHA-256. Stamping modified 312 albedo and 312 roughness pixels, with
+no other channel changes. All non-image buffer payloads, indices, vertex
+attributes and material definitions matched; the only JSON differences
+were storage offsets/lengths. The real fixture did not touch atlas gutter
+pixels; the independent synthetic gutter controls cover that branch.
+The two actual GLB exports were reimported and rendered with identical
+review settings. The mark was visible; the AO diagnostic images were
+pixel-identical. No Unity or independent-agent qualification.
+See [receipt](../reports/qualification-stamp-orm.json).

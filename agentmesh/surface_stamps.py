@@ -118,6 +118,7 @@ def apply_stamps(positions,indices,uv,normals,tangents,maps,stamps,*,supersample
     returns alpha, optional linear albedo/roughness/metallic/emissive, and
     optional gradient (height slope per physical u,v metre). Flat ink never
     modifies normals. Relief adds tangent-space slopes to existing normal.
+    Packed ORM red (AO) is never edited, including in padding.
     Each stamp is applied in supplied order; overlapping stamp supports are
     rejected at pixel level. Normal green sign follows supplied glTF tangents.
     """
@@ -137,6 +138,7 @@ def apply_stamps(positions,indices,uv,normals,tangents,maps,stamps,*,supersample
     extra=np.zeros((0,3,3)) if blockers is None else np.asarray(blockers,float)
     if extra.ndim!=3 or extra.shape[1:]!=(3,3) or not np.isfinite(extra).all():raise ValueError('Invalid blocker triangles')
     touched=np.zeros((h,w),bool);reports=[];changed_by_channel={k:np.zeros((h,w),bool) for k in out}
+    orm_changed=np.zeros((h,w,2),bool)
     for s in stamps:
         if any(r['id']==s.id for r in reports):raise ValueError('Duplicate stamp ID')
         frame,q,ext,missing=_footprint(s,tri,extra)
@@ -200,6 +202,7 @@ def apply_stamps(positions,indices,uv,normals,tangents,maps,stamps,*,supersample
                 j=1 if key=='roughness' else 2;old=out[dst][m,j]
                 new=encode(old/255*(1-a)+val[:,0]);different=new!=old
                 out[dst][m,j]=new;ys,xs=np.where(m);changed_by_channel[dst][ys[different],xs[different]]=True
+                orm_changed[ys[different],xs[different],j-1]=True
                 record['channel_changes'][key]=int(different.sum());continue
             else:
                 old=out[dst][m];new=encode(srgb_encode(srgb_decode(old/255)*(1-a[:,None])+val))
@@ -212,7 +215,15 @@ def apply_stamps(positions,indices,uv,normals,tangents,maps,stamps,*,supersample
     pad_counts={}
     for key,a in out.items():
         fill=(owner==0)&changed_by_channel[key][sy,sx]
-        a[fill]=a[sy[fill],sx[fill]];pad_counts[key]=int(fill.sum())
+        if key=='metallic_roughness':
+            # ORM channels are independent scalar fields. A roughness stamp
+            # must not repad metallic or the original AO, and vice versa.
+            for j in (1,2):
+                selected=(owner==0)&orm_changed[sy,sx,j-1]
+                a[selected,j]=a[sy[selected],sx[selected],j]
+        else:
+            a[fill]=a[sy[fill],sx[fill]]
+        pad_counts[key]=int(fill.sum())
     return out,dict(stamps=reports,changed_interior_by_map={k:int(m.sum()) for k,m in changed_by_channel.items()},updated_gutter_by_map=pad_counts,chart_count=int(len(np.unique(chart))),supersample=supersample,gutter=gutter)
 
 
