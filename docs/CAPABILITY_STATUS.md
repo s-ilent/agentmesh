@@ -79,3 +79,7 @@ Tissue's original PATCH mode runs with Blender 4.5.17 LTS from a selected pinned
 ## Reusable procedural shader source
 
 NodeToPython 4.3.0 exports nested shader groups as executable Python from Blender 4.5.17. The actual Tissue screen received a procedural metallic finish, which was reconstructed in an independent process with identical rendered pixels, then refined through its roughness input without changing geometry. See [NODETOPYTHON.md](NODETOPYTHON.md). Geometry-node/compositor export and game-engine material baking are outside this qualification.
+
+## Non-destructive curved surface deformation
+
+Tissue's original surface lattice operator creates an editable 9 × 7 × 8 control cage and Blender lattice modifier. The existing 40-motif screen was flattened in a working copy and then reshaped onto a compound-curved quad grid; 1,280 vertices, 1,280 quads, original rest positions and material indices were retained. See [TISSUE.md](TISSUE.md). The tested donor has no UVs; strain, clearance and texture distortion are not certified.

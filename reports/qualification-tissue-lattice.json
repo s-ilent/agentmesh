@@ -1,0 +1,33 @@
+{
+  "commit": "401688ce26753518d4ec97b63ecc26335b6eec8b",
+  "run": 52477755737,
+  "artifact": 18126746697,
+  "source_commit": "896cc8ea7a1d0c6273e842cadf001aa39d4c3a05",
+  "blender": "4.5.17 LTS",
+  "tissue_run": 52468908100,
+  "vertices": 1280,
+  "faces": 1280,
+  "rest_z_span_m": 0.006000000052154064,
+  "deformed_z_span_m": 0.1472482718527317,
+  "max_displacement_m": 0.1497698138612307,
+  "evaluated_volume_m3": 0.0007669479187203146,
+  "lattice_dimensions": [
+    9,
+    7,
+    8
+  ],
+  "unchanged_rest_mesh": true,
+  "unchanged_face_indices": true,
+  "unchanged_material_indices": true,
+  "export_triangles": 2560,
+  "export_attributes": [
+    "POSITION",
+    "NORMAL"
+  ],
+  "matched_render_reviewed": true,
+  "limitations": [
+    "no UVs in donor",
+    "no clearance or strain certification",
+    "grid is not live-linked to lattice"
+  ]
+}
