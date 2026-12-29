@@ -1,0 +1,42 @@
+name: Low-seam texture layout authoring
+on:
+  push:
+    paths:
+      - '.github/workflows/autouv.yml'
+      - 'tools/autouv_runtime.py'
+      - 'examples/autouv_refine_layout.py'
+  workflow_dispatch:
+    inputs:
+      cad_run_id:
+        description: Actual CAD input
+        default: '52455400053'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  unwrap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python am.py autouv install autouv-runtime --fetch
+      - uses: actions/download-artifact@v4
+        with:
+          name: specialist-cad-output
+          run-id: ${{ inputs.cad_run_id || '52455400053' }}
+          github-token: ${{ github.token }}
+          path: cad-input
+      - name: Compare original chart construction and refined layout
+        run: python am.py autouv exec autouv-runtime examples/autouv_refine_layout.py cad-input/surface-output/high_crown.glb autouv-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autouv-layout-output
+          path: |
+            autouv-output/
+            autouv-runtime/receipt.json
