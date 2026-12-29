@@ -52,3 +52,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [AutoUV](qualification-autouv.json): original low-seam segmentation, merge and ARAP layout comparison on the curved CAD receiver.
 
 - [CurioMesh organic retopology and normal bake](qualification-curiomesh-organic.json): public Spot model, rejected native UV layout, successful composed uvunwrap layout and GLB audit.
+
+- [CurioMesh Turbo and local refinement](qualification-curiomesh-turbo.json): matching official native library, CPU execution, guarded selected-face relaxation and exact undo/redo.

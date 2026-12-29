@@ -1,0 +1,420 @@
+{
+  "commit": "5512b66b452dd00940e62137b652532abe9dccf0",
+  "run": 52491249154,
+  "artifact": 18131832058,
+  "upstream_commit": "8b18fd05501ccee09a264985a543e3752f08b566",
+  "release_sha256": "63fa7af6bd61b2e9115f9362b9fed599f94d5df87a7b66fac61e51080944227a",
+  "reports": [
+    {
+      "native": false,
+      "turbo": "Turbo disabled (Python)",
+      "native_calls_auto": {},
+      "native_calls_total": {},
+      "auto_wall_seconds": 10.818340643000056,
+      "auto": {
+        "faces": 850,
+        "quads": 850,
+        "tris": 0,
+        "ngons": 0,
+        "quad_pct": 100,
+        "source_faces": 5856,
+        "view_change_pct": 5.85,
+        "tidiness": 37,
+        "shading_change_pct": 0.9033715115341184,
+        "seconds": 8.8,
+        "parts": 1,
+        "most_detail_loss": {
+          "on": false,
+          "percent": 1
+        },
+        "verdict": {
+          "level": "GOOD",
+          "title": "Good for game"
+        },
+        "use": "GAME",
+        "detail_asked": 6,
+        "step": 1
+      },
+      "refined": {
+        "faces": 850,
+        "quads": 850,
+        "tris": 0,
+        "ngons": 0,
+        "quad_pct": 100,
+        "source_faces": 5856,
+        "view_change_pct": 5.85,
+        "tidiness": 37,
+        "shading_change_pct": 0.9033715115341184,
+        "seconds": 8.8,
+        "parts": 1,
+        "most_detail_loss": {
+          "on": false,
+          "percent": 1
+        },
+        "verdict": {
+          "level": "GOOD",
+          "title": "Good for game"
+        },
+        "use": "GAME",
+        "detail_asked": 6,
+        "step": 1
+      },
+      "operation": null,
+      "topology": {
+        "vertices": 852,
+        "quads": 850,
+        "nonmanifold_edges": 0
+      },
+      "sampled_surface_error": {
+        "source_to_receiver": {
+          "p95_m": 0.0012399766710586846,
+          "max_m": 0.0034336368553340435
+        },
+        "receiver_to_source": {
+          "p95_m": 0.001386352762347087,
+          "max_m": 0.0026553308125585318
+        }
+      },
+      "source_preserved": true,
+      "source_file_sha256": "0738b5e8608fed74e5e8c7aa8dd0af97b4b74f9f6cbf7aac84cd7e40b2e44a75"
+    },
+    {
+      "native": true,
+      "turbo": "Turbo 0.1.0 (linux_x86_64, 4 threads)",
+      "native_calls_auto": {
+        "pictures": 49,
+        "reducer": 35,
+        "face_tree": 51,
+        "pair_seeds": 2,
+        "topology_summary": 6,
+        "point_tree": 2,
+        "quad_reducer": 1
+      },
+      "native_calls_total": {
+        "pictures": 70,
+        "reducer": 35,
+        "face_tree": 82,
+        "pair_seeds": 2,
+        "topology_summary": 6,
+        "point_tree": 2,
+        "quad_reducer": 1
+      },
+      "auto_wall_seconds": 2.925570959999959,
+      "auto": {
+        "faces": 950,
+        "quads": 950,
+        "tris": 0,
+        "ngons": 0,
+        "quad_pct": 100,
+        "source_faces": 5856,
+        "view_change_pct": 5.77,
+        "tidiness": 36.5,
+        "shading_change_pct": 0.9446893141259944,
+        "seconds": 2.4,
+        "parts": 1,
+        "most_detail_loss": {
+          "on": false,
+          "percent": 1
+        },
+        "verdict": {
+          "level": "GOOD",
+          "title": "Good for game"
+        },
+        "use": "GAME",
+        "detail_asked": 6,
+        "step": 1
+      },
+      "refined": {
+        "faces": 950,
+        "quads": 950,
+        "tris": 0,
+        "ngons": 0,
+        "quad_pct": 100,
+        "source_faces": 5856,
+        "view_change_pct": 5.77,
+        "tidiness": 36.5,
+        "shading_change_pct": 0.9446893141259944,
+        "seconds": 2.4,
+        "parts": 1,
+        "most_detail_loss": {
+          "on": false,
+          "percent": 1
+        },
+        "verdict": {
+          "level": "GOOD",
+          "title": "Good for game"
+        },
+        "use": "GAME",
+        "detail_asked": 6,
+        "step": 2
+      },
+      "operation": {
+        "tool": "tool_source_relax",
+        "settings": {
+          "strength": 0.25
+        },
+        "scope_face_ids": [
+          768,
+          414,
+          636,
+          271,
+          756,
+          519,
+          570,
+          405,
+          336,
+          112,
+          249,
+          225,
+          317,
+          630,
+          849,
+          825,
+          413,
+          58,
+          820,
+          290,
+          363,
+          352,
+          631,
+          507,
+          382,
+          462,
+          785,
+          78,
+          174,
+          279,
+          547,
+          773,
+          63,
+          399,
+          792,
+          537,
+          803,
+          610,
+          740,
+          851,
+          223,
+          39,
+          427,
+          263,
+          390,
+          130,
+          345,
+          577,
+          622,
+          695,
+          647,
+          191,
+          45,
+          536,
+          264,
+          685,
+          787,
+          447,
+          774,
+          388,
+          535,
+          117,
+          196,
+          839,
+          612,
+          777,
+          632,
+          812,
+          2,
+          818,
+          603,
+          71,
+          782,
+          409,
+          591,
+          689,
+          36,
+          542,
+          541
+        ],
+        "preview": {
+          "numbers": [
+            {
+              "key": "poles",
+              "value": [
+                440,
+                440
+              ],
+              "text": "poles 440",
+              "better": 0
+            },
+            {
+              "key": "move",
+              "value": 0.5743216840402889,
+              "text": "most move 0.57 quad",
+              "better": 0
+            },
+            {
+              "key": "tidy",
+              "value": [
+                36.3,
+                36.6
+              ],
+              "text": "Tidiness 36 -> 37",
+              "better": 0
+            },
+            {
+              "key": "loops",
+              "value": [
+                23.6,
+                24.3
+              ],
+              "text": "Loop Quality 24 -> 24",
+              "better": 1
+            },
+            {
+              "key": "bad",
+              "value": [
+                0,
+                0
+              ],
+              "text": "no new bad faces",
+              "better": 0
+            },
+            {
+              "key": "look",
+              "value": [
+                5.844363791631085,
+                6.075851393188855
+              ],
+              "text": "look change +0.2%",
+              "better": 0
+            }
+          ],
+          "faces": [
+            950,
+            950
+          ],
+          "moved_most": 0.5743216840402889,
+          "poles_gone": 0,
+          "poles_new": 0,
+          "held": 6,
+          "note": "",
+          "readout": "Tidiness 36 -> 37, look change +0.2%, most move 0.57 quad",
+          "tool": "tool_source_relax",
+          "name": "Source Relax",
+          "scope": "SELECTION",
+          "step": 1,
+          "kept": false,
+          "rows": [],
+          "would_keep": true,
+          "problem": null,
+          "gain": true,
+          "held_back": ""
+        },
+        "result": {
+          "tool": "tool_source_relax",
+          "kept": 1,
+          "ended": "single",
+          "faces": [
+            950,
+            950
+          ],
+          "passes": [
+            {
+              "kept": true,
+              "gain": true,
+              "readout": "Tidiness 36 -> 37, look change +0.2%, most move 0.57 quad",
+              "numbers": [
+                {
+                  "key": "poles",
+                  "value": [
+                    440,
+                    440
+                  ],
+                  "text": "poles 440",
+                  "better": 0
+                },
+                {
+                  "key": "move",
+                  "value": 0.5743216840402889,
+                  "text": "most move 0.57 quad",
+                  "better": 0
+                },
+                {
+                  "key": "tidy",
+                  "value": [
+                    36.3,
+                    36.6
+                  ],
+                  "text": "Tidiness 36 -> 37",
+                  "better": 0
+                },
+                {
+                  "key": "loops",
+                  "value": [
+                    23.6,
+                    24.3
+                  ],
+                  "text": "Loop Quality 24 -> 24",
+                  "better": 1
+                },
+                {
+                  "key": "bad",
+                  "value": [
+                    0,
+                    0
+                  ],
+                  "text": "no new bad faces",
+                  "better": 0
+                },
+                {
+                  "key": "look",
+                  "value": [
+                    5.844363791631085,
+                    6.075851393188855
+                  ],
+                  "text": "look change +0.2%",
+                  "better": 0
+                }
+              ],
+              "faces": [
+                950,
+                950
+              ],
+              "moved_most": 0.5743216840402889,
+              "poles_gone": 0,
+              "poles_new": 0,
+              "note": "",
+              "why": "",
+              "code": "",
+              "warning": ""
+            }
+          ]
+        },
+        "undo_redo_exact": true
+      },
+      "topology": {
+        "vertices": 952,
+        "quads": 950,
+        "nonmanifold_edges": 0
+      },
+      "sampled_surface_error": {
+        "source_to_receiver": {
+          "p95_m": 0.0013942692312411964,
+          "max_m": 0.004498436581343412
+        },
+        "receiver_to_source": {
+          "p95_m": 0.0013827193935867389,
+          "max_m": 0.0040389616042375565
+        }
+      },
+      "source_preserved": true,
+      "source_file_sha256": "0738b5e8608fed74e5e8c7aa8dd0af97b4b74f9f6cbf7aac84cd7e40b2e44a75"
+    }
+  ],
+  "limitations": [
+    "one model and single timing per mode",
+    "different mesh counts; not equal-output speed comparison",
+    "GPU disabled",
+    "native source archive recollection remains blocked; exact Git checkout used",
+    "no animation, render or bake qualification in this refinement example"
+  ]
+}

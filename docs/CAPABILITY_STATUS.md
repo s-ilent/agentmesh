@@ -42,7 +42,7 @@ Packed geometric AO is supported for opaque matched donor/receiver pairs and the
 
 ## Retopology and layered materials
 
-The pinned CurioMesh GitHub addon (1.0.1) exposes its original 104-command agent API through the existing toolkit loader. A triangulated 3,968-face source produced a separate closed 256-quad receiver, with 3.05% upstream camera change. Ucupaint 3.0.2 supports headless PBR image-layer creation with a mask and five baked targets. The new fixture uses the current bake-target API with an explicit viewport context; all five 128-square maps are saved and packed. See [RETOPO_MATERIAL.md](RETOPO_MATERIAL.md). The optional native CurioMesh core and advanced agent operations remain unqualified. A separate [organic workflow](CURIOMESH_ORGANIC.md) qualifies normal-only baking and runtime GLB export with uvunwrap replacing rejected automatic bake UVs. Material Maker now executes the upstream Godot project with a verified 4.8 runtime; wood material graph refinement and four-map export passed. See [MATERIAL_MAKER.md](MATERIAL_MAKER.md).
+The pinned CurioMesh GitHub addon (1.0.1) exposes its original 104-command agent API through the existing toolkit loader. A triangulated 3,968-face source produced a separate closed 256-quad receiver, with 3.05% upstream camera change. Ucupaint 3.0.2 supports headless PBR image-layer creation with a mask and five baked targets. The new fixture uses the current bake-target API with an explicit viewport context; all five 128-square maps are saved and packed. See [RETOPO_MATERIAL.md](RETOPO_MATERIAL.md). The optional native CPU core and guarded Source Relax are [qualified](CURIOMESH_TURBO.md); remaining advanced agent operations are not. A separate [organic workflow](CURIOMESH_ORGANIC.md) qualifies normal-only baking and runtime GLB export with uvunwrap replacing rejected automatic bake UVs. Material Maker now executes the upstream Godot project with a verified 4.8 runtime; wood material graph refinement and four-map export passed. See [MATERIAL_MAKER.md](MATERIAL_MAKER.md).
 
 ## LKS Baker CPU processing
 
@@ -101,3 +101,7 @@ The original acquired AutoUV package runs in an isolated Python environment. On 
 ## Organic retopology with audited normal-map export
 
 CurioMesh's original Auto and Apply operations on Spot produced 850 closed quads from 5,856 triangles. A separate 1,700-triangle runtime receiver uses uvunwrap and CurioMesh's original bake implementation. Actual GLB UV audit passed with zero overlap, degeneration and outside triangles, explicit tangents and an embedded 512-square normal map. The original CurioMesh automatic UV result was rejected. See [CURIOMESH_ORGANIC.md](CURIOMESH_ORGANIC.md). No animation or complete material-transfer qualification.
+
+## Native organic retopology and scoped refinement
+
+The exact matching official CurioMesh native library executes CPU kernels from the existing addon. On Spot, native Auto took 2.93 s against 10.82 s for Python, with different output quad counts (950 vs 850). A guarded 78-face Source Relax operation improved loop quality without introducing bad faces; undo and redo reproduced exact geometry. See [CURIOMESH_TURBO.md](CURIOMESH_TURBO.md). GPU and animation remain unqualified.

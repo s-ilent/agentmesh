@@ -43,7 +43,7 @@ sandbox or a re-verification of extracted archive bytes.
 | NodeToPython | enable("NodeToPython") | Original ntp.export operator; nested procedural shader and Geometry Nodes group export, independent reconstruction, editable parameter refinement and evaluated GLB export tested; see [NodeToPython](NODETOPYTHON.md) |
 | UV Toolkit | enable("uv-toolkit") | Original UV operators and core modules; headless seam/density/transform/overlap operations tested; packing not qualified |
 
-| CurioMesh | enable("CurioMesh") | 104 discoverable upstream agent commands; Python retopology, separate-result apply and [organic normal baking with uvunwrap](CURIOMESH_ORGANIC.md) tested |
+| CurioMesh | enable("CurioMesh") | 104 discoverable upstream agent commands; Python retopology, separate-result apply, [organic normal baking with uvunwrap](CURIOMESH_ORGANIC.md), and [native acceleration and guarded local refinement](CURIOMESH_TURBO.md) tested |
 | Ucupaint | enable("ucupaint") | Layered PBR image authoring, mask and five-channel bake-target workflow tested |
 
 For operator parameters, inspect the actual RNA in the installed Blender
@@ -103,8 +103,7 @@ snapshot is not a compatible replacement for OmooNodes on 4.5.
 Simple Collider can register with addon preferences, but the direct
 bounding-box operator fails in a headless execute path (missing
 tmp_meshes); its existing direct sphere function is still usable.
-CurioMesh's optional Rust acceleration and advanced commands are not
-execution-qualified. Ucupaint's bake requires an explicit VIEW_3D context
+CurioMesh's optional native CPU acceleration and scoped Source Relax are [execution-qualified](CURIOMESH_TURBO.md); GPU, other platforms and the remaining advanced tools are unqualified. Ucupaint's bake requires an explicit VIEW_3D context
 override in background Blender; its deprecated y_bake_channels operator
 is not registered. See RETOPO_MATERIAL.md.
 The legacy combined UV bundle remains separate; the individual xatlas Python, uvunwrap and AutoUV installers are independently qualified. Direct [xatlas Python](XATLAS_PYTHON.md) now builds from the pinned binding and both exact native submodules, independently of Blender.
