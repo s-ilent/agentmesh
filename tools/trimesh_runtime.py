@@ -33,7 +33,7 @@ def install(wheelhouse):
         py = runtime / "bin/python"
         flags = ["--no-index", "--find-links", str(Path(wheelhouse).resolve(strict=True))] if wheelhouse else []
         subprocess.run([str(py), "-m", "pip", "install", *flags, str(source),
-                        "scipy", "networkx", "shapely", "rtree", "mapbox_earcut>=1.0.2", "pillow"], env=env(), check=True)
+                        "scipy", "networkx", "shapely", "rtree", "mapbox_earcut>=1.0.2", "triangle", "pillow"], env=env(), check=True)
         subprocess.run([str(py), "-m", "pip", "check"], env=env(), check=True)
         version = subprocess.check_output([str(py), "-c", "import trimesh; print(trimesh.__version__)"], text=True, env=env()).strip()
         assert version == VERSION, version
