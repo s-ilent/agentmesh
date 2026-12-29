@@ -24,10 +24,15 @@ original mapping arrays to retain triangle corner correspondence and exports
 new geometry-only OBJ plus exact NPZ mapping data and a chart image. These are
 pre-bake UV candidates; do not replace a textured receiver with them without
 rebaking the affected maps. The actual atlas dimensions may differ from the
-requested approximate resolution. Use pixel-space aspect when comparing shape.
+requested approximate resolution. Add `--fixed-resolution --resolution 1024`
+to insist on one exact 1024-square atlas, reducing density as needed and
+reporting the accepted scale. The example's temporary geometric weld removes
+UV/normal seams before the new unwrap; do not treat this as an attribute-preserving
+edit of the original mesh. Use pixel-space aspect when comparing shape.
 The example checks overlapping triangles across the entire shared atlas,
 degeneracy, bounds, face mapping and per-triangle shape after repacking.
 Small metre-unit CAD triangles were ignored by xatlas at native scale. Use
 `--unwrap-scale 1000` to unwrap in millimetre-equivalent units without altering
 the exported mesh coordinates. Unassigned vertices are rejected, not silently
-removed. Execution qualification pending.
+removed. The approximate-resolution workflow passed on Linux CPython 3.13 in run
+52466418101; fixed-resolution qualification pending.

@@ -55,6 +55,7 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("out", type=Path)
 p.add_argument("meshes", nargs="+", type=Path)
 p.add_argument("--resolution", type=int, default=1024)
+p.add_argument("--fixed-resolution", action="store_true", help="Require one exact-size shared atlas; lower density if needed")
 p.add_argument("--unwrap-scale", type=float, default=1.0, help="Uniform temporary coordinate scale for xatlas geometric tolerances")
 a = p.parse_args()
 assert len(a.meshes) >= 2 and a.resolution >= 64 and np.isfinite(a.unwrap_scale) and a.unwrap_scale > 0
@@ -74,10 +75,32 @@ for i, path in enumerate(a.meshes):
     report["inputs"].append({"file": path.name, "triangles": len(faces), "vertices": len(vertices),
                              "charts": atlas.chart_count, "dimensions": dims.tolist(), "audit": stats})
 
-shared = xatlas.Atlas()
-for _, _, _, indices, uv_pixels, _ in parts:
-    shared.add_uv_mesh(uv_pixels, indices)
-shared.generate(pack_options=options(a.resolution))
+def repack(density=0.0):
+    atlas = xatlas.Atlas()
+    for _, _, _, indices, uv_pixels, _ in parts:
+        atlas.add_uv_mesh(uv_pixels, indices)
+    pack = options(a.resolution)
+    pack.texels_per_unit = density
+    atlas.generate(pack_options=pack)
+    return atlas
+
+shared = repack()
+report["estimated_shared_dimensions"] = [shared.width, shared.height]
+if a.fixed_resolution:
+    # xatlas treats resolution as approximate when texels_per_unit is zero.
+    # Use its own estimated density, then request the exact page size.
+    assert shared.atlas_count == 1 and shared.texels_per_unit > 0
+    estimated_density = shared.texels_per_unit
+    density = estimated_density * min(1.0, a.resolution / max(shared.width, shared.height)) * .95
+    for attempt in range(6):
+        shared = repack(density)
+        if shared.atlas_count == 1 and shared.width == shared.height == a.resolution:
+            break
+        density *= .8
+    else:
+        raise RuntimeError("Could not pack one exact-size atlas within density retry budget")
+    report["fixed_resolution"] = {"requested": a.resolution, "attempts": attempt + 1,
+                                  "estimated_density": estimated_density, "accepted_density": density}
 shared_dims = np.array([shared.width, shared.height], dtype=np.float32)
 all_tris = []
 for i, (vertices, faces, old_map, old_indices, old_uv_pixels, old_charts) in enumerate(parts):
@@ -100,6 +123,7 @@ for i, (vertices, faces, old_map, old_indices, old_uv_pixels, old_charts) in enu
     np.savez_compressed(a.out / f"repacked-{i}.npz", source_vertex=source_map, indices=indices, uv=uv, chart=charts)
     report["inputs"][i].update({"shared_vertices": len(mapping), "max_triangle_shape_error": float(shape_error)})
 report["shared"] = {"dimensions": shared_dims.tolist(), "charts": shared.chart_count,
+                    "texels_per_unit": shared.texels_per_unit,
                     "utilization_with_padding": shared.utilization, "audit": audit(all_tris)}
 Image.fromarray(shared.chart_image).save(a.out / "shared-atlas.png")
 (a.out / "report.json").write_text(json.dumps(report, indent=2) + "\n")

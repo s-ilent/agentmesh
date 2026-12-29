@@ -6,6 +6,12 @@ on:
       - 'tools/xatlas_runtime.py'
       - 'examples/xatlas_shared_atlas.py'
   workflow_dispatch:
+    inputs:
+      cad_run_id:
+        description: 'Successful specialist CAD workflow run containing the mesh artifact'
+        default: '52455400053'
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -27,13 +33,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: specialist-cad-output
-          run-id: 52455400053
+          run-id: ${{ inputs.cad_run_id || '52455400053' }}
           github-token: ${{ github.token }}
           path: cad-input
       - name: Unwrap and share atlas without reparameterizing the charts
         run: |
           find cad-input -name '*.glb'
-          python am.py --workspace workspace xatlas exec examples/xatlas_shared_atlas.py uv-output cad-input/surface-output/low_crown.glb cad-input/surface-output/high_crown.glb --unwrap-scale 1000
+          python am.py --workspace workspace xatlas exec examples/xatlas_shared_atlas.py uv-output cad-input/surface-output/low_crown.glb cad-input/surface-output/high_crown.glb --unwrap-scale 1000 --fixed-resolution
       - uses: actions/upload-artifact@v4
         if: always()
         with:
