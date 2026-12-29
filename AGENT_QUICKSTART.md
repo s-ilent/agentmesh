@@ -225,3 +225,5 @@ For multi-primitive static assets with independent material maps, pass `material
 For editable helical components such as coil springs, use the original [OmooNodes O Screw asset](docs/OMOO_NODES.md) with a native curve sweep. Keep the parameterized source and validate the evaluated result before baking.
 
 For a flange, gasket or mounting plate derived from an existing CAD section, use [the measured planar profile example](docs/PLANAR_PROFILES.md) and the existing Shapely profile APIs. Preserve the measured outline, check webs and holes, and reimport the actual cut pattern and solid.
+
+For hollow bent tubes and tapered transitions, use the [original build123d sweep and loft example](docs/BUILD123D_DUCT.md). Preserve the bore with annular sections, validate section areas after STEP reimport and audit the tessellated output separately.

@@ -66,3 +66,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [OmooNodes helical component](qualification-omoo-spring.json): original repeat-zone asset, edited pitch/turn count, closed mesh, actual render and evaluated GLB reimport.
 
 - [Section-derived planar flange](qualification-profile-flange.json): existing Shapely profiles, round/slotted cutouts, rejected minimum web, constrained cap coverage and DXF/GLB reimport.
+
+- [Hollow CAD sweeps and lofts](qualification-build123d-duct.json): fresh isolated build123d runtime, annular sweep, ruled hole-aware loft, STEP and independent GLB checks.

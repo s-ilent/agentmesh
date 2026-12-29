@@ -129,3 +129,7 @@ The original OmooNodes O Screw repeat-zone group produces a helical path, swept 
 ## Section-derived planar flange construction
 
 Shapely's original offset, union, difference and constrained Delaunay operations construct round and slotted mounting variants from an existing measured CAD section. Both retained five openings, passed unchanged 1 mm minimum-web requirements and produced closed positive-volume solids; DXF roundtrip and actual GLB resection checks passed. See [PLANAR_PROFILES.md](PLANAR_PROFILES.md). No engineering, exact analytic curve or bake qualification.
+
+## Hollow swept CAD components
+
+The original build123d annular sweep and hole-aware ruled loft produced two single-solid hollow elbow variants (24 and 32 mm bend radii), with four analytic cross-section checks repeated after STEP reimport. Independent GLB topology and volume checks passed; tessellation volume error was below 0.084%. See [BUILD123D_DUCT.md](BUILD123D_DUCT.md). Planar tangent paths and linear conical transition only, not arbitrary smooth lofts or engineering qualification.

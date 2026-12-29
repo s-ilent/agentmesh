@@ -1,0 +1,199 @@
+{
+  "commit": "b6de81568fb1c25234573c128a2e898e76f68447",
+  "run": 52566693826,
+  "artifact": 18164706028,
+  "upstream_commit": "a57e0e9de57b6760ffa71b47b57fbf4bb48a6002",
+  "parameters": {
+    "inlet_radius_mm": 5,
+    "wall_mm": 1,
+    "inlet_straight_mm": 20,
+    "outlet_straight_mm": 15,
+    "taper_length_mm": 20,
+    "outlet_radius_mm": 7
+  },
+  "initial": {
+    "bend_radius_mm": 24,
+    "path_length_mm": 72.69911184307753,
+    "sweep_volume_mm3": 2055.5189611984356,
+    "loft_volume_mm3": 691.1503837897546,
+    "volume_mm3": 2746.6693449881914,
+    "expected_volume_mm3": 2746.6693449881905,
+    "step_volume_mm3": 2746.6693449882846,
+    "sections": {
+      "inlet": {
+        "area_mm2": 28.27433388230814,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 3.552713678800501e-15,
+        "holes": 1
+      },
+      "bend_mid": {
+        "area_mm2": 28.274333882308163,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 2.4868995751603507e-14,
+        "holes": 1
+      },
+      "outlet": {
+        "area_mm2": 28.274333882308156,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 1.7763568394002505e-14,
+        "holes": 1
+      },
+      "taper_mid": {
+        "area_mm2": 34.55751918948776,
+        "expected_mm2": 34.55751918948772,
+        "error_mm2": 4.263256414560601e-14,
+        "holes": 1
+      }
+    },
+    "step_sections": {
+      "inlet": {
+        "area_mm2": 28.27433388230814,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 3.552713678800501e-15,
+        "holes": 1
+      },
+      "bend_mid": {
+        "area_mm2": 28.274333882308163,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 2.4868995751603507e-14,
+        "holes": 1
+      },
+      "outlet": {
+        "area_mm2": 28.274333882308156,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 1.7763568394002505e-14,
+        "holes": 1
+      },
+      "taper_mid": {
+        "area_mm2": 34.55751918948762,
+        "expected_mm2": 34.55751918948772,
+        "error_mm2": 9.947598300641403e-14,
+        "holes": 1
+      }
+    },
+    "bounds_mm": [
+      [
+        0,
+        -7.0000001,
+        -5.000000100000004
+      ],
+      [
+        51.0000001,
+        7.0000001,
+        59.0000001
+      ]
+    ],
+    "faces": 10,
+    "glb_primitives": 10,
+    "glb_bytes": 506900
+  },
+  "refined": {
+    "bend_radius_mm": 32,
+    "path_length_mm": 85.26548245743669,
+    "sweep_volume_mm3": 2410.824719637651,
+    "loft_volume_mm3": 691.1503837897546,
+    "volume_mm3": 3101.9751034274072,
+    "expected_volume_mm3": 3101.975103427407,
+    "step_volume_mm3": 3101.975103427529,
+    "sections": {
+      "inlet": {
+        "area_mm2": 28.27433388230814,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 3.552713678800501e-15,
+        "holes": 1
+      },
+      "bend_mid": {
+        "area_mm2": 28.274333882308156,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 1.7763568394002505e-14,
+        "holes": 1
+      },
+      "outlet": {
+        "area_mm2": 28.274333882308156,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 1.7763568394002505e-14,
+        "holes": 1
+      },
+      "taper_mid": {
+        "area_mm2": 34.55751918948776,
+        "expected_mm2": 34.55751918948772,
+        "error_mm2": 4.263256414560601e-14,
+        "holes": 1
+      }
+    },
+    "step_sections": {
+      "inlet": {
+        "area_mm2": 28.27433388230814,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 3.552713678800501e-15,
+        "holes": 1
+      },
+      "bend_mid": {
+        "area_mm2": 28.27433388230814,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 3.552713678800501e-15,
+        "holes": 1
+      },
+      "outlet": {
+        "area_mm2": 28.274333882308156,
+        "expected_mm2": 28.274333882308138,
+        "error_mm2": 1.7763568394002505e-14,
+        "holes": 1
+      },
+      "taper_mid": {
+        "area_mm2": 34.55751918948762,
+        "expected_mm2": 34.55751918948772,
+        "error_mm2": 9.947598300641403e-14,
+        "holes": 1
+      }
+    },
+    "bounds_mm": [
+      [
+        0,
+        -7.0000001,
+        -5.000000099999993
+      ],
+      [
+        59.0000001,
+        7.0000001,
+        67.0000001
+      ]
+    ],
+    "faces": 10,
+    "glb_primitives": 10,
+    "glb_bytes": 506836
+  },
+  "mesh_audit": {
+    "initial": {
+      "triangles": 20790,
+      "vertices": 10395,
+      "volume_mm3": 2744.368870003257,
+      "relative_volume_error": 0.0008375507554748039,
+      "extent_m": [
+        0.05099782347679138,
+        0.06399844633415341,
+        0.014000000432133675
+      ],
+      "closed": true
+    },
+    "refined": {
+      "triangles": 20790,
+      "vertices": 10395,
+      "volume_mm3": 3099.3849014429024,
+      "relative_volume_error": 0.0008350170127551559,
+      "extent_m": [
+        0.05899782478809357,
+        0.0719984476454556,
+        0.014000000432133675
+      ],
+      "closed": true
+    }
+  },
+  "limitations": [
+    "two planar circular elbow variants; not arbitrary three-dimensional sweeps",
+    "taper is ruled and has a tangent break at the cylindrical joint",
+    "1 mm radial wall in circular cross sections, not constant normal thickness of the conical wall",
+    "tessellation relatively dense; geometry only",
+    "no visual inspection, UV, bake, stress or flow validation"
+  ]
+}

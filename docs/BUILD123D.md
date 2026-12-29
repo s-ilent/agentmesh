@@ -40,3 +40,7 @@ For independent use, supply your own equivalent exported map directory.
 C1 was requested from the upstream solver; tangent continuity was not independently
 measured. General CAD surface networks and arbitrary material graphs are not
 qualified by this example.
+
+## Hollow swept components
+
+The separate [hollow elbow and lofted transition workflow](BUILD123D_DUCT.md) uses the original annular sweep and hole-aware loft, verifies analytic sections after STEP reimport, and audits the actual GLB tessellation independently.

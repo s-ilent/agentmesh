@@ -201,3 +201,5 @@ produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md
 ## Measured planar profiles
 
 [Section-derived planar profiles](PLANAR_PROFILES.md) compose the existing Shapely profile operations with measured DXF sections, Boolean apertures and mounting cutouts, constrained cap triangulation and checked solid export. No separate geometry framework or custom triangulator is needed.
+
+[Hollow CAD sweeps and lofts](BUILD123D_DUCT.md) compose the original build123d corrected-frame annular sweep and hole-aware ruled loft. Both bend variants preserve the bore and pass STEP section and GLB volume checks.
