@@ -107,7 +107,7 @@ CurioMesh's optional Rust acceleration and advanced commands are not
 execution-qualified. Ucupaint's bake requires an explicit VIEW_3D context
 override in background Blender; its deprecated y_bake_channels operator
 is not registered. See RETOPO_MATERIAL.md.
-The legacy xatlas CLI/uvunwrap/AutoUV bundle remains separate. Direct [xatlas Python](XATLAS_PYTHON.md) now builds from the pinned binding and both exact native submodules, independently of Blender.
+The legacy combined UV bundle remains separate; the individual xatlas Python, uvunwrap and AutoUV installers are independently qualified. Direct [xatlas Python](XATLAS_PYTHON.md) now builds from the pinned binding and both exact native submodules, independently of Blender.
 
 ## Reproduction
 
@@ -172,3 +172,7 @@ produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md
 ## Compression-aware secondary UVs
 
 [uvunwrap](UVUNWRAP.md) installs the independently verified acquired wheel, adds UV1 to existing textured static meshes and validates actual shared-page export and compression-block separation. This complements xatlas pre-bake unwrap and repack.
+
+## Low-seam texture layout
+
+[AutoUV](AUTOUV.md) provides original cone segmentation, chart merging and ARAP refinement on pre-bake geometry. Compare distortion and true occupancy; the tested refinement reduces distortion but loses packing efficiency.

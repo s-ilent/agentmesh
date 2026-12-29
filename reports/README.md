@@ -48,3 +48,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - `qualification-source-tar-pins.json`: independent review source-acquisition remediation; all original source pins and actual recompressed core setup checked.
 
 - [uvunwrap secondary UVs](qualification-uvunwrap-lightmap.json): verified independent Rust wheel, shared compression-aligned UV1 and actual GLB audit.
+
+- [AutoUV](qualification-autouv.json): original low-seam segmentation, merge and ARAP layout comparison on the curved CAD receiver.

@@ -35,7 +35,8 @@ Ninja. No network fetch or global addon installation.
 | Shapely, Trimesh, NumPy, SciPy, Pillow | Existing installed host dependencies |
 | CadQuery, OpenCV | Optional host dependencies, not requalified in this trial |
 | xatlas Python, uvunwrap | Independent runtime installers; see [xatlas](XATLAS_PYTHON.md), [uvunwrap](UVUNWRAP.md) |
-| Legacy xatlas CLI, AutoUV | Separate pinned UV bundle |
+| AutoUV | [Independent original-source installer](AUTOUV.md) |
+| Legacy xatlas CLI | Separate pinned UV bundle |
 | glTF Validator | [Original Dart CLI](GLTF_VALIDATOR.md), independently built and qualified |
 | UV Toolkit | Direct seam, island, density and overlap APIs tested; packer rejected |
 | CurioMesh, Ucupaint | Optional source setup; direct agent retopology and layered PBR bake qualified |

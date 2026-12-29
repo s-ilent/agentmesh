@@ -93,3 +93,7 @@ candidates; attributes must be regenerated. See [TRIMESH.md](TRIMESH.md).
 ## Compression-aligned secondary UVs
 
 The independently installed uvunwrap Rust wheel adds lightmap UV1 to existing textured static geometry. Two CAD receivers share a 1024-square page (16 charts, 73.60% occupancy, zero overlap, degenerate or outside triangles, zero positive-area cross-chart 4x4 blocks). UV0, geometry, normals, material slots and image pixels remained unchanged in Blender; actual GLB UV1 correspondence and tangent presence were verified. See [UVUNWRAP.md](UVUNWRAP.md). Actual lightmap and compressed mip validation remain outside scope.
+
+## Low-seam texture layout authoring
+
+The original acquired AutoUV package runs in an isolated Python environment. On a curved CAD receiver, chart merging and ARAP reduced charts from 11 to 10 and upstream area distortion by approximately 73%, while true occupancy decreased from 35.72% to 28.78%. Both GLB outputs passed overlap, degeneration and bounds checks. Geometry-only candidates; see [AUTOUV.md](AUTOUV.md).

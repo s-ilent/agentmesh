@@ -1,0 +1,101 @@
+{
+  "commit": "ea5b135985a5e2de22e9eac9f9b3deb557946d15",
+  "run": 52486071876,
+  "artifact": 18129857797,
+  "upstream_commit": "f0e0ff8963210b35e362a15eaf56d88d07fdd778",
+  "cad_run": 52455400053,
+  "source_sha256": "6556c6914d03d0b4525f628240d96a0c524b29726feb8e20b5e2ed1ea655f7c3",
+  "triangles": 1846,
+  "exact_weld_vertices": 925,
+  "source_preserved": true,
+  "geometry_only": true,
+  "layouts": {
+    "initial": {
+      "upstream": {
+        "n_faces": 1846,
+        "n_charts": 11,
+        "components_before_weld": 1,
+        "components_after_weld": 1,
+        "fill_ratio": 0.4609726160336599,
+        "flipped_triangles": 0,
+        "mean_angle_distortion": 1.0000133528455557,
+        "mean_area_distortion": 0.022415361064055686,
+        "method_counts": {
+          "lscm": 10,
+          "planar": 1
+        },
+        "time_seconds": 0.266,
+        "time_breakdown": {
+          "segment": 0.113,
+          "parameterize": 0.152,
+          "pack": 0
+        }
+      },
+      "audit": {
+        "triangles": 1846,
+        "overlap_pairs": 0,
+        "overlap_area": 0,
+        "degenerate": 0,
+        "outside": 0,
+        "occupancy": 0.3571934477721611
+      },
+      "mixed_orientation_charts": 0,
+      "negative_orientation_charts": 1,
+      "exported_uv_audit": {
+        "triangles": 1846,
+        "overlap_pairs": 0,
+        "overlap_area": 0,
+        "degenerate": 0,
+        "outside": 0,
+        "occupancy": 0.35719343027157413
+      }
+    },
+    "refined": {
+      "upstream": {
+        "n_faces": 1846,
+        "n_charts": 10,
+        "components_before_weld": 1,
+        "components_after_weld": 1,
+        "fill_ratio": 0.3662908811052075,
+        "flipped_triangles": 0,
+        "mean_angle_distortion": 1.0000459050432116,
+        "mean_area_distortion": 0.0059535891852665656,
+        "method_counts": {
+          "arap": 9,
+          "planar": 1
+        },
+        "time_seconds": 0.425,
+        "time_breakdown": {
+          "segment": 0.197,
+          "parameterize": 0.227,
+          "pack": 0
+        }
+      },
+      "audit": {
+        "triangles": 1846,
+        "overlap_pairs": 0,
+        "overlap_area": 0,
+        "degenerate": 0,
+        "outside": 0,
+        "occupancy": 0.28783734203343786
+      },
+      "mixed_orientation_charts": 0,
+      "negative_orientation_charts": 1,
+      "exported_uv_audit": {
+        "triangles": 1846,
+        "overlap_pairs": 0,
+        "overlap_area": 0,
+        "degenerate": 0,
+        "outside": 0,
+        "occupancy": 0.28783734863824656
+      }
+    }
+  },
+  "limitations": [
+    "lower true occupancy after refinement",
+    "one consistently negative-oriented chart in each layout",
+    "pre-bake geometry only",
+    "single curved CAD test; no universal superiority claimed",
+    "offline installer not exercised"
+  ]
+}
