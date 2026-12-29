@@ -774,3 +774,68 @@ The two actual GLB exports were reimported and rendered with identical
 review settings. The mark was visible; the AO diagnostic images were
 pixel-identical. No Unity or independent-agent qualification.
 See [receipt](../reports/qualification-stamp-orm.json).
+
+## Select a material on a multi-primitive runtime mesh
+
+The surface-stamp GLB adapter now supports several indexed triangle
+primitives and more than one material on the same untransformed static
+mesh. Explicitly choose the target material index; the old single-material
+default remains available. All other primitive triangles become
+conservative blockers, including transparent surfaces. Additional
+caller-supplied blockers are still supported. This deliberately does
+not attempt through-glass or curved-surface projection.
+
+```python
+from agentmesh.stamp_glb import read, write
+
+doc, buf, attributes, faces, images, maps = read(
+    "before.glb", material_index=0)
+# Inspect the selected material's flattened faces, using the returned
+# attributes and indices, then create the existing Stamp definitions.
+report = write("before.glb", "after.glb", stamps,
+               material_index=0, supersample=8, gutter=12)
+print(report["primitive_face_ranges"])
+```
+
+The read API concatenates selected primitives in document order.
+Stamp.faces refers to indices in that flattened triangle list, not
+the original per-primitive triangle numbers. Use the reported
+primitive/first_face/face_count ranges to identify the correspondence.
+All original primitive attributes, indices, materials, texture
+bindings and non-target buffer-view bytes are retained. Interleaved
+accessors can be read; invalid access bounds are rejected. Output
+is re-decoded before publication. No new geometry is serialized.
+
+Selected maps must be independent from other materials: shared
+texture references, alternate texture indices using the same image,
+shared image buffer views and overlapping target image views are
+rejected, not silently cloned. The target must still use the original
+opaque material requirements, embedded RGB(A) PNGs, a unique UV0
+atlas, UV1, normals and tangents. All images must be embedded.
+The existing AO red and channel-specific gutter protections apply.
+This is not support for multi-node transformations, animation,
+skinning, morph targets, arbitrary glTF extensions or texture
+sharing across material domains. The report's geometry hash covers
+all non-target buffer views, including untouched image payloads.
+
+### Reproduce the tested authoring operation
+
+```sh
+python tests/test_stamp_materials.py
+python am.py build examples/panel-ao-moving.json ./panel --blender /path/to/blender
+python tests/test_stamp_materials.py ./panel ./multi-control
+```
+
+The second test invocation partitions the existing panel's 44 case
+triangles into two selected primitives and the other 332 triangles
+into a separate material with independent copies of its original maps.
+It does not design a new asset. It adds the same simple planar mark
+as the previous stamp control, crossing the selected primitives.
+The baked baseline remains byte-identical to the earlier qualified
+panel. The stamped result changes 312 albedo and 312 roughness
+pixels; normal, AO, metallic, all material definitions and non-target
+buffer views remain exact. Both actual GLBs imported into Blender
+4.5.17 with 376 triangles and two materials and rendered with matched
+settings. The mark was visible in the stamped export. Six focused
+host tests passed, along with the existing surface-stamp controls.
+See [receipt](../reports/qualification-stamp-materials.json).

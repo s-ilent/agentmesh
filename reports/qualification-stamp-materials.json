@@ -1,0 +1,74 @@
+{
+  "scope": "Material-selected post-bake surface stamps, existing standalone panel and six host controls",
+  "base_commit": "ec87fd8e5808c5734bec3e103bfa2d6b16cad404",
+  "tested_blobs": {
+    "agentmesh/stamp_glb.py": "8680691149e830b51b8a17f26d3b6f5e465dd6b9",
+    "agentmesh/surface_stamps.py": "bff82cba77ce28468453064be59bc70a63c6818a",
+    "tests/test_stamp_materials.py": "6c6b21347961ba9de01908936a2b93eac7903d7d"
+  },
+  "host_tests": {
+    "passed": 6,
+    "existing_surface_stamp_controls_passed": true,
+    "shared_texture_and_image_rejected": true,
+    "other_material_obstruction_rejected": true
+  },
+  "fixture": {
+    "blender": "4.5.17 LTS 2f5ec98689b8",
+    "original_panel_sha256": "5ba15f15ecfc016b4ba410a8e3d64ce97fdf5517a6304df2d9255c1dc256d1a6",
+    "multi_material_baseline_sha256": "f4c5e0d2bfdf0b42be9362023a2ee9b90fe200e0cbf34e328f8f5b8079c0d680",
+    "stamped_sha256": "7c679ef8d0c2ab41239de842b61d53153ee54bac73b2c41f70cccb56567da8e5",
+    "total_triangles": 376,
+    "materials": 2,
+    "primitives": 3,
+    "target_triangles": 44,
+    "other_primitive_blocker_triangles": 332,
+    "selected_face_ranges": [
+      {
+        "primitive": 0,
+        "first_face": 0,
+        "face_count": 22
+      },
+      {
+        "primitive": 1,
+        "first_face": 22,
+        "face_count": 22
+      }
+    ],
+    "non_target_buffer_views_exact": true,
+    "nonstorage_json_equal": true,
+    "all_target_accessor_values_equal": true,
+    "changed_channels": {
+      "albedo": [
+        312,
+        312,
+        312
+      ],
+      "normal": [
+        0,
+        0,
+        0
+      ],
+      "metallic_roughness": [
+        0,
+        312,
+        0
+      ]
+    },
+    "real_fixture_gutter_changes": 0,
+    "render": {
+      "both_exports_reimported_and_rendered": true,
+      "resolution": [
+        720,
+        520
+      ],
+      "changed_pixels": 1463,
+      "stamped_render_inspected": true
+    }
+  },
+  "limitations": [
+    "Existing panel split into independent material domains for the control; not a new production asset.",
+    "One untransformed mesh node only; shared image domains rejected; transparent geometry blocks conservatively.",
+    "Existing host surface-stamp controls run from standalone archive; full historical suite and independent-agent trials not rerun.",
+    "No Unity validation."
+  ]
+}
