@@ -2,7 +2,8 @@
 
 Simple subdivision (not smoothing or arbitrary retopology) is evaluated
 independently on the basis and each authored shape, with the same topology.
-Blender propagates weights and UVs. Keep the rig, actions and source meshes.
+Interpolate weights with Blender Data Transfer on a dense rest-surface donor.
+Keep the rig, actions and source meshes.
 """
 import argparse
 import hashlib
@@ -84,6 +85,12 @@ def transfer_weights(src,dst):
     for m in list(donor.modifiers):donor.modifiers.remove(m)
     if donor.data.shape_keys:donor.shape_key_clear()
     donor.animation_data_clear()
+    # Explicit zero entries prevent sparse-weight interpolation from treating
+    # missing influences as absent samples instead of zero.
+    for v in donor.data.vertices:
+        present={g.group for g in v.groups}
+        for group in donor.vertex_groups:
+            if group.index not in present:group.add([v.index],0.0,"REPLACE")
     ids=list(range(len(dst.data.vertices)))
     for group in dst.vertex_groups:group.remove(ids)
     select(dst)
@@ -114,7 +121,10 @@ def zero_keys():
 def evaluated(o):
     ev=o.evaluated_get(bpy.context.evaluated_depsgraph_get())
     mesh=ev.to_mesh()
-    try:return coords(mesh.vertices),topology(mesh)
+    try:
+        v=coords(mesh.vertices).astype(np.float64)
+        m=np.asarray(ev.matrix_world,dtype=np.float64)
+        return v@m[:3,:3].T+m[:3,3],topology(mesh)
     finally:ev.to_mesh_clear()
 
 sig={o.name:source_signature(o) for o in sources}
@@ -183,25 +193,37 @@ assert ad and ad.nla_tracks
 tracks=list(ad.nla_tracks)
 saved=[(t.mute,t.is_solo) for t in tracks]
 frame=scene.frame_current
+original_pose_position=rig.data.pose_position
+original_key_values=[(k,k.value) for o in sources for k in key_values(o)]
 clip_tracks=[t for t in tracks if t.strips and any(s.action for s in t.strips)]
 assert clip_tracks
+reference_world={}
 def compare(label):
     bpy.context.view_layer.update()
     errors=[]
+    world=[]
+    motion=[]
+    shape_motion=[]
     for src,dst,_ in pairs:
         v,f=evaluated(src);w,g=evaluated(dst)
         assert f==g,(src.name,len(f),len(g))
         d=np.linalg.norm(v-w,axis=1)
         assert np.isfinite(d).all()
         errors.extend(d.tolist())
+        world.append(v)
+        if label=="rest":reference_world[src.name]=v.copy()
+        else:
+            motion.extend(np.linalg.norm(v-reference_world[src.name],axis=1).tolist())
+            if key_values(src):shape_motion.extend(np.linalg.norm(v-reference_world[src.name],axis=1).tolist())
     d=np.asarray(errors)
-    return {"label":label,"samples":len(d),"rms":float(np.sqrt(np.mean(d*d))),"p95":float(np.quantile(d,.95)),"max":float(d.max())}
+    extent=float(np.ptp(np.concatenate(list(reference_world.values())),axis=0).max())
+    return {"label":label,"samples":len(d),"world_span":extent,"rms":float(np.sqrt(np.mean(d*d))),"p95":float(np.quantile(d,.95)),"max":float(d.max()),"relative_rms":float(np.sqrt(np.mean(d*d))/extent),"relative_max":float(d.max()/extent),"source_motion_max":max(motion,default=0.0),"source_morph_mesh_motion_max":max(shape_motion,default=0.0)}
 checks=[]
 zero_keys()
 for t in tracks:t.is_solo=False;t.mute=True
 rig.data.pose_position="REST"
 checks.append(compare("rest"))
-assert checks[-1]["max"]<1e-5,checks[-1]
+assert checks[-1]["relative_max"]<1e-5,checks[-1]
 # Test each actual expression and a mixture, independent of skeleton motion.
 morph_names=sorted({k.name for o in sources for k in key_values(o)})
 for name in morph_names:
@@ -220,19 +242,24 @@ selected=sorted(clip_tracks,key=lambda t:(not any(s in t.name.lower() for s in (
 for t in selected:
     for x in tracks:x.mute=x!=t
     strip=t.strips[0]
+    sampled_bones=[]
     for fraction in (.25,.7):
         scene.frame_set(round(strip.frame_start+(strip.frame_end-strip.frame_start)*fraction))
         zero_keys()
         checks.append(compare(t.name+" @ "+str(scene.frame_current)))
+        sampled_bones.append(np.asarray([np.asarray(b.matrix) for b in rig.evaluated_get(bpy.context.evaluated_depsgraph_get()).pose.bones]))
+    assert np.max(np.abs(sampled_bones[0]-sampled_bones[1]))>1e-5,"Inactive or stationary animation: "+t.name
     for o in sources+refined:
         for key in key_values(o):key.value=.35
     checks.append(compare(t.name+" with expressions"))
     zero_keys()
-assert max(c["max"] for c in checks)<.35,checks
+assert max(c["relative_max"] for c in checks)<.025 and max(c["relative_rms"] for c in checks)<.005,checks
 # Restore original source rig and remove temporary comparison modifiers.
 for t,(mute,solo) in zip(tracks,saved):t.mute=mute;t.is_solo=solo
+rig.data.pose_position=original_pose_position
 scene.frame_set(frame)
 zero_keys()
+for key,value in original_key_values:key.value=value
 for src,dst,test in pairs:
     src.modifiers.remove(test)
     assert source_signature(src)==sig[src.name]
@@ -260,6 +287,25 @@ assert d.get("skins") and d.get("animations")
 primitives=[p for m in d["meshes"] for p in m["primitives"]]
 skin_primitives=[p for p in primitives if {"JOINTS_0","WEIGHTS_0"}<=set(p["attributes"])]
 assert skin_primitives
+bl,kind=struct.unpack_from("<I4s",b,20+n)
+assert kind==b"BIN\\x00"
+buf=b[28+n:28+n+bl]
+def accessor(i):
+    ac=d["accessors"][i];view=d["bufferViews"][ac["bufferView"]]
+    dtype=np.dtype({5121:"u1",5123:"<u2",5125:"<u4",5126:"<f4"}[ac["componentType"]])
+    count={"SCALAR":1,"VEC2":2,"VEC3":3,"VEC4":4}[ac["type"]]
+    v=np.ndarray((ac["count"],count),dtype,buffer=buf,offset=view.get("byteOffset",0)+ac.get("byteOffset",0),
+                 strides=(view.get("byteStride",dtype.itemsize*count),dtype.itemsize))
+    return v.astype(np.float64)/np.iinfo(dtype).max if ac.get("normalized",False) else v
+export_weights=[]
+for prim in skin_primitives:
+    attrs=prim["attributes"]
+    sets=sorted(k for k in attrs if k.startswith("WEIGHTS_"))
+    assert all(k.replace("WEIGHTS_","JOINTS_") in attrs for k in sets)
+    w=np.concatenate([accessor(attrs[k]) for k in sets],axis=1)
+    assert np.isfinite(w).all() and np.min(w)>=0 and np.max(np.abs(w.sum(axis=1)-1))<1e-5
+    export_weights.append({"vertices":len(w),"sets":len(sets),"min_sum":float(w.sum(axis=1).min()),"max_sum":float(w.sum(axis=1).max()),"max_influences":int(np.count_nonzero(w>1e-7,axis=1).max())})
+assert max(r["max_influences"] for r in export_weights)==max(r["weight_sums"]["max_influences"] for r in rows if r["weight_sums"])
 targets=[p for p in primitives if p.get("targets")]
 assert targets and all("POSITION" in target for p in targets for target in p["targets"])
 assert set(morph_names)<=set(n for m in d["meshes"] for n in m.get("extras",{}).get("targetNames",[]))
@@ -272,6 +318,6 @@ assert set(morph_names)<=set(k.name for o in imported for k in key_values(o))
 report={"source_sha256":hashlib.sha256(a.asset.read_bytes()).hexdigest(),"blender":bpy.app.version_string,
         "levels":a.levels,"meshes":rows,"checks":checks,"source_meshes_preserved":True,
         "animation_names":animation_names,"glb_skins":len(d["skins"]),"glb_primitives":len(primitives),"glb_skin_primitives":len(skin_primitives),
-        "glb_morph_primitives":len(targets),"morph_names":morph_names,"glb_reimported":True}
+        "glb_morph_primitives":len(targets),"exported_weights":export_weights,"morph_names":morph_names,"glb_reimported":True}
 (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2),flush=True)
