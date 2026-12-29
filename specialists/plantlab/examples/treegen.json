@@ -1,0 +1,11 @@
+{
+  "format": "plant-toolkit/1",
+  "engine": "treegen",
+  "name": "Golden Cane Palm",
+  "recipe": {
+    "species": "Golden Cane Palm",
+    "seed": 42,
+    "detail": "balanced",
+    "resolution": 256
+  }
+}

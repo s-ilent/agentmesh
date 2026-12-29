@@ -1,0 +1,88 @@
+{
+  "pitcher": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent pitcher",
+      "recipe": {
+        "species": "Trumpet Pitcher Plant",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.52,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#8fae45",
+        "tips": "#b3c270",
+        "roughness": 0.75,
+        "veins": 0.58,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "pitcher",
+      "count": 9,
+      "height": 0.52
+    }
+  },
+  "grass": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent grass",
+      "recipe": {
+        "species": "Peace Lily",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.88,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#648345",
+        "tips": "#c5b98a",
+        "roughness": 0.75,
+        "veins": 0.58,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "grass",
+      "blades": 80,
+      "plumes": 7,
+      "height": 0.82
+    }
+  },
+  "hydrangea": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent hydrangea",
+      "recipe": {
+        "species": "White Moth Orchid",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.53,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#3d733a",
+        "tips": "#9cb681",
+        "roughness": 0.57,
+        "veins": 0.48,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "hydrangea",
+      "shoots": 4,
+      "florets": 47,
+      "height": 0.44
+    }
+  }
+}

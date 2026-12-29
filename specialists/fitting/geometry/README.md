@@ -1,0 +1,15 @@
+# Reusable garment fitter v0.2
+
+Python prototype, coordinates in metres (Y up, symmetric body about X=0). Install requirements.txt and run python -m unittest discover -v. Original v0.1 BodyField and OBJ CLI retained. New optional modules:
+- layers.islands: weld positions for connected-component classification without altering original geometry.
+- layers.host_transport: smooth weighted local rigid/translation transform from source host vertices to deformed host vertices.
+- layers.layer_fit: only move nearby detached islands relative to the chosen host (largest island by default; explicit host label list recommended for multiple main shells). Inputs are original positions, triangulated connectivity and prior field fit. Does not classify garment construction automatically. Use only after checking layer clearance and distortion.
+- posture.transport_controls: move existing paired landmarks with a body morph by barycentric interpolation from nearby triangles, then build a new BodyField. Nearest-triangle candidates are approximate. Source and morphed body must share topology. Use selected masks to limit regions. Store generated body fields outside the tools kit.
+
+8 automated tests pass, including rigid transport, unchanged host and selective morph transfer. These tests validate the methods, not arbitrary avatar compatibility. FBX rigged export was performed with a separate experimental script in the project and is not a generic feature of this solver package. No avatar meshes, cached fields or garment assets included. Fill profile.template.json with paired measured landmarks (at least two per section), adding limb sections as needed. See build_field.py.
+
+### Strain-gated fitting
+
+`BodyField.fit_bounded(v, faces, policy='fitted', lower=.8, upper=1.25)` estimates an independent local anatomical affine scale from paired body controls, projects welded mesh edges into the interval, and rejects a candidate if the final interval is violated. For collision-aware iterations, create `EdgeStrain` with `anatomical_lengths`, project after each proposed geometry correction, and call `require` after **all** layer, clearance and geometry changes. Never use the distorted candidate as the reference. The default bounds are ratios relative to anatomical scaling, not raw donor edge lengths. Use a slightly narrower working interval to leave a numerical margin. The guard includes all nondegenerate welded edges; seam-split vertices are transported together without changing UVs or topology.
+
+A strain gate alone is not a cloth collision or orientation guarantee. Check exposed surface/body intersections, self-intersections, triangle quality, and posed clearance separately. Inward leg-end closures or other intentionally buried construction surfaces need a donor-verified mask, not forced exterior projection. Report mask counts and verify concealment. Legacy unguarded `fit` and OBJ CLI are retained for compatibility; use `fit_bounded` or the explicit guard when hard limits are required.

@@ -1,0 +1,169 @@
+{
+  "outputs": {
+    "broadleaf_91_full": {
+      "vertices": 2330,
+      "triangles": 3560,
+      "materials": 1,
+      "dimensions_xyz": [
+        0.7803865671157837,
+        1.3200000524520874,
+        0.7569887638092041
+      ]
+    },
+    "broadleaf_91_economy": {
+      "vertices": 532,
+      "triangles": 596,
+      "materials": 1,
+      "dimensions_xyz": [
+        0.7806929349899292,
+        1.3200000524520874,
+        0.7571832537651062
+      ]
+    },
+    "broadleaf_207_full": {
+      "vertices": 2451,
+      "triangles": 3744,
+      "materials": 1,
+      "dimensions_xyz": [
+        0.7921521663665771,
+        1.3200000524520874,
+        0.7530773878097534
+      ]
+    },
+    "broadleaf_207_economy": {
+      "vertices": 558,
+      "triangles": 624,
+      "materials": 1,
+      "dimensions_xyz": [
+        0.7937735319137573,
+        1.3200000524520874,
+        0.7547441720962524
+      ]
+    },
+    "palm_91_full": {
+      "vertices": 19268,
+      "triangles": 27916,
+      "materials": 1,
+      "dimensions_xyz": [
+        2.100816249847412,
+        1.649999976158142,
+        1.7360347509384155
+      ]
+    },
+    "palm_91_economy": {
+      "vertices": 3536,
+      "triangles": 3400,
+      "materials": 1,
+      "dimensions_xyz": [
+        2.1184730529785156,
+        1.649999976158142,
+        1.750616192817688
+      ]
+    },
+    "palm_91_compact": {
+      "vertices": 2246,
+      "triangles": 1780,
+      "materials": 1,
+      "dimensions_xyz": [
+        2.117455244064331,
+        1.649999976158142,
+        1.7497596740722656
+      ]
+    },
+    "palm_207_full": {
+      "vertices": 19268,
+      "triangles": 27916,
+      "materials": 1,
+      "dimensions_xyz": [
+        1.795545220375061,
+        1.649999976158142,
+        1.3140987157821655
+      ]
+    },
+    "palm_207_economy": {
+      "vertices": 3536,
+      "triangles": 3400,
+      "materials": 1,
+      "dimensions_xyz": [
+        1.8018841743469238,
+        1.649999976158142,
+        1.3186705112457275
+      ]
+    },
+    "palm_207_compact": {
+      "vertices": 2246,
+      "triangles": 1780,
+      "materials": 1,
+      "dimensions_xyz": [
+        1.8061912059783936,
+        1.649999976158142,
+        1.3216962814331055
+      ]
+    },
+    "fern_91_full": {
+      "vertices": 20235,
+      "triangles": 27420,
+      "materials": 1,
+      "dimensions_xyz": [
+        1.138509750366211,
+        0.47999998927116394,
+        1.0494552850723267
+      ]
+    },
+    "fern_91_economy": {
+      "vertices": 4470,
+      "triangles": 3540,
+      "materials": 1,
+      "dimensions_xyz": [
+        1.1428756713867188,
+        0.47999998927116394,
+        1.0534371137619019
+      ]
+    },
+    "fern_91_compact": {
+      "vertices": 3000,
+      "triangles": 1950,
+      "materials": 1,
+      "dimensions_xyz": [
+        1.135676622390747,
+        0.47999998927116394,
+        1.0468034744262695
+      ]
+    },
+    "fern_207_full": {
+      "vertices": 20235,
+      "triangles": 27420,
+      "materials": 1,
+      "dimensions_xyz": [
+        0.996205747127533,
+        0.47999998927116394,
+        1.0278220176696777
+      ]
+    },
+    "fern_207_economy": {
+      "vertices": 4470,
+      "triangles": 3540,
+      "materials": 1,
+      "dimensions_xyz": [
+        1.0007054805755615,
+        0.47999998927116394,
+        1.032425045967102
+      ]
+    },
+    "fern_207_compact": {
+      "vertices": 3000,
+      "triangles": 1950,
+      "materials": 1,
+      "dimensions_xyz": [
+        0.9973625540733337,
+        0.47999998927116394,
+        1.029001235961914
+      ]
+    }
+  },
+  "verified_glbs": 16,
+  "repeated_seed_91_byte_identical": 8,
+  "unchanged_treegen_source_files": 931,
+  "full_regression_run": false,
+  "pbr_review": false
+}

@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Optional specialist runtime and generated outputs
+/specialists/plantlab/engines/
+/specialists/plantlab/node_modules/

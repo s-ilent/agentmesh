@@ -1,0 +1,157 @@
+{
+  "broadleaf": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Peace Lily",
+      "recipe": {
+        "species": "Peace Lily",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 1.32,
+        "spread": 0.9,
+        "lean": 0,
+        "variation": 0.35,
+        "leaf": "#326828",
+        "tips": "#82ab43",
+        "roughness": 0.76,
+        "veins": 0.74,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "broadleaf",
+      "count": 3
+    }
+  },
+  "palm": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent palm",
+      "recipe": {
+        "species": "Peace Lily",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 1.65,
+        "spread": 1.0,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#427533",
+        "tips": "#a5b96a",
+        "roughness": 0.68,
+        "veins": 0.56,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "palm",
+      "stems": 2,
+      "stemHeight": 0.86,
+      "radius": 0.025,
+      "fronds": 7,
+      "frondLength": 0.74,
+      "pairs": 13,
+      "bark": "#a19a5e"
+    }
+  },
+  "bamboo": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent bamboo",
+      "recipe": {
+        "species": "Golden Bamboo",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 1.65,
+        "spread": 1.0,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#467735",
+        "tips": "#a1b96a",
+        "roughness": 0.68,
+        "veins": 0.56,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "bamboo",
+      "canes": 4,
+      "height": 1.48,
+      "radius": 0.022,
+      "nodes": 9,
+      "bark": "#b39b51"
+    }
+  },
+  "tree": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent tree",
+      "recipe": {
+        "species": "Peace Lily",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 1.55,
+        "spread": 1.0,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#416f34",
+        "tips": "#8ca44e",
+        "roughness": 0.68,
+        "veins": 0.56,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "tree",
+      "height": 1.12,
+      "radius": 0.036,
+      "branches": 10,
+      "branchLength": 0.47,
+      "twigs": 4,
+      "leaves": 6,
+      "leafLength": 0.115,
+      "bark": "#92745b"
+    }
+  },
+  "rose": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent rose",
+      "recipe": {
+        "species": "Garden Rose",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.85,
+        "spread": 1.0,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#3c6d39",
+        "tips": "#f6e3cf",
+        "roughness": 0.68,
+        "veins": 0.56,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "rose",
+      "height": 0.64,
+      "shoots": 6,
+      "flowerRadius": 0.083,
+      "bark": "#847957"
+    }
+  }
+}

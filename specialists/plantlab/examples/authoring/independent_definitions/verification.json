@@ -1,0 +1,92 @@
+{
+  "upstream_files_verified": 931,
+  "source": "independently authored growth code, native makeBrush geometry and native material atlas; no stock growth dispatch",
+  "specimens": {
+    "broadleaf_91": {
+      "triangles": 3560,
+      "dimensions_xyz": [
+        0.7803865671157837,
+        1.3200000524520874,
+        0.7569887638092041
+      ]
+    },
+    "broadleaf_207": {
+      "triangles": 3744,
+      "dimensions_xyz": [
+        0.7921521663665771,
+        1.3200000524520874,
+        0.7530773878097534
+      ]
+    },
+    "palm_91": {
+      "triangles": 27916,
+      "dimensions_xyz": [
+        2.100816249847412,
+        1.649999976158142,
+        1.7360347509384155
+      ]
+    },
+    "palm_207": {
+      "triangles": 27916,
+      "dimensions_xyz": [
+        1.795545220375061,
+        1.649999976158142,
+        1.3140987157821655
+      ]
+    },
+    "bamboo_91": {
+      "triangles": 16832,
+      "dimensions_xyz": [
+        1.2674354314804077,
+        1.649999976158142,
+        1.0195724964141846
+      ]
+    },
+    "bamboo_207": {
+      "triangles": 15984,
+      "dimensions_xyz": [
+        1.0933332443237305,
+        1.649999976158142,
+        1.126128911972046
+      ]
+    },
+    "tree_91": {
+      "triangles": 14700,
+      "dimensions_xyz": [
+        1.3151766061782837,
+        1.5499999523162842,
+        1.337860107421875
+      ]
+    },
+    "tree_207": {
+      "triangles": 14700,
+      "dimensions_xyz": [
+        1.3134872913360596,
+        1.5499999523162842,
+        1.3546931743621826
+      ]
+    },
+    "rose_91": {
+      "triangles": 45888,
+      "dimensions_xyz": [
+        1.033500075340271,
+        0.8500000238418579,
+        0.894694983959198
+      ]
+    },
+    "rose_207": {
+      "triangles": 45888,
+      "dimensions_xyz": [
+        1.0331666469573975,
+        0.8500000238418579,
+        0.910984456539154
+      ]
+    }
+  },
+  "limitations": [
+    "diagnostic renderer, not full PBR",
+    "triangle counts exceed the original low-poly references",
+    "no reference-matched quality claim",
+    "only TreeGen exercised"
+  ]
+}

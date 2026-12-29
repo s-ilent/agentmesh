@@ -1,0 +1,32 @@
+{
+  "name": "Small ornamental branching plant (test recipe)",
+  "definition": {
+    "key": "ornamentalTest",
+    "overrides": {
+      "name": "Small ornamental branching plant",
+      "latin": null,
+      "params": {
+        "scale": 1.5,
+        "scaleV": 0,
+        "ratio": 0.018,
+        "baseSize": 0.25,
+        "branches": [
+          0,
+          8,
+          5,
+          0
+        ],
+        "length": [
+          1,
+          0.48,
+          0.35,
+          0.25
+        ]
+      },
+      "foliage": {
+        "size": 0.12,
+        "leavesPerBranch": 10
+      }
+    }
+  }
+}

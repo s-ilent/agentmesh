@@ -1,0 +1,83 @@
+{
+  "monstera": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent monstera",
+      "recipe": {
+        "species": "Monstera",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 1.3,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#306a40",
+        "tips": "#a9c27b",
+        "roughness": 0.66,
+        "veins": 0.38,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "monstera",
+      "leaves": 10
+    }
+  },
+  "bromeliad": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent bromeliad",
+      "recipe": {
+        "species": "Scarlet Bromeliad",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.52,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#467b3e",
+        "tips": "#d64139",
+        "roughness": 0.66,
+        "veins": 0.38,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "bromeliad",
+      "leaves": 23
+    }
+  },
+  "willow": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent willow",
+      "recipe": {
+        "species": "Peace Lily",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 5.5,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#729b43",
+        "tips": "#b5c373",
+        "roughness": 0.66,
+        "veins": 0.38,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "willow",
+      "branches": 12
+    }
+  }
+}

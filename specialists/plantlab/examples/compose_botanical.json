@@ -1,0 +1,50 @@
+{
+  "format": "plant-composition/1",
+  "components": {
+    "replacement": {
+      "source": {
+        "component": "oak_donor",
+        "kinds": [
+          "leaf"
+        ],
+        "island": 0,
+        "anchor": 0
+      },
+      "attach": {
+        "component": "shrub",
+        "mode": "leaf_anchors",
+        "size_mode": "native",
+        "scale": 0.8
+      },
+      "export_component": true
+    },
+    "shrub": {
+      "preset": {
+        "engine": "eztree",
+        "species": "Bush 1",
+        "seed": 42,
+        "overrides": {
+          "options": {
+            "leaves": {
+              "count": 5,
+              "size": 1.7
+            }
+          }
+        }
+      },
+      "scale": 0.1,
+      "include": [
+        "wood"
+      ]
+    },
+    "oak_donor": {
+      "preset": {
+        "engine": "treegen",
+        "species": "English Oak",
+        "seed": 42
+      },
+      "lod": 1,
+      "emit": false
+    }
+  }
+}

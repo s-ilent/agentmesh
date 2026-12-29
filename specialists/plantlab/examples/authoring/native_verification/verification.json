@@ -1,0 +1,99 @@
+{
+  "engine": "TreeGen Studio",
+  "source_files_verified": 931,
+  "source_unchanged": true,
+  "clean_generated_glbs": 10,
+  "all_glbs_reopened": true,
+  "distinct_seeds": true,
+  "repeat_position_streams_byte_identical": true,
+  "reference_meshes_used": 0,
+  "reference_textures_used": 0,
+  "results": {
+    "rose_91": {
+      "triangles": 32578,
+      "dimensions_xyz": [
+        0.6300736665725708,
+        0.8500000238418579,
+        0.5515888929367065
+      ]
+    },
+    "rose_207": {
+      "triangles": 32578,
+      "dimensions_xyz": [
+        0.6548152565956116,
+        0.8500000238418579,
+        0.5489062070846558
+      ]
+    },
+    "broadleaf_91": {
+      "triangles": 3560,
+      "dimensions_xyz": [
+        0.7803865671157837,
+        1.3200000524520874,
+        0.7569887638092041
+      ]
+    },
+    "broadleaf_207": {
+      "triangles": 3744,
+      "dimensions_xyz": [
+        0.7921521663665771,
+        1.3200000524520874,
+        0.7530773878097534
+      ]
+    },
+    "palm_91": {
+      "triangles": 17940,
+      "dimensions_xyz": [
+        1.3104994297027588,
+        1.147985816001892,
+        1.2413136959075928
+      ]
+    },
+    "palm_207": {
+      "triangles": 17940,
+      "dimensions_xyz": [
+        1.2021031379699707,
+        1.1643317937850952,
+        1.1923410892486572
+      ]
+    },
+    "bamboo_91": {
+      "triangles": 4206,
+      "dimensions_xyz": [
+        0.6757554411888123,
+        1.4500000476837158,
+        0.6370128393173218
+      ]
+    },
+    "bamboo_207": {
+      "triangles": 4206,
+      "dimensions_xyz": [
+        0.7436542510986328,
+        1.4500000476837158,
+        0.5611276626586914
+      ]
+    },
+    "tree_91": {
+      "triangles": 21196,
+      "dimensions_xyz": [
+        1.5324331521987915,
+        1.9269649982452393,
+        1.6862283945083618
+      ]
+    },
+    "tree_207": {
+      "triangles": 21072,
+      "dimensions_xyz": [
+        1.7925114631652832,
+        1.9866236448287964,
+        1.8478949069976807
+      ]
+    }
+  },
+  "limitations": [
+    "Diagnostic renderer only; Blender executable exited -11.",
+    "No other engines retested.",
+    "No production LOD validation.",
+    "Visual quality still approximate; rose petals somewhat stiff, palm leaflets regular."
+  ]
+}

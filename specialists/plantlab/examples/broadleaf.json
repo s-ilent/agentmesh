@@ -1,0 +1,11 @@
+{
+  "format": "plant-toolkit/1",
+  "engine": "treegen",
+  "name": "Bird of Paradise",
+  "recipe": {
+    "species": "Bird of Paradise",
+    "seed": 42,
+    "detail": "balanced",
+    "resolution": 256
+  }
+}

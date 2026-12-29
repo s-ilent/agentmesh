@@ -2,7 +2,9 @@
 import argparse,runpy,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent
+SPECIALIST_COMMANDS={'plant':'plantlab/plant.py','garment-field':'fitting/geometry/build_field.py','garment-fit':'fitting/geometry/solver.py'}
 COMMANDS={
+ 'specialists':'specialists.py',
  'curiomesh-turbo':'curiomesh_turbo.py','autouv':'autouv_runtime.py','uvunwrap':'uvunwrap_runtime.py','trimesh':'trimesh_runtime.py','gltf-validator':'gltf_validator_runtime.py','xatlas':'xatlas_runtime.py','build123d':'build123d_runtime.py','material-maker':'material_maker.py','chart-mask':'chart_mask.py','compare-runtime':'compare_runtime.py','extend':'extend_workspace.py','probe':'probe_toolkits.py','sources':'acquire_sources.py','setup':'setup_backends.py','build':'build_game_asset.py','doctor':'agentmesh_doctor.py','qualify':'qualify_agentmesh.py',
  'cad':'build_cad.py','profile':'build_profile.py','roof':'build_roof.py',
  'tiles':'build_surface_tiles.py','texture':'build_texture_tile.py','trim':'build_trim.py',
@@ -35,8 +37,10 @@ def main():
     if len(sys.argv)<2 or sys.argv[1] in ('-h','--help'):
         p=argparse.ArgumentParser(description='AgentMesh host commands. Run am.py COMMAND --help for options.', epilog='For existing .blend assets, see AGENT_QUICKSTART.md: use agentmesh APIs inside Blender and retain the original production build/bake workflow.')
         p.add_argument('--workspace', metavar='DIR', help='Load a provisioned setup.json before COMMAND; also supports exec PROGRAM [ARGS...]')
-        p.add_argument('command',choices=COMMANDS);p.print_help();return
+        p.add_argument('command',choices=[*COMMANDS,*SPECIALIST_COMMANDS]);p.print_help();return
     name=sys.argv[1]
+    if name in SPECIALIST_COMMANDS:
+        raise SystemExit(subprocess.run([sys.executable,str(ROOT/'specialists'/SPECIALIST_COMMANDS[name]),*sys.argv[2:]]).returncode)
     if name not in COMMANDS:raise SystemExit('Unknown command: '+name+' (see am.py --help)')
     path=ROOT/'tools'/COMMANDS[name];sys.argv=[str(path),*sys.argv[2:]]
     runpy.run_path(str(path),run_name='__main__')

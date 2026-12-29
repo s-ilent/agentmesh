@@ -1,0 +1,12 @@
+{
+  "host": {
+    "ground_margin": 0.45
+  },
+  "params": {
+    "climber.seeds": 7,
+    "climber.roofSeeds": 3,
+    "climber.budget": 1800,
+    "climber.leafSize": 0.12,
+    "climber.maxSteps": 100
+  }
+}

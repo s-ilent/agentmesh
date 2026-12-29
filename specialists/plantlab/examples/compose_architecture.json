@@ -1,0 +1,76 @@
+{
+  "format": "plant-composition/1",
+  "components": {
+    "ivy": {
+      "recipe": "ivy.json",
+      "support": {
+        "component": "wall"
+      },
+      "lod": 0
+    },
+    "wall": {
+      "mesh": "arch.glb",
+      "kind": "support"
+    },
+    "fern_template": {
+      "preset": {
+        "engine": "treegen",
+        "species": "Boston Fern",
+        "seed": 31,
+        "overrides": {
+          "detail": "closeup"
+        }
+      },
+      "lod": 0,
+      "emit": false
+    },
+    "ferns": {
+      "source": {
+        "component": "fern_template"
+      },
+      "attach": {
+        "component": "wall",
+        "mode": "explicit",
+        "points": [
+          {
+            "position": [
+              -1.4,
+              0,
+              0.65
+            ]
+          },
+          {
+            "position": [
+              1.35,
+              0,
+              0.65
+            ]
+          }
+        ],
+        "scale": 2.1,
+        "align": "upright"
+      }
+    },
+    "tree": {
+      "preset": {
+        "engine": "seedthree",
+        "species": "whiteOak",
+        "seed": 17,
+        "overrides": {
+          "controls": {
+            "height": 4,
+            "branchDensity": 16,
+            "leafSize": 0.38
+          }
+        }
+      },
+      "origin": [
+        2.9,
+        0,
+        -0.35
+      ],
+      "scale": 0.65,
+      "lod": 1
+    }
+  }
+}

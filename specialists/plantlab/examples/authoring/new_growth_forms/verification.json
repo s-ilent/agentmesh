@@ -1,0 +1,153 @@
+{
+  "specimens": {
+    "fern_91": {
+      "triangles": 27420,
+      "dimensions_xyz": [
+        1.138509750366211,
+        0.47999998927116394,
+        1.0494552850723267
+      ]
+    },
+    "fern_207": {
+      "triangles": 27420,
+      "dimensions_xyz": [
+        0.996205747127533,
+        0.47999998927116394,
+        1.0278220176696777
+      ]
+    },
+    "orchid_91": {
+      "triangles": 55864,
+      "dimensions_xyz": [
+        0.4423242509365082,
+        0.6200000047683716,
+        0.5181506872177124
+      ]
+    },
+    "orchid_207": {
+      "triangles": 55864,
+      "dimensions_xyz": [
+        0.457709401845932,
+        0.6200000047683716,
+        0.4889027774333954
+      ]
+    },
+    "succulent_91": {
+      "triangles": 17920,
+      "dimensions_xyz": [
+        0.484602689743042,
+        0.1599999964237213,
+        0.47108379006385803
+      ]
+    },
+    "succulent_207": {
+      "triangles": 17920,
+      "dimensions_xyz": [
+        0.4864021837711334,
+        0.1599999964237213,
+        0.4172818064689636
+      ]
+    },
+    "climber_91": {
+      "triangles": 49920,
+      "dimensions_xyz": [
+        0.8851621747016907,
+        1.149999976158142,
+        0.36595648527145386
+      ]
+    },
+    "climber_207": {
+      "triangles": 49920,
+      "dimensions_xyz": [
+        0.9252535104751587,
+        1.149999976158142,
+        0.3721863329410553
+      ]
+    }
+  },
+  "checks": {
+    "fern": {
+      "seeds": [
+        91,
+        207
+      ],
+      "geometry_differs": true,
+      "triangles": 27420
+    },
+    "orchid": {
+      "seeds": [
+        91,
+        207
+      ],
+      "geometry_differs": true,
+      "triangles": 55864
+    },
+    "succulent": {
+      "seeds": [
+        91,
+        207
+      ],
+      "geometry_differs": true,
+      "triangles": 17920
+    },
+    "climber": {
+      "seeds": [
+        91,
+        207
+      ],
+      "geometry_differs": true,
+      "triangles": 49920
+    }
+  },
+  "upstream_archive_files_verified": 931,
+  "modified_upstream_files": [],
+  "glbs_reopened": 8,
+  "blender_rendered_seed_91": [
+    "orchid",
+    "climber"
+  ],
+  "notes": [
+    "Static GLB, no wind animation or LOD evaluation.",
+    "Morning glory assumes three vertical supports; supports are not in the GLB, no collision guarantee.",
+    "Species keys select native texture style; native stock growth is not called.",
+    "No reference asset input used in this study.",
+    "Native recipe bounds clamp succulent requested height to 0.16 m.",
+    "No complete engine regression suite rerun.",
+    "v0.15.1 revises only flower geometry: five pleated morning glory lobes, distinct orchid sepals and petals, separate lip side lobes, midlobe, and column. Both seeds exported; Blender full and detail views of revised seed 91. Fern and succulent definitions unchanged. Higher detail, not a geometry optimisation.",
+    "v0.15.2: only orchid spike placement, pedicel paths and flower orientation revised. Both orchid seeds regenerated and GLBs reopened; front and two three-quarter previews inspected. Seed 91 rendered with Blender Cycles; PNG saved before Blender crashed on shutdown. No other specimen or full toolkit regression rerun.",
+    "v0.15.3: replaced global orchid facing with local spike-tangent-relative alternating yaw and pedicels. Both seeds generated and reopened; five diagnostic angles per seed. No Blender or full regression rerun.",
+    "v0.15.4 replaces orchid growth habit and petal outline; both orchid seeds regenerated, no other plant regenerated. Earlier validation records describe earlier versions."
+  ],
+  "latest_pass": {
+    "version": "0.15.3",
+    "glbs_reopened": 2,
+    "diagnostic_azimuths_degrees": [
+      -90,
+      -45,
+      0,
+      90,
+      180
+    ],
+    "blender_rendered_seed_91": [],
+    "full_suite_rerun": false,
+    "upstream_archive_files_verified": 931,
+    "modified_upstream_files": []
+  },
+  "latest_revision": {
+    "version": "0.15.4",
+    "glbs_reopened": 2,
+    "review_azimuths": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ],
+    "renderer": "diagnostic",
+    "blender_rerun": false,
+    "full_regression_rerun": false
+  }
+}

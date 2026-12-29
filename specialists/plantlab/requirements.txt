@@ -1,0 +1,6 @@
+numpy>=1.24
+Pillow>=10
+numba>=0.59
+trimesh>=4
+CairoSVG>=2.7
+scipy>=1.10

@@ -1,0 +1,66 @@
+{
+  "version": "0.17",
+  "specimens": {
+    "water_lily_91": {
+      "triangles": 27568,
+      "dimensions_xyz": [
+        1.1280360221862793,
+        0.25,
+        0.9916391968727112
+      ]
+    },
+    "water_lily_207": {
+      "triangles": 27568,
+      "dimensions_xyz": [
+        1.0673983097076416,
+        0.25,
+        1.1119459867477417
+      ]
+    },
+    "staghorn_91": {
+      "triangles": 15264,
+      "dimensions_xyz": [
+        0.8970995545387268,
+        0.6200000047683716,
+        0.21995750069618225
+      ]
+    },
+    "staghorn_207": {
+      "triangles": 15264,
+      "dimensions_xyz": [
+        0.872147262096405,
+        0.6200000047683716,
+        0.19356630742549896
+      ]
+    },
+    "aloe_91": {
+      "triangles": 54208,
+      "dimensions_xyz": [
+        0.760388195514679,
+        0.7599999904632568,
+        0.7455745339393616
+      ]
+    },
+    "aloe_207": {
+      "triangles": 54208,
+      "dimensions_xyz": [
+        0.658767819404602,
+        0.7599999904632568,
+        0.5417124032974243
+      ]
+    }
+  },
+  "validation": {
+    "GLBs_reopened": 6,
+    "triangle_counts_match": true,
+    "original_TreeGen_files_checked": 931,
+    "original_TreeGen_files_changed": 0,
+    "full_toolkit_suite_rerun": false,
+    "rendering": "CPU diagnostic albedo/vertex color, not PBR"
+  },
+  "limitations": [
+    "Staghorn fork surfaces meet geometrically but are separate patches and retain some angular transitions.",
+    "Water surface and staghorn host are not included.",
+    "Aloe racemes are high-detail geometry, no LODs."
+  ]
+}

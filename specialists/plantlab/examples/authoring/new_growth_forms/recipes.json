@@ -1,0 +1,122 @@
+{
+  "fern": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent fern",
+      "recipe": {
+        "species": "Peace Lily",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.48,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#3a742c",
+        "tips": "#a0bb58",
+        "roughness": 0.75,
+        "veins": 0.58,
+        "variant": "natural"
+      },
+      "leaf": "#497e32",
+      "spread": 0.87
+    },
+    "parameters": {
+      "kind": "fern",
+      "fronds": 15,
+      "length": 0.48,
+      "pairs": 20
+    }
+  },
+  "orchid": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent orchid",
+      "recipe": {
+        "species": "White Moth Orchid",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.62,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#34693d",
+        "tips": "#fff0e4",
+        "roughness": 0.57,
+        "veins": 0.48,
+        "variant": "natural"
+      },
+      "spread": 0.93
+    },
+    "parameters": {
+      "kind": "orchid",
+      "leaves": 6,
+      "spikes": 2,
+      "flowers": 5
+    }
+  },
+  "succulent": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent succulent",
+      "recipe": {
+        "species": "Mexican Snowball",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.16,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#89aaa1",
+        "tips": "#d8a1a3",
+        "roughness": 0.76,
+        "veins": 0.1,
+        "variant": "natural"
+      },
+      "spread": 0.8,
+      "height": 0.12
+    },
+    "parameters": {
+      "kind": "succulent",
+      "leaves": 35,
+      "radius": 0.14
+    }
+  },
+  "climber": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent climber",
+      "recipe": {
+        "species": "Field Bindweed",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 1.15,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#437632",
+        "tips": "#a1b76a",
+        "roughness": 0.65,
+        "veins": 0.54,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "climber",
+      "stems": 3,
+      "height": 1.06,
+      "spacing": 0.22
+    }
+  }
+}

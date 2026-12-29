@@ -1,0 +1,68 @@
+{
+  "version": "0.18",
+  "engine": "TreeGen Studio",
+  "seeds": [
+    91,
+    207
+  ],
+  "outputs": {
+    "monstera_91": {
+      "triangles": 30144,
+      "dimensions_xyz": [
+        1.6641316413879395,
+        1.2999999523162842,
+        1.6632813215255737
+      ]
+    },
+    "monstera_207": {
+      "triangles": 30144,
+      "dimensions_xyz": [
+        1.8464888334274292,
+        1.2999999523162842,
+        1.8571957349777222
+      ]
+    },
+    "bromeliad_91": {
+      "triangles": 15000,
+      "dimensions_xyz": [
+        1.0499393939971924,
+        0.5199999809265137,
+        1.02469801902771
+      ]
+    },
+    "bromeliad_207": {
+      "triangles": 15000,
+      "dimensions_xyz": [
+        1.030633807182312,
+        0.5199999809265137,
+        0.8591741323471069
+      ]
+    },
+    "willow_91": {
+      "triangles": 132864,
+      "dimensions_xyz": [
+        5.972339630126953,
+        5.5,
+        5.503576278686523
+      ]
+    },
+    "willow_207": {
+      "triangles": 132864,
+      "dimensions_xyz": [
+        5.557164669036865,
+        5.5,
+        5.468027114868164
+      ]
+    }
+  },
+  "all_glbs_reopened_and_face_counts_match": true,
+  "upstream_files_checked": 931,
+  "upstream_files_changed": [],
+  "render": "CPU diagnostic albedo and vertex color; no PBR/wind",
+  "full_regression_suite_rerun": false,
+  "notes": [
+    "All growth definitions are independently authored. Donor species select native material maps, not growth routines.",
+    "Monstera perforations are open bands between native surface patches. Patch vertices are not welded; coincident normals are averaged.",
+    "Willow uses individual leaves and petioles and is high-detail only."
+  ]
+}

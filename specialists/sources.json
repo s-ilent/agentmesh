@@ -1,0 +1,107 @@
+[
+  {
+    "filename": "MochiFitter-BlenderAddon-kai-master.zip",
+    "group": "fitting",
+    "sha256": "b4590a5ddf4aab0cacb6da35a462b9cea0c1733474879d018ddc997da5e9ec2a",
+    "tree": "5a3239c4000f4fc146222973ea8e7b260b7e24f01fe4d2fa7a5036a3622609b6",
+    "root": "MochiFitter-BlenderAddon-kai-master",
+    "commit": "ee1327b9e7afc3c8ba39d5462ab0ad1f2bad5eec",
+    "repo": "Mega-Gorilla/MochiFitter-BlenderAddon-kai",
+    "url": "https://codeload.github.com/Mega-Gorilla/MochiFitter-BlenderAddon-kai/zip/ee1327b9e7afc3c8ba39d5462ab0ad1f2bad5eec"
+  },
+  {
+    "filename": "RobustSkinWeightsTransferCode-main.zip",
+    "group": "fitting",
+    "sha256": "b04739eb0f38af9c75e57f2fcbf10669f957182c0949d1114a555801d6903f9d",
+    "tree": "6d0f12b2ba140406447637865eebedcbdb6c1db30cdce6704d419c10eac6e2a0",
+    "root": "RobustSkinWeightsTransferCode-main",
+    "commit": "a60263c17f38625b98a62bea09c91f61f7b865f0",
+    "repo": "rin-23/RobustSkinWeightsTransferCode",
+    "url": "https://codeload.github.com/rin-23/RobustSkinWeightsTransferCode/zip/a60263c17f38625b98a62bea09c91f61f7b865f0"
+  },
+  {
+    "filename": "robust-weight-transfer-main.zip",
+    "group": "fitting",
+    "sha256": "c4d9fbbdb689abe269aea33ea61013875db3d48f9a4489cb0d44200771951f07",
+    "tree": "306a58f503405e8d2f3e8b91212ec535dc84aa36fd54a6fa04ffa9ff9353be06",
+    "root": "robust-weight-transfer-main",
+    "commit": "682ca2f09466b95370e70197322666f768e13887",
+    "repo": "sentfromspacevr/robust-weight-transfer",
+    "url": "https://codeload.github.com/sentfromspacevr/robust-weight-transfer/zip/682ca2f09466b95370e70197322666f768e13887"
+  },
+  {
+    "filename": "ProcThreeTree-main.zip",
+    "group": "plants",
+    "sha256": "6a6ae16b7b88a48522baaf072f650b5763a9bfeb52785e74d5f8e55c21f7703f",
+    "tree": "5bdbbf5873139aa74a0b67b892c224fb6b52cc2c3ba9c546918f134496307198",
+    "root": "ProcThreeTree-main",
+    "commit": "2bb8c3a6348533b3d3d4b739ebeff6338530f264",
+    "repo": "SamG-Coder/ProcThreeTree",
+    "url": "https://codeload.github.com/SamG-Coder/ProcThreeTree/zip/2bb8c3a6348533b3d3d4b739ebeff6338530f264",
+    "online_tree": "212d04cec0babaff7f278b83891cffa19fc0aa07f8255200a11aaab6b95d64b4",
+    "online_extra_files": 2221
+  },
+  {
+    "filename": "SeedThree-main.zip",
+    "group": "plants",
+    "sha256": "a56e365310d1d235d07218f05b1f75261cf203cdd1c36508450d608d2b0a91e0",
+    "tree": "f6cf0fd19e5d867f2f8bd234750b77428bc147e5e9e2f4ab7c7184205b3de721",
+    "root": "SeedThree-main",
+    "commit": "0b23e307c29b3182c3e8d318c30977a905f0d6a5",
+    "repo": "SkyeShark/SeedThree",
+    "url": "https://codeload.github.com/SkyeShark/SeedThree/zip/0b23e307c29b3182c3e8d318c30977a905f0d6a5",
+    "online_tree": "503fcb03f1fe7f9a30a3edf4d3e4c3e6e868f945b98681bdbdfd6136e2a40d78",
+    "online_extra_files": 390
+  },
+  {
+    "filename": "VegetationGeneratorThreeJS-main.zip",
+    "group": "plants",
+    "sha256": "cbe89c56671a69880ca7884dc19edce8c259c4d42d85136977ae1e82aaec7033",
+    "tree": "3dd59ff385a9653101f39e778e225c54091bf0bd260f6b200c7871abce2adb8d",
+    "root": "VegetationGeneratorThreeJS-main",
+    "commit": "f6c26004c0763011248a65725a56ed28339fdf91",
+    "repo": "achrefelouafi/VegetationGeneratorThreeJS",
+    "url": "https://codeload.github.com/achrefelouafi/VegetationGeneratorThreeJS/zip/f6c26004c0763011248a65725a56ed28339fdf91"
+  },
+  {
+    "filename": "ez-tree-main.zip",
+    "group": "plants",
+    "sha256": "b3d9a836640b9f073f364bda46f30df9b71e5695dc7e8c3d6ca4c7374f7e0432",
+    "tree": "c639c430ec40384d1585d884dbe33e6c6b49c1f8a1d0a1718c0a17d939172727",
+    "root": "ez-tree-main",
+    "commit": "dcf309bd86bd521083d9c70f01f2de45fdc7c457",
+    "repo": "dgreenheck/ez-tree",
+    "url": "https://codeload.github.com/dgreenheck/ez-tree/zip/dcf309bd86bd521083d9c70f01f2de45fdc7c457"
+  },
+  {
+    "filename": "lil-gui-0.21.0.tgz",
+    "group": "plants",
+    "sha256": "2d8f16679aedd36ae23c088274b6e915ee3454c6770c6766d898fb35c7883029",
+    "url": "https://registry.npmjs.org/lil-gui/-/lil-gui-0.21.0.tgz"
+  },
+  {
+    "filename": "plants-main.zip",
+    "group": "overgrowth",
+    "sha256": "d1b53dc676aa3854e7458f6ca6b217e0e933397d34a1f6148b617a4835ee6dd8",
+    "url": null,
+    "notes": "Externally supplied, upstream license unresolved; do not redistribute."
+  },
+  {
+    "filename": "three-0.167.1.tgz",
+    "group": "plants",
+    "sha256": "446bb14d6b275d9792fe53be10a0e89de308054e0861160eb5a6b9a683c214c3",
+    "url": "https://registry.npmjs.org/three/-/three-0.167.1.tgz"
+  },
+  {
+    "filename": "three-0.184.0.tgz",
+    "group": "plants",
+    "sha256": "5c8c75278504ff31cedcd736e043b06c18f2cbf220ad7f85fbfaa1a08d3b3626",
+    "url": "https://registry.npmjs.org/three/-/three-0.184.0.tgz"
+  },
+  {
+    "filename": "three-0.187.0.tgz",
+    "group": "plants",
+    "sha256": "ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728",
+    "url": "https://registry.npmjs.org/three/-/three-0.187.0.tgz"
+  }
+]

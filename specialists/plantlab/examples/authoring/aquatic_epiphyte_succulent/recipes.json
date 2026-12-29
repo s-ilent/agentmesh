@@ -1,0 +1,85 @@
+{
+  "water_lily": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent water_lily",
+      "recipe": {
+        "species": "White Water Lily",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.25,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#427749",
+        "tips": "#f9f4e4",
+        "roughness": 0.66,
+        "veins": 0.38,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "water_lily",
+      "count": 8,
+      "flowers": 3
+    }
+  },
+  "staghorn": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent staghorn",
+      "recipe": {
+        "species": "Scarlet Bromeliad",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.62,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#64875b",
+        "tips": "#b5c49b",
+        "roughness": 0.66,
+        "veins": 0.38,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "staghorn",
+      "fronds": 6
+    }
+  },
+  "aloe": {
+    "recipe": {
+      "format": "plant-toolkit/1",
+      "engine": "treegen",
+      "name": "Independent aloe",
+      "recipe": {
+        "species": "Aloe Vera",
+        "asset": "nature",
+        "seed": 91,
+        "detail": "closeup",
+        "resolution": 512,
+        "height": 0.76,
+        "spread": 1,
+        "lean": 0,
+        "variation": 0.6,
+        "leaf": "#62958a",
+        "tips": "#e4993c",
+        "roughness": 0.66,
+        "veins": 0.38,
+        "variant": "natural"
+      }
+    },
+    "parameters": {
+      "kind": "aloe",
+      "leaves": 23,
+      "spikes": 2
+    }
+  }
+}

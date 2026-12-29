@@ -1,0 +1,40 @@
+{
+  "format": "plant-toolkit/1",
+  "engine": "seedthree",
+  "name": "Small ornamental branching plant (test recipe)",
+  "recipe": {
+    "species": "ornamentalTest",
+    "seed": 42,
+    "controls": {},
+    "definition": {
+      "base": "whiteOak",
+      "key": "ornamentalTest",
+      "overrides": {
+        "name": "Small ornamental branching plant",
+        "latin": null,
+        "params": {
+          "scale": 1.5,
+          "scaleV": 0,
+          "ratio": 0.018,
+          "baseSize": 0.25,
+          "branches": [
+            0,
+            8,
+            5,
+            0
+          ],
+          "length": [
+            1,
+            0.48,
+            0.35,
+            0.25
+          ]
+        },
+        "foliage": {
+          "size": 0.12,
+          "leavesPerBranch": 10
+        }
+      }
+    }
+  }
+}

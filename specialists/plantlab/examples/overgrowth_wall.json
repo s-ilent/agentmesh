@@ -1,0 +1,80 @@
+{
+  "format": "plant-toolkit/1",
+  "engine": "overgrowth",
+  "name": "Ivy on host",
+  "recipe": {
+    "species": "Ivy on host",
+    "seed": 42,
+    "params": {
+      "climber.seeds": 7,
+      "climber.roofSeeds": 3,
+      "climber.budget": 1800,
+      "climber.step": 0.09000000357627869,
+      "climber.maxSteps": 100,
+      "climber.branchChance": 0.11999999731779099,
+      "climber.up": 0.41999998688697815,
+      "climber.random": 0.75,
+      "climber.adhesion": 1.0,
+      "climber.adhesionDist": 0.44999998807907104,
+      "climber.maxFloat": 0.30000001192092896,
+      "climber.hangChance": 0.6000000238418579,
+      "climber.hangLength": 2.4000000953674316,
+      "climber.leafSize": 0.12,
+      "climber.leafDensity": 1.25,
+      "climber.flowerChance": 0.02500000037252903,
+      "climber.stemRadius": 0.01600000075995922,
+      "bush.count": 0,
+      "bush.roofShare": 0.3499999940395355,
+      "bush.radius": 0.75,
+      "bush.height": 0.8500000238418579,
+      "bush.clumps": 9.0,
+      "bush.leafSize": 0.0949999988079071,
+      "bush.leafDensity": 230.0,
+      "bush.flowering": 0.3499999940395355,
+      "tree.count": 0,
+      "tree.groundCount": 0,
+      "tree.height": 7.0,
+      "tree.canopy": 0.5199999809265137,
+      "tree.trunk": 0.02800000086426735,
+      "tree.clumps": 13.0,
+      "tree.leafSize": 0.17000000178813934,
+      "tree.leafDensity": 60.0,
+      "tree.lean": 0.3499999940395355,
+      "tree.roots": 6.0,
+      "tree.rootReach": 8.0,
+      "tree.rootBranching": 0.699999988079071,
+      "tree.maxLeaves": 22000.0,
+      "tree.soil": 1.100000023841858,
+      "tree.minSoil": 1.5,
+      "tree.oakShare": 0.3499999940395355,
+      "oak.height": 15.0,
+      "oak.trunk": 0.05000000074505806,
+      "oak.leafSize": 0.20000000298023224,
+      "oak.leafDensity": 45.0,
+      "grass.blades": 18.0,
+      "grass.height": 0.25999999046325684,
+      "grass.flowerChance": 0.30000001192092896,
+      "shade.normalBlend": 0.7799999713897705,
+      "lod1.leafKeep": 0.30000001192092896,
+      "lod2.leafKeep": 0.05999999865889549,
+      "lod.ivyClumpCell": 0.6000000238418579,
+      "lod3.mergeCell": 2.5999999046325684
+    },
+    "size": 1.0,
+    "crowding": 0.0,
+    "host": {
+      "include": "",
+      "tag_rules": [
+        {
+          "pattern": "window|glass|door",
+          "tag": "noGrow"
+        },
+        {
+          "pattern": "ground|terrain",
+          "tag": "ground"
+        }
+      ],
+      "ground_margin": 0.45
+    }
+  }
+}

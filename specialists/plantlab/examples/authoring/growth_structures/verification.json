@@ -1,0 +1,60 @@
+{
+  "version": "0.16",
+  "seeds": [
+    91,
+    207
+  ],
+  "results": {
+    "pitcher_91": {
+      "triangles": 25992,
+      "dimensions_xyz": [
+        0.37120017409324646,
+        0.5199999809265137,
+        0.37155815958976746
+      ]
+    },
+    "pitcher_207": {
+      "triangles": 25992,
+      "dimensions_xyz": [
+        0.4236200153827667,
+        0.5199999809265137,
+        0.3006189167499542
+      ]
+    },
+    "grass_91": {
+      "triangles": 35320,
+      "dimensions_xyz": [
+        1.1958746910095215,
+        0.8799999952316284,
+        1.2828205823898315
+      ]
+    },
+    "grass_207": {
+      "triangles": 35320,
+      "dimensions_xyz": [
+        1.2523527145385742,
+        0.8799999952316284,
+        1.1571269035339355
+      ]
+    },
+    "hydrangea_91": {
+      "triangles": 67144,
+      "dimensions_xyz": [
+        0.5100612640380859,
+        0.5299999713897705,
+        0.4479711055755615
+      ]
+    },
+    "hydrangea_207": {
+      "triangles": 67144,
+      "dimensions_xyz": [
+        0.5397546291351318,
+        0.5299999713897705,
+        0.5272632837295532
+      ]
+    }
+  },
+  "upstream_files": 931,
+  "upstream_changed": [],
+  "validation": "All six GLBs independently reopened by build.py; matching triangle counts. Two views plus selected close-ups inspected. Diagnostic renderer only. Full toolkit regression suite not run."
+}

@@ -58,6 +58,8 @@ enable("BoltFactory")
 bpy.ops.mesh.bolt_add(bf_Model_Type="bf_Model_Bolt", bf_Head_Type="bf_Head_Hex")
 ```
 
+Optional [Plant Lab and Fitting Tools](../specialists/README.md) reuse the existing botanical and garment-fitting toolkits. Use `am.py plant`, `am.py garment-field`, `am.py garment-fit` and `am.py specialists setup`. No additional dependencies are needed for ordinary AgentMesh modelling.
+
 ## UV Toolkit
 
 Use original core modules without viewport context. This example edits

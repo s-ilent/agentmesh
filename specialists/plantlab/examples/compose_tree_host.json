@@ -1,0 +1,61 @@
+{
+  "format": "plant-composition/1",
+  "components": {
+    "tree": {
+      "preset": {
+        "engine": "eztree",
+        "species": "Oak Medium",
+        "seed": 42
+      },
+      "scale": 0.075,
+      "lod": 1
+    },
+    "ivy": {
+      "preset": {
+        "engine": "overgrowth",
+        "species": "Ivy on host",
+        "seed": 15,
+        "overrides": {
+          "params": {
+            "climber.seeds": 4,
+            "climber.roofSeeds": 0,
+            "climber.budget": 600,
+            "climber.maxSteps": 65,
+            "climber.leafSize": 0.085,
+            "climber.stemRadius": 0.007
+          },
+          "host": {
+            "ground_margin": 0.3
+          }
+        }
+      },
+      "support": {
+        "component": "tree",
+        "kinds": [
+          "wood"
+        ]
+      },
+      "lod": 1
+    },
+    "orchids": {
+      "preset": {
+        "engine": "treegen",
+        "species": "White Moth Orchid",
+        "seed": 18,
+        "overrides": {
+          "detail": "closeup"
+        }
+      },
+      "attach": {
+        "component": "tree",
+        "mode": "branch_junctions",
+        "count": 3,
+        "scale": 0.75,
+        "seed": 13,
+        "min_y": 1.35,
+        "max_y": 2.4
+      },
+      "lod": 1
+    }
+  }
+}

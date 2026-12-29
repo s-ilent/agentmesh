@@ -1,0 +1,1390 @@
+{
+  "version": "0.11",
+  "suite": "2/2 salon regression tests passed, including actual imported salon; full suite not rerun",
+  "upstream_files": {
+    "ProcThreeTree-main.zip": {
+      "files_checked": 931,
+      "changed": []
+    },
+    "SeedThree-main.zip": {
+      "files_checked": 189,
+      "changed": []
+    },
+    "ez-tree-main.zip": {
+      "files_checked": 121,
+      "changed": []
+    }
+  },
+  "commission_outputs": {
+    "orbifolia": 13664,
+    "A_01_reconstruction": 5296,
+    "garden_full": 637042,
+    "garden_distant": 145870,
+    "A_01_profile": 5296,
+    "orbifolia_clump": 11956
+  },
+  "notes": [
+    "Blender reference GLB readable; Blender exited -11 after export.",
+    "Native-program output is static LOD0. Diagnostic preview only.",
+    "Garden full detail uses flattened fern instances; distant option substitutes native cards.",
+    "A_01 profile measured with deterministic nearest-sample distances; atlas remap requires original reference input.",
+    "Calathea clump uses native growth and custom callback pigmentation, not a validated species match.",
+    "B_01 and C_01 reconstructed via shared native patch/sweep, original atlas and planter retained. Source caps omitted. Compact native tessellation reduces triangles; meeting-room tree and salon inspected but not reconstructed.",
+    "Native program arguments use a local JSON file; regression test covers 160KB input and world-space positions.",
+    "Meeting-room tree regenerated from graph-derived branch profiles and separately measured blade/petiole patches. Original planter and albedo atlases retained. Compact and detailed exports reopened. Blender shutdown crash occurred after export.",
+    "Salon compact rebuild: native patches and beads, atlas and planters retained; flower shapes approximated. Four final GLBs reopened. Original variation not tested. Three engines installed and verified this pass.",
+    "v0.11 correction retains 70 authored roses and 70 buds exactly (40,600 triangles); all 4 corrected GLBs independently reopened; exact POSITION/NORMAL/TEXCOORD_0/indices verified against imported source for both flowering arrangements. Flower material double-sided. No procedural rose regeneration. Upstream sources not edited in this pass; historical counts below refer to earlier validation."
+  ],
+  "reference_refinement": {
+    "previous": {
+      "symmetric_mean_m": 0.0178701381522079,
+      "symmetric_p95_m": 0.03402085938567859
+    },
+    "refined": {
+      "symmetric_mean_m": 0.006999682892968562,
+      "symmetric_p95_m": 0.01428841503841905
+    },
+    "native": {
+      "bounds": {
+        "min": [
+          -0.5097886323928833,
+          -0.48830699920654297,
+          -0.6438469290733337
+        ],
+        "max": [
+          0.5097886323928833,
+          1.3683314323425293,
+          0.6438469290733337
+        ]
+      },
+      "dimensions_xyz": [
+        1.0195772647857666,
+        1.8566384315490723,
+        1.2876938581466675
+      ],
+      "vertices": 3296,
+      "triangles": 5296,
+      "parts": [
+        {
+          "name": "part0",
+          "kind": "leaf",
+          "triangles": 4992,
+          "materialSource": "native"
+        },
+        {
+          "name": "part0",
+          "kind": "reference",
+          "triangles": 304,
+          "materialSource": "imported reference"
+        }
+      ]
+    },
+    "atlas": {
+      "bounds": {
+        "min": [
+          -0.5097886323928833,
+          -0.48830699920654297,
+          -0.6438469290733337
+        ],
+        "max": [
+          0.5097886323928833,
+          1.3683314323425293,
+          0.6438469290733337
+        ]
+      },
+      "dimensions_xyz": [
+        1.0195772647857666,
+        1.8566384315490723,
+        1.2876938581466675
+      ],
+      "vertices": 3296,
+      "triangles": 5296,
+      "parts": [
+        {
+          "name": "part0",
+          "kind": "leaf",
+          "triangles": 4992,
+          "materialSource": "original reference atlas remapped"
+        },
+        {
+          "name": "part0",
+          "kind": "reference",
+          "triangles": 304,
+          "materialSource": "imported reference"
+        }
+      ]
+    },
+    "origin": [
+      -30.58194351196289,
+      5.896697998046875,
+      -17.7298583984375
+    ]
+  },
+  "reference_transfer": {
+    "B": {
+      "rebuilt": {
+        "source": "B_01",
+        "counts": {
+          "lamina": 9,
+          "tube": 9
+        },
+        "omitted_source_cap_triangles": 45,
+        "fit": {
+          "mean_m": 0.013025646667820865,
+          "p95_m": 0.027351792197888355
+        },
+        "source_metrics": {
+          "bounds": {
+            "min": [
+              -6.865447998046875,
+              1.1419437732251196e-15,
+              -27.52321434020996
+            ],
+            "max": [
+              -5.546397686004639,
+              2.1372268199920654,
+              -26.274282455444336
+            ]
+          },
+          "dimensions_xyz": [
+            1.3190503120422363,
+            2.1372268199920654,
+            1.248931884765625
+          ],
+          "vertices": 1137,
+          "triangles": 1291,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 76,
+              "materialSource": "imported reference"
+            },
+            {
+              "name": "part1",
+              "kind": "reference",
+              "triangles": 1215,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt_metrics": {
+          "bounds": {
+            "min": [
+              -6.865447998046875,
+              1.1419437732251196e-15,
+              -27.52321434020996
+            ],
+            "max": [
+              -5.546397686004639,
+              2.1372268199920654,
+              -26.274282455444336
+            ]
+          },
+          "dimensions_xyz": [
+            1.3190503120422363,
+            2.1372268199920654,
+            1.248931884765625
+          ],
+          "vertices": 1758,
+          "triangles": 2614,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "leaf",
+              "triangles": 2538,
+              "materialSource": "original reference atlas remapped"
+            },
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 76,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      },
+      "compact": {
+        "source": "B_01",
+        "compact": true,
+        "counts": {
+          "lamina": 9,
+          "tube": 9
+        },
+        "omitted_source_cap_triangles": 45,
+        "fit": {
+          "mean_m": 0.014128699324979874,
+          "p95_m": 0.029151401710869822
+        },
+        "source_metrics": {
+          "bounds": {
+            "min": [
+              -6.865447998046875,
+              1.1419437732251196e-15,
+              -27.52321434020996
+            ],
+            "max": [
+              -5.546397686004639,
+              2.1372268199920654,
+              -26.274282455444336
+            ]
+          },
+          "dimensions_xyz": [
+            1.3190503120422363,
+            2.1372268199920654,
+            1.248931884765625
+          ],
+          "vertices": 1137,
+          "triangles": 1291,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 76,
+              "materialSource": "imported reference"
+            },
+            {
+              "name": "part1",
+              "kind": "reference",
+              "triangles": 1215,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt_metrics": {
+          "bounds": {
+            "min": [
+              -6.865447998046875,
+              1.1419437732251196e-15,
+              -27.52321434020996
+            ],
+            "max": [
+              -5.546397686004639,
+              2.1372268199920654,
+              -26.274282455444336
+            ]
+          },
+          "dimensions_xyz": [
+            1.3190503120422363,
+            2.1372268199920654,
+            1.248931884765625
+          ],
+          "vertices": 795,
+          "triangles": 976,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "leaf",
+              "triangles": 900,
+              "materialSource": "original reference atlas remapped"
+            },
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 76,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      }
+    },
+    "C": {
+      "rebuilt": {
+        "source": "C_01",
+        "counts": {
+          "lamina": 96,
+          "tube": 29
+        },
+        "omitted_source_cap_triangles": 184,
+        "fit": {
+          "mean_m": 0.0029219568186736227,
+          "p95_m": 0.005694058054159917
+        },
+        "source_metrics": {
+          "bounds": {
+            "min": [
+              -6.406186103820801,
+              7.993606094938482e-16,
+              -32.61610794067383
+            ],
+            "max": [
+              -5.434324741363525,
+              2.072408676147461,
+              -31.817718505859375
+            ]
+          },
+          "dimensions_xyz": [
+            0.9718613624572754,
+            2.072408676147461,
+            0.7983894348144531
+          ],
+          "vertices": 2763,
+          "triangles": 2208,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 2208,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt_metrics": {
+          "bounds": {
+            "min": [
+              -6.406186103820801,
+              7.993606094938482e-16,
+              -32.61610794067383
+            ],
+            "max": [
+              -5.434324741363525,
+              2.072408676147461,
+              -31.817718505859375
+            ]
+          },
+          "dimensions_xyz": [
+            0.9718613624572754,
+            2.072408676147461,
+            0.7983894348144531
+          ],
+          "vertices": 4480,
+          "triangles": 5344,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "leaf",
+              "triangles": 4944,
+              "materialSource": "original reference atlas remapped"
+            },
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 400,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      },
+      "compact": {
+        "source": "C_01",
+        "compact": true,
+        "counts": {
+          "lamina": 96,
+          "tube": 29
+        },
+        "omitted_source_cap_triangles": 184,
+        "fit": {
+          "mean_m": 0.0029619598652521535,
+          "p95_m": 0.005719440970082067
+        },
+        "source_metrics": {
+          "bounds": {
+            "min": [
+              -6.406186103820801,
+              7.993606094938482e-16,
+              -32.61610794067383
+            ],
+            "max": [
+              -5.434324741363525,
+              2.072408676147461,
+              -31.817718505859375
+            ]
+          },
+          "dimensions_xyz": [
+            0.9718613624572754,
+            2.072408676147461,
+            0.7983894348144531
+          ],
+          "vertices": 2763,
+          "triangles": 2208,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 2208,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt_metrics": {
+          "bounds": {
+            "min": [
+              -6.406186103820801,
+              7.993606094938482e-16,
+              -32.61610794067383
+            ],
+            "max": [
+              -5.434324741363525,
+              2.072408676147461,
+              -31.817718505859375
+            ]
+          },
+          "dimensions_xyz": [
+            0.9718613624572754,
+            2.072408676147461,
+            0.7983894348144531
+          ],
+          "vertices": 1974,
+          "triangles": 1768,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "leaf",
+              "triangles": 1368,
+              "materialSource": "original reference atlas remapped"
+            },
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 400,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "meeting_room_tree": {
+    "compact": {
+      "compact": true,
+      "branches": 11,
+      "leaf_blades": 276,
+      "petioles": 276,
+      "wood_fit": {
+        "mean_m": 0.001681871965023248,
+        "p95_m": 0.0032378322663778034
+      },
+      "foliage_fit": {
+        "mean_m": 0.003662924305686551,
+        "p95_m": 0.0073605024285055
+      },
+      "source_metrics": {
+        "bounds": {
+          "min": [
+            -6.085455417633057,
+            0.0002141550212400034,
+            -1.7618921995162964
+          ],
+          "max": [
+            -5.36638879776001,
+            1.5542629957199097,
+            -1.1600130796432495
+          ]
+        },
+        "dimensions_xyz": [
+          0.7190666198730469,
+          1.5540488958358765,
+          0.6018791198730469
+        ],
+        "vertices": 6079,
+        "triangles": 5624,
+        "parts": [
+          {
+            "name": "part0",
+            "kind": "reference",
+            "triangles": 656,
+            "materialSource": "imported reference"
+          },
+          {
+            "name": "part1",
+            "kind": "reference",
+            "triangles": 4968,
+            "materialSource": "imported reference"
+          }
+        ]
+      },
+      "rebuilt_metrics": {
+        "bounds": {
+          "min": [
+            -6.085455417633057,
+            0.0002141550212400034,
+            -1.7618921995162964
+          ],
+          "max": [
+            -5.36638879776001,
+            1.5542097091674805,
+            -1.1600130796432495
+          ]
+        },
+        "dimensions_xyz": [
+          0.7190666198730469,
+          1.5539956092834473,
+          0.6018791198730469
+        ],
+        "vertices": 5571,
+        "triangles": 5072,
+        "parts": [
+          {
+            "name": "wood",
+            "kind": "wood",
+            "triangles": 396,
+            "materialSource": "original reference atlas remapped"
+          },
+          {
+            "name": "foliage",
+            "kind": "leaf",
+            "triangles": 4416,
+            "materialSource": "original reference atlas remapped"
+          },
+          {
+            "name": "part0",
+            "kind": "reference",
+            "triangles": 260,
+            "materialSource": "imported reference"
+          }
+        ]
+      }
+    },
+    "detailed": {
+      "compact": false,
+      "branches": 11,
+      "leaf_blades": 276,
+      "petioles": 276,
+      "wood_fit": {
+        "mean_m": 0.0016856700686655886,
+        "p95_m": 0.003216450686787493
+      },
+      "foliage_fit": {
+        "mean_m": 0.0037405641285460727,
+        "p95_m": 0.007452514463218444
+      },
+      "source_metrics": {
+        "bounds": {
+          "min": [
+            -6.085455417633057,
+            0.0002141550212400034,
+            -1.7618921995162964
+          ],
+          "max": [
+            -5.36638879776001,
+            1.5542629957199097,
+            -1.1600130796432495
+          ]
+        },
+        "dimensions_xyz": [
+          0.7190666198730469,
+          1.5540488958358765,
+          0.6018791198730469
+        ],
+        "vertices": 6079,
+        "triangles": 5624,
+        "parts": [
+          {
+            "name": "part0",
+            "kind": "reference",
+            "triangles": 656,
+            "materialSource": "imported reference"
+          },
+          {
+            "name": "part1",
+            "kind": "reference",
+            "triangles": 4968,
+            "materialSource": "imported reference"
+          }
+        ]
+      },
+      "rebuilt_metrics": {
+        "bounds": {
+          "min": [
+            -6.085455417633057,
+            0.0002141550212400034,
+            -1.7618921995162964
+          ],
+          "max": [
+            -5.36638879776001,
+            1.554251790046692,
+            -1.1600130796432495
+          ]
+        },
+        "dimensions_xyz": [
+          0.7190666198730469,
+          1.5540376901626587,
+          0.6018791198730469
+        ],
+        "vertices": 12678,
+        "triangles": 16284,
+        "parts": [
+          {
+            "name": "wood",
+            "kind": "wood",
+            "triangles": 1672,
+            "materialSource": "original reference atlas remapped"
+          },
+          {
+            "name": "foliage",
+            "kind": "leaf",
+            "triangles": 14352,
+            "materialSource": "original reference atlas remapped"
+          },
+          {
+            "name": "part0",
+            "kind": "reference",
+            "triangles": 260,
+            "materialSource": "imported reference"
+          }
+        ]
+      }
+    }
+  },
+  "previous_validation": {
+    "version": "0.9",
+    "suite": "31/31 passed",
+    "upstream_files": {
+      "ProcThreeTree-main.zip": {
+        "files_checked": 931,
+        "changed": []
+      },
+      "SeedThree-main.zip": {
+        "files_checked": 189,
+        "changed": []
+      },
+      "ez-tree-main.zip": {
+        "files_checked": 121,
+        "changed": []
+      },
+      "plants-main.zip": {
+        "files_checked": 86,
+        "changed": []
+      },
+      "VegetationGeneratorThreeJS-main.zip": {
+        "files_checked": 25,
+        "changed": []
+      }
+    }
+  },
+  "salon": {
+    "compact": true,
+    "specimens": [
+      {
+        "counts": {
+          "foliage_clumps": 2,
+          "stems": 43,
+          "leaves": 860,
+          "buds": 35,
+          "blooms": 35
+        },
+        "omitted_triangles": 172,
+        "fit": {
+          "mean_m": 0.005712652900455009,
+          "p95_m": 0.010496561560734393
+        },
+        "source": {
+          "bounds": {
+            "min": [
+              0.9214901328086853,
+              0.7507259249687195,
+              -35.2988395690918
+            ],
+            "max": [
+              1.3475761413574219,
+              1.173559546470642,
+              -34.879425048828125
+            ]
+          },
+          "dimensions_xyz": [
+            0.4260860085487366,
+            0.4228336215019226,
+            0.4194145202636719
+          ],
+          "vertices": 36926,
+          "triangles": 32060,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 32060,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt": {
+          "bounds": {
+            "min": [
+              0.9171226620674133,
+              0.7507259249687195,
+              -35.2988395690918
+            ],
+            "max": [
+              1.3464242219924927,
+              1.173559546470642,
+              -34.880489349365234
+            ]
+          },
+          "dimensions_xyz": [
+            0.42930155992507935,
+            0.4228336215019226,
+            0.4183502197265625
+          ],
+          "vertices": 14662,
+          "triangles": 12968,
+          "parts": [
+            {
+              "name": "specimen_0_plant",
+              "kind": "leaf",
+              "triangles": 12528,
+              "materialSource": "original atlas; bloom UV approximation"
+            },
+            {
+              "name": "specimen_0_pot",
+              "kind": "reference",
+              "triangles": 440,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      },
+      {
+        "counts": {
+          "trunks": 1,
+          "stems": 63,
+          "leaves": 1260
+        },
+        "omitted_triangles": 262,
+        "fit": {
+          "mean_m": 0.008138982672571547,
+          "p95_m": 0.014660564448572996
+        },
+        "source": {
+          "bounds": {
+            "min": [
+              -6.448298931121826,
+              -2.0080581641934714e-09,
+              -35.05743408203125
+            ],
+            "max": [
+              -5.673585414886475,
+              1.909785509109497,
+              -34.59193801879883
+            ]
+          },
+          "dimensions_xyz": [
+            0.7747135162353516,
+            1.909785509109497,
+            0.4654960632324219
+          ],
+          "vertices": 22803,
+          "triangles": 16570,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 16570,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt": {
+          "bounds": {
+            "min": [
+              -6.447131633758545,
+              -2.0080581641934714e-09,
+              -35.055938720703125
+            ],
+            "max": [
+              -5.673585414886475,
+              1.909785509109497,
+              -34.59388732910156
+            ]
+          },
+          "dimensions_xyz": [
+            0.7735462188720703,
+            1.909785509109497,
+            0.4620513916015625
+          ],
+          "vertices": 15310,
+          "triangles": 11268,
+          "parts": [
+            {
+              "name": "specimen_1_plant",
+              "kind": "leaf",
+              "triangles": 11108,
+              "materialSource": "original atlas; bloom UV approximation"
+            },
+            {
+              "name": "specimen_1_pot",
+              "kind": "reference",
+              "triangles": 160,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      },
+      {
+        "counts": {
+          "foliage_clumps": 2,
+          "stems": 43,
+          "leaves": 860,
+          "buds": 35,
+          "blooms": 35
+        },
+        "omitted_triangles": 172,
+        "fit": {
+          "mean_m": 0.005705413854914338,
+          "p95_m": 0.010478701249553
+        },
+        "source": {
+          "bounds": {
+            "min": [
+              -6.324535369873047,
+              0.7512056231498718,
+              -19.60585594177246
+            ],
+            "max": [
+              -5.898449420928955,
+              1.1740392446517944,
+              -19.18644142150879
+            ]
+          },
+          "dimensions_xyz": [
+            0.4260859489440918,
+            0.4228336215019226,
+            0.4194145202636719
+          ],
+          "vertices": 36913,
+          "triangles": 32060,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 32060,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt": {
+          "bounds": {
+            "min": [
+              -6.328901767730713,
+              0.7512056231498718,
+              -19.60585594177246
+            ],
+            "max": [
+              -5.899600982666016,
+              1.1740392446517944,
+              -19.1875057220459
+            ]
+          },
+          "dimensions_xyz": [
+            0.42930078506469727,
+            0.4228336215019226,
+            0.4183502197265625
+          ],
+          "vertices": 14662,
+          "triangles": 12968,
+          "parts": [
+            {
+              "name": "specimen_2_plant",
+              "kind": "leaf",
+              "triangles": 12528,
+              "materialSource": "original atlas; bloom UV approximation"
+            },
+            {
+              "name": "specimen_2_pot",
+              "kind": "reference",
+              "triangles": 440,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "bounds": {
+        "min": [
+          -6.448298931121826,
+          -2.0080581641934714e-09,
+          -35.2988395690918
+        ],
+        "max": [
+          1.3475761413574219,
+          1.909785509109497,
+          -19.18644142150879
+        ]
+      },
+      "dimensions_xyz": [
+        7.795875072479248,
+        1.909785509109497,
+        16.112398147583008
+      ],
+      "vertices": 96642,
+      "triangles": 80690,
+      "parts": [
+        {
+          "name": "part0",
+          "kind": "reference",
+          "triangles": 80690,
+          "materialSource": "imported reference"
+        }
+      ]
+    },
+    "rebuilt": {
+      "bounds": {
+        "min": [
+          -6.447131633758545,
+          -2.0080581641934714e-09,
+          -35.2988395690918
+        ],
+        "max": [
+          1.3464242219924927,
+          1.909785509109497,
+          -19.1875057220459
+        ]
+      },
+      "dimensions_xyz": [
+        7.793555736541748,
+        1.909785509109497,
+        16.1113338470459
+      ],
+      "vertices": 44634,
+      "triangles": 37204,
+      "parts": [
+        {
+          "name": "specimen_0_plant",
+          "kind": "leaf",
+          "triangles": 12528,
+          "materialSource": "original atlas; bloom UV approximation"
+        },
+        {
+          "name": "specimen_0_pot",
+          "kind": "reference",
+          "triangles": 440,
+          "materialSource": "imported reference"
+        },
+        {
+          "name": "specimen_1_plant",
+          "kind": "leaf",
+          "triangles": 11108,
+          "materialSource": "original atlas; bloom UV approximation"
+        },
+        {
+          "name": "specimen_1_pot",
+          "kind": "reference",
+          "triangles": 160,
+          "materialSource": "imported reference"
+        },
+        {
+          "name": "specimen_2_plant",
+          "kind": "leaf",
+          "triangles": 12528,
+          "materialSource": "original atlas; bloom UV approximation"
+        },
+        {
+          "name": "specimen_2_pot",
+          "kind": "reference",
+          "triangles": 440,
+          "materialSource": "imported reference"
+        }
+      ]
+    }
+  },
+  "salon_rose_correction": {
+    "compact": true,
+    "flower_policy": "preserve original rose and bud meshes",
+    "specimens": [
+      {
+        "counts": {
+          "foliage_clumps": 2,
+          "stems": 43,
+          "leaves": 860,
+          "buds": 35,
+          "blooms": 35
+        },
+        "omitted_triangles": 172,
+        "preserved_flower_triangles": 20300,
+        "fit": {
+          "mean_m": 0.005682525902829663,
+          "p95_m": 0.010343468342763014
+        },
+        "source": {
+          "bounds": {
+            "min": [
+              0.9214901328086853,
+              0.7507259249687195,
+              -35.2988395690918
+            ],
+            "max": [
+              1.3475761413574219,
+              1.173559546470642,
+              -34.879425048828125
+            ]
+          },
+          "dimensions_xyz": [
+            0.4260860085487366,
+            0.4228336215019226,
+            0.4194145202636719
+          ],
+          "vertices": 36926,
+          "triangles": 32060,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 32060,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt": {
+          "bounds": {
+            "min": [
+              0.9214901328086853,
+              0.7507259249687195,
+              -35.2988395690918
+            ],
+            "max": [
+              1.3464242219924927,
+              1.173559546470642,
+              -34.880489349365234
+            ]
+          },
+          "dimensions_xyz": [
+            0.4249340891838074,
+            0.4228336215019226,
+            0.4183502197265625
+          ],
+          "vertices": 31831,
+          "triangles": 28508,
+          "parts": [
+            {
+              "name": "specimen_0_plant",
+              "kind": "leaf",
+              "triangles": 7768,
+              "materialSource": "original atlas; regenerated foliage and stems"
+            },
+            {
+              "name": "specimen_0_pot",
+              "kind": "reference",
+              "triangles": 440,
+              "materialSource": "imported reference"
+            },
+            {
+              "name": "specimen_0_roses",
+              "kind": "flower",
+              "triangles": 20300,
+              "materialSource": "original authored rose and bud geometry"
+            }
+          ]
+        }
+      },
+      {
+        "counts": {
+          "trunks": 1,
+          "stems": 63,
+          "leaves": 1260
+        },
+        "omitted_triangles": 262,
+        "preserved_flower_triangles": 0,
+        "fit": {
+          "mean_m": 0.008138982672571547,
+          "p95_m": 0.014660564448572996
+        },
+        "source": {
+          "bounds": {
+            "min": [
+              -6.448298931121826,
+              -2.0080581641934714e-09,
+              -35.05743408203125
+            ],
+            "max": [
+              -5.673585414886475,
+              1.909785509109497,
+              -34.59193801879883
+            ]
+          },
+          "dimensions_xyz": [
+            0.7747135162353516,
+            1.909785509109497,
+            0.4654960632324219
+          ],
+          "vertices": 22803,
+          "triangles": 16570,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 16570,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt": {
+          "bounds": {
+            "min": [
+              -6.447131633758545,
+              -2.0080581641934714e-09,
+              -35.055938720703125
+            ],
+            "max": [
+              -5.673585414886475,
+              1.909785509109497,
+              -34.59388732910156
+            ]
+          },
+          "dimensions_xyz": [
+            0.7735462188720703,
+            1.909785509109497,
+            0.4620513916015625
+          ],
+          "vertices": 15310,
+          "triangles": 11268,
+          "parts": [
+            {
+              "name": "specimen_1_plant",
+              "kind": "leaf",
+              "triangles": 11108,
+              "materialSource": "original atlas; regenerated foliage and stems"
+            },
+            {
+              "name": "specimen_1_pot",
+              "kind": "reference",
+              "triangles": 160,
+              "materialSource": "imported reference"
+            }
+          ]
+        }
+      },
+      {
+        "counts": {
+          "foliage_clumps": 2,
+          "stems": 43,
+          "leaves": 860,
+          "buds": 35,
+          "blooms": 35
+        },
+        "omitted_triangles": 172,
+        "preserved_flower_triangles": 20300,
+        "fit": {
+          "mean_m": 0.005686792089454326,
+          "p95_m": 0.010347779703268244
+        },
+        "source": {
+          "bounds": {
+            "min": [
+              -6.324535369873047,
+              0.7512056231498718,
+              -19.60585594177246
+            ],
+            "max": [
+              -5.898449420928955,
+              1.1740392446517944,
+              -19.18644142150879
+            ]
+          },
+          "dimensions_xyz": [
+            0.4260859489440918,
+            0.4228336215019226,
+            0.4194145202636719
+          ],
+          "vertices": 36913,
+          "triangles": 32060,
+          "parts": [
+            {
+              "name": "part0",
+              "kind": "reference",
+              "triangles": 32060,
+              "materialSource": "imported reference"
+            }
+          ]
+        },
+        "rebuilt": {
+          "bounds": {
+            "min": [
+              -6.324535369873047,
+              0.7512056231498718,
+              -19.60585594177246
+            ],
+            "max": [
+              -5.899600982666016,
+              1.1740392446517944,
+              -19.1875057220459
+            ]
+          },
+          "dimensions_xyz": [
+            0.42493438720703125,
+            0.4228336215019226,
+            0.4183502197265625
+          ],
+          "vertices": 31813,
+          "triangles": 28508,
+          "parts": [
+            {
+              "name": "specimen_2_plant",
+              "kind": "leaf",
+              "triangles": 7768,
+              "materialSource": "original atlas; regenerated foliage and stems"
+            },
+            {
+              "name": "specimen_2_pot",
+              "kind": "reference",
+              "triangles": 440,
+              "materialSource": "imported reference"
+            },
+            {
+              "name": "specimen_2_roses",
+              "kind": "flower",
+              "triangles": 20300,
+              "materialSource": "original authored rose and bud geometry"
+            }
+          ]
+        }
+      }
+    ],
+    "source": {
+      "bounds": {
+        "min": [
+          -6.448298931121826,
+          -2.0080581641934714e-09,
+          -35.2988395690918
+        ],
+        "max": [
+          1.3475761413574219,
+          1.909785509109497,
+          -19.18644142150879
+        ]
+      },
+      "dimensions_xyz": [
+        7.795875072479248,
+        1.909785509109497,
+        16.112398147583008
+      ],
+      "vertices": 96642,
+      "triangles": 80690,
+      "parts": [
+        {
+          "name": "part0",
+          "kind": "reference",
+          "triangles": 80690,
+          "materialSource": "imported reference"
+        }
+      ]
+    },
+    "rebuilt": {
+      "bounds": {
+        "min": [
+          -6.447131633758545,
+          -2.0080581641934714e-09,
+          -35.2988395690918
+        ],
+        "max": [
+          1.3464242219924927,
+          1.909785509109497,
+          -19.1875057220459
+        ]
+      },
+      "dimensions_xyz": [
+        7.793555736541748,
+        1.909785509109497,
+        16.1113338470459
+      ],
+      "vertices": 78954,
+      "triangles": 68284,
+      "parts": [
+        {
+          "name": "specimen_0_plant",
+          "kind": "leaf",
+          "triangles": 7768,
+          "materialSource": "original atlas; regenerated foliage and stems"
+        },
+        {
+          "name": "specimen_0_pot",
+          "kind": "reference",
+          "triangles": 440,
+          "materialSource": "imported reference"
+        },
+        {
+          "name": "specimen_0_roses",
+          "kind": "flower",
+          "triangles": 20300,
+          "materialSource": "original authored rose and bud geometry"
+        },
+        {
+          "name": "specimen_1_plant",
+          "kind": "leaf",
+          "triangles": 11108,
+          "materialSource": "original atlas; regenerated foliage and stems"
+        },
+        {
+          "name": "specimen_1_pot",
+          "kind": "reference",
+          "triangles": 160,
+          "materialSource": "imported reference"
+        },
+        {
+          "name": "specimen_2_plant",
+          "kind": "leaf",
+          "triangles": 7768,
+          "materialSource": "original atlas; regenerated foliage and stems"
+        },
+        {
+          "name": "specimen_2_pot",
+          "kind": "reference",
+          "triangles": 440,
+          "materialSource": "imported reference"
+        },
+        {
+          "name": "specimen_2_roses",
+          "kind": "flower",
+          "triangles": 20300,
+          "materialSource": "original authored rose and bud geometry"
+        }
+      ]
+    }
+  },
+  "reference_preservation": {
+    "version": "0.12",
+    "tests": "5/5 targeted tests passed",
+    "full_suite_rerun": false,
+    "upstream_modified": false,
+    "assets": {
+      "A": {
+        "triangles": 768,
+        "groups": {
+          "leaf_and_petiole": 13,
+          "planter": 3
+        },
+        "triangles_by_group": {
+          "leaf_and_petiole": 464,
+          "planter": 304
+        },
+        "binary_identical": true,
+        "material_identical": true
+      },
+      "B": {
+        "triangles": 1291,
+        "groups": {
+          "planter": 2,
+          "stem": 9,
+          "frond": 9,
+          "stem_cap": 9
+        },
+        "triangles_by_group": {
+          "planter": 76,
+          "stem": 360,
+          "frond": 810,
+          "stem_cap": 45
+        },
+        "binary_identical": true,
+        "material_identical": true
+      },
+      "C": {
+        "triangles": 2208,
+        "groups": {
+          "termination_detail": 29,
+          "stem": 26,
+          "leaf": 96,
+          "jointed_cane": 3,
+          "planter": 2
+        },
+        "triangles_by_group": {
+          "termination_detail": 184,
+          "stem": 432,
+          "leaf": 576,
+          "jointed_cane": 616,
+          "planter": 400
+        },
+        "binary_identical": true,
+        "material_identical": true
+      }
+    }
+  }
+}
