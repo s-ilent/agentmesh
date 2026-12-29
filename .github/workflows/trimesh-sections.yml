@@ -1,0 +1,49 @@
+name: Specialist solid sectioning and capped cutting
+on:
+  push:
+    paths:
+      - '.github/workflows/trimesh-sections.yml'
+      - 'tools/trimesh_runtime.py'
+      - 'examples/trimesh_sections.py'
+  workflow_dispatch:
+    inputs:
+      cad_run_id:
+        description: Actual qualified CAD exports
+        default: '52455400053'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  section:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Provision exact upstream trimesh and optional triangulator
+        run: |
+          python am.py sources collect acquisition.zip trimesh --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit trimesh
+          python am.py --workspace workspace trimesh install --fetch
+      - uses: actions/download-artifact@v4
+        with:
+          name: specialist-cad-output
+          run-id: ${{ inputs.cad_run_id || '52455400053' }}
+          github-token: ${{ github.token }}
+          path: cad-input
+      - name: Recover cross sections and cut both CAD variants
+        run: |
+          for variant in low high; do
+            python am.py --workspace workspace trimesh exec examples/trimesh_sections.py "cad-input/surface-output/${variant}_crown.glb" "section-output/${variant}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trimesh-section-output
+          path: |
+            section-output/
+            workspace/runtime/trimesh/receipt.json

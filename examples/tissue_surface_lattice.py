@@ -132,13 +132,24 @@ assert np.max(np.linalg.norm(coords-rest,axis=1))>.05
 assert np.ptp(coords[:,0])>.5 and np.ptp(coords[:,1])>.3
 render("deformed.png")
 select(donor,active=donor)
-assert bpy.ops.export_scene.gltf(filepath=str(out/"deformed.glb"),export_format="GLB",use_selection=True)=={"FINISHED"}
+assert bpy.ops.export_scene.gltf(filepath=str(out/"deformed.glb"),export_format="GLB",use_selection=True,export_apply=True)=={"FINISHED"}
+# Inspect the actual exported POSITION accessor bounds in glTF Y-up coordinates.
+import struct
+with (out/"deformed.glb").open("rb") as f:
+    magic, version, total = struct.unpack("<4sII", f.read(12))
+    size, kind = struct.unpack("<I4s", f.read(8))
+    assert magic == b"glTF" and version == 2 and kind == b"JSON"
+    doc = json.loads(f.read(size))
+positions = [doc["accessors"][p["attributes"]["POSITION"]] for mesh in doc["meshes"] for p in mesh["primitives"]]
+assert positions
+gltf_y_span = max(x["max"][1] for x in positions)-min(x["min"][1] for x in positions)
+assert abs(gltf_y_span-float(np.ptp(coords[:,2])))<1e-6,(gltf_y_span,float(np.ptp(coords[:,2])))
 # Keep the live modifier and lattice in the source file.
 bpy.ops.wm.save_as_mainfile(filepath=str(out/"deformed.blend"))
 report={"blender":bpy.app.version_string,"vertices":len(rest),"faces":len(faces),
         "rest_z_span_m":float(np.ptp(rest[:,2])),"deformed_z_span_m":float(np.ptp(coords[:,2])),
         "max_displacement_m":float(np.max(np.linalg.norm(coords-rest,axis=1))),
         "evaluated_volume_m3":volume,"lattice_dimensions":[lattice.data.points_u,lattice.data.points_v,lattice.data.points_w],
-        "unchanged_rest_mesh":True,"unchanged_face_indices":True,"unchanged_material_indices":True}
+        "exported_y_span_m":gltf_y_span,"unchanged_rest_mesh":True,"unchanged_face_indices":True,"unchanged_material_indices":True}
 (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2))
