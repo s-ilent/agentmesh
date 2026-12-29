@@ -186,8 +186,10 @@ else:
     names[subfunc] = subfunc(names).name
     g = getattr(mod,func)(names)
     assert "NodeToPython" not in sys.modules
-    assert signature(g) == prior["group"]
-    assert signature(bpy.data.node_groups[SUB]) == prior["nested"]
+    # Compare JSON-normalized structures (tuples serialize as lists).
+    actual = json.loads(json.dumps({"group": signature(g), "nested": signature(bpy.data.node_groups[SUB])}))
+    assert actual["group"] == prior["group"], actual["group"]
+    assert actual["nested"] == prior["nested"], actual["nested"]
     assert geometry_hash() == prior["geometry_hash"]
     group = attach(g)
     render("rebuilt.png")
