@@ -62,3 +62,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [Different-topology transfer](qualification-topology-transfer.json): actual head and hand collapse candidates, original morphs and weights, sampled poses and normalized four-influence GLB.
 
 - [Robust weight inpainting](qualification-robust-weights.json): official native runtime, derived variable-clearance hand shell, nearest/inpaint/smoothing comparison and normalized live GLB export/reimport.
+
+- [OmooNodes helical component](qualification-omoo-spring.json): original repeat-zone asset, edited pitch/turn count, closed mesh, actual render and evaluated GLB reimport.

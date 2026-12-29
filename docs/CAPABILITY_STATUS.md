@@ -121,3 +121,7 @@ Original Blender BVH and barycentric APIs transfer relative displacements and no
 ## Surface-aware weight inpainting
 
 The official Robust Weight Transfer native release is independently provisioned. On a variable-clearance shell derived from the authored RobotExpressive hand, native matching accepted 747 of 818 vertices and filled 71 rejected vertices. Anchor-only inpainting reduced worst sampled edge strain from 69.60% to 39.79%; ten smoothing steps worsened p95 strain relative to nearest transfer. All three variants exported and reimported normalized four-influence skinning. See [ROBUST_WEIGHTS.md](ROBUST_WEIGHTS.md). This is a derived shell example, not independent garment or collision qualification.
+
+## Parametric helical components
+
+The original OmooNodes O Screw repeat-zone group produces a helical path, swept with native Blender curve geometry. Two spring configurations passed closed topology, volume and dimension checks, with the refined 6,172-triangle GLB independently reimported. The original seed is unchanged; see [OMOO_NODES.md](OMOO_NODES.md). Geometric authoring only, not mechanical engineering or bake qualification.

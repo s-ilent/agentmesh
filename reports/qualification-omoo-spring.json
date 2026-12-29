@@ -1,0 +1,52 @@
+{
+  "commit": "9996e1b959bcdb0cccf52db6c7fae7a2765edd76",
+  "run": 52501448847,
+  "artifact": 18137045515,
+  "upstream_commit": "119d82307cf9a51c205450314335cea08cc3b9fe",
+  "blender": "4.5.17 LTS",
+  "original": {
+    "turns": 5,
+    "pitch_m": 0.008,
+    "vertices": 2576,
+    "faces": 2562,
+    "triangles": 5148,
+    "span_m": [
+      0.038998184725642204,
+      0.03899645432829857,
+      0.042979450547136366
+    ],
+    "volume_m3": 0.000003880157618127119,
+    "components": 1
+  },
+  "refined": {
+    "turns": 6,
+    "pitch_m": 0.006,
+    "vertices": 3088,
+    "faces": 3074,
+    "triangles": 6172,
+    "span_m": [
+      0.03899708762764931,
+      0.038999320939183235,
+      0.03899442381225526
+    ],
+    "volume_m3": 0.000004651031670478528,
+    "components": 1
+  },
+  "seed_preserved": true,
+  "exported_triangles": 6172,
+  "exported_span_m": [
+    0.03899708762764931,
+    0.038999320939183235,
+    0.03899442381225526
+  ],
+  "upstream_group": "O Screw",
+  "original_repeat_zone": true,
+  "review_render_inspected": true,
+  "limitations": [
+    "geometry-only spring, not mechanical design or force calculation",
+    "32 segments per turn and 16-sided wire profile show slight faceting",
+    "no self-intersection or clearance audit across parameter domain",
+    "no UV or normal-map bake qualification",
+    "saved editable blend not independently reopened in this run"
+  ]
+}

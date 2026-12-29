@@ -221,3 +221,5 @@ For planar printed or shallow baked surface details on an existing compatible st
 For a finished GLB, run the original [Khronos glTF Validator](docs/GLTF_VALIDATOR.md) in addition to structural, UV, bake and visual checks. Use `am.py --workspace workspace gltf-validator validate asset.glb --report asset-validation.json`; inspect the warning messages and use `--warnings-as-errors` when a strict release gate is appropriate. Do not suppress warnings just to pass.
 
 For multi-primitive static assets with independent material maps, pass `material_index=N` to both `agentmesh.stamp_glb.read` and `write`. Use selected-material flattened face IDs. Other material geometry automatically blocks stamping; shared texture domains are rejected. See [material-local stamps](docs/ADVANCED_WORKFLOWS.md#select-a-material-on-a-multi-primitive-runtime-mesh).
+
+For editable helical components such as coil springs, use the original [OmooNodes O Screw asset](docs/OMOO_NODES.md) with a native curve sweep. Keep the parameterized source and validate the evaluated result before baking.

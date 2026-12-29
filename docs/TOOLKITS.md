@@ -36,7 +36,7 @@ sandbox or a re-verification of extracted archive bytes.
 
 | Toolkit | Access | Use and qualification scope |
 |---|---|---|
-| OmooNodes | load("OmooNodes") | Original Python graph builder and node catalogue; evaluated array fixture |
+| OmooNodes | load("OmooNodes") | Original Python graph builder and node catalogue; evaluated array fixture and [editable helical component](OMOO_NODES.md) |
 | BoltFactory | enable("BoltFactory") | Original mesh.bolt_add operator and all its RNA options; hex, cap and pan donors checked |
 | Tissue | enable("tissue") | Original dual mesh and curved PATCH component tessellation, editable source motif refresh, non-destructive surface lattice deformation and GLB export tested; see [Tissue](TISSUE.md) |
 | Simple Collider | load("simple_collider") | Use direct functions and existing enclosing_sphere adapter; GUI-invoke-dependent operators not supported |
@@ -193,3 +193,7 @@ produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md
 ## Surface-aware clothing weight transfer
 
 [Robust Weight Transfer](ROBUST_WEIGHTS.md) provisions the official native release and uses its original distance/normal matching, component diagnostics and weight inpainting with explicit donor/receiver pairs. The derived hand-shell comparison demonstrates that optional smoothing can worsen posed strain; inspect the measured result rather than automatically selecting the smoothest field.
+
+## Editable helical component authoring
+
+[OmooNodes](OMOO_NODES.md) uses the original O Screw group and native curve sweep to build and refine closed parametric spring geometry. Use the actual node asset source rather than another helical generator.
