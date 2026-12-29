@@ -176,7 +176,15 @@ else:
     path,func = found[0]
     sys.path.insert(0,str(path.parent.parent))
     mod = importlib.import_module(path.parent.name+"."+path.stem)
-    g = getattr(mod,func)({})
+    # Match the generated operator: reconstruct dependencies first and pass
+    # its function-to-datablock-name dictionary into the parent.
+    nested_funcs = [node.name for node in ast.parse(path.read_text()).body
+                    if isinstance(node,ast.FunctionDef) and ast.get_docstring(node)==f"Initialize {SUB} node group"]
+    assert len(nested_funcs)==1, nested_funcs
+    subfunc = getattr(mod,nested_funcs[0])
+    names = {}
+    names[subfunc] = subfunc(names).name
+    g = getattr(mod,func)(names)
     assert "NodeToPython" not in sys.modules
     assert signature(g) == prior["group"]
     assert signature(bpy.data.node_groups[SUB]) == prior["nested"]
