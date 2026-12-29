@@ -86,7 +86,26 @@ if a.native:
     call("tools.scope",{"scope":"WHOLE"})
     listing=call("tools.list")["tools"]
     names={t["tool"] for t in listing}
-    for tool,settings in [("tool_source_relax",{"strength":.6}),("tool_square_up",{}),("tool_source_relax",{"strength":.25})]:
+    # Whole-surface relaxation can introduce bad faces around thin features.
+    # Prefer smaller spatially coherent patches selected from the actual mesh.
+    res=guided.state["res"]
+    xyz=np.asarray(res["co"])
+    centers=np.array([xyz[list(f)].mean(axis=0) for f in res["faces"]])
+    mid=np.median(centers,axis=0)
+    patches=[None]
+    for axis in (0,1,2):
+        for q in (.25,.5,.75):
+            point=mid.copy()
+            point[axis]=np.quantile(centers[:,axis],q)
+            ids=np.argsort(np.linalg.norm(centers-point,axis=1))[:max(20,len(centers)//12)]
+            patches.append([int(i) for i in ids])
+    attempts=[(patch,tool,settings) for patch in patches for tool,settings in
+              [("tool_source_relax",{"strength":.25}),("tool_square_up",{})]]
+    for patch,tool,settings in attempts:
+        if patch is not None:
+            call("tools.scope",{"scope":"SELECTION","faces":patch})
+        else:
+            call("tools.scope",{"scope":"WHOLE"})
         if tool not in names:continue
         preview=call("tools.preview",{"tool":tool,"settings":settings})
         assert signature()==original,"Preview changed the live result"
@@ -100,7 +119,7 @@ if a.native:
             call("history.redo")
             assert signature()==after
             refined=call("result.numbers")
-            chosen={"tool":tool,"settings":settings,"preview":preview,"result":result,"undo_redo_exact":True}
+            chosen={"tool":tool,"settings":settings,"scope_face_ids":patch,"preview":preview,"result":result,"undo_redo_exact":True}
             break
     assert chosen is not None,"No guarded refinement candidate improved the result"
 assert refined["view_change_pct"]<12 and refined["faces"]<len(f)
