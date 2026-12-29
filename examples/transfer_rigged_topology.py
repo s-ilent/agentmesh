@@ -19,7 +19,7 @@ from agentmesh.attribute_transfer_blender import transfer,coordinates
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument("asset",type=Path)
 p.add_argument("out",type=Path)
-p.add_argument("--ratio",type=float,default=.65)
+p.add_argument("--ratio",type=float,default=.85)
 p.add_argument("--max-influences",type=int,default=4)
 p.add_argument("--source")
 p.add_argument("--receiver")
@@ -107,6 +107,8 @@ for src in sources:
     assert len(neutral)!=len(src.data.vertices) or faces!=[tuple(f.vertices) for f in src.data.polygons]
     uv_before=[np.array([tuple(l.uv) for l in uv.data]) for uv in dst.data.uv_layers]
     mats=[m.name for m in dst.data.materials]
+    bpy.context.view_layer.update()
+    print("TRANSFER",src.name, "span",span,"matrix_error",float(np.max(np.abs(np.asarray(src.matrix_world)-np.asarray(dst.matrix_world)))),"vertices",len(src.data.vertices),len(dst.data.vertices),flush=True)
     result=transfer(src,dst,max_distance=span*a.distance_fraction,max_influences=a.max_influences)
     assert np.array_equal(neutral,coordinates(dst.data.vertices))
     assert faces==[tuple(f.vertices) for f in dst.data.polygons]
