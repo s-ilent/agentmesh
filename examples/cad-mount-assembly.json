@@ -33,6 +33,7 @@
     "size": 512,
     "extrusion_m": 0.002,
     "ray_m": 0.006,
-    "uv_margin": 0.035
+    "uv_margin": 0.035,
+    "use_cage": true
   }
 }

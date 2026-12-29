@@ -187,13 +187,13 @@ def exploded_neighbours(high,low,names,translations,groups,distance_m):
         for o in copies:bpy.data.objects.remove(o,do_unlink=True)
         for mesh in meshes.values():bpy.data.meshes.remove(mesh)
 
-def bake_exploded_ao(low,high,path,*,names,translations,groups,distance_m,samples,size,extrusion,ray,uv_name="UV0"):
+def bake_exploded_ao(low,high,path,*,names,translations,groups,distance_m,samples,size,extrusion,ray,uv_name="UV0",use_cage=False):
     """Raw AO for existing exploded atlas; matched projection stays intact."""
     _validate_pairs([high],[low],uv_name);_settings(distance_m,samples)
     from .atlas_pipeline import _raw
     with exploded_neighbours(high,low,names,translations,groups,distance_m) as count:
         with _ao_material([high],[low],distance_m,samples):
-            a=_raw(low,high,"EMIT",path,uv_name,size,extrusion,ray)
+            a=_raw(low,high,"EMIT",path,uv_name,size,extrusion,ray,use_cage=use_cage)
     return a,{"groups":groups,"distance_m":distance_m,"samples":samples,"ray_only_instances":count}
 
 def connect_packed_occlusion(tree,red_socket):

@@ -148,7 +148,7 @@ def _emission_material(original, channel):
         bpy.data.materials.remove(m)
         raise
 
-def bake_channel(low,high,channel,path,*,uv_name,size=512,margin=8,extrusion=.001,ray=.002):
+def bake_channel(low,high,channel,path,*,uv_name,size=512,margin=8,extrusion=.001,ray=.002,use_cage=False):
     """Selected-to-active bake of linked color/scalar Principled inputs.
     Copies donors and restores slots, active UV, scene settings on failure.
     Both meshes must be distinct, and target must have its own material.
@@ -180,7 +180,7 @@ def bake_channel(low,high,channel,path,*,uv_name,size=512,margin=8,extrusion=.00
         low.data.uv_layers.active=low.data.uv_layers[uv_name]
         sc.render.engine="CYCLES";sc.cycles.device="CPU";sc.cycles.samples=4
         select(low,[high])
-        bpy.ops.object.bake(type="EMIT",use_selected_to_active=True,
+        bpy.ops.object.bake(type="EMIT",use_selected_to_active=True,use_cage=use_cage,
             cage_extrusion=extrusion,max_ray_distance=ray,margin=margin,use_clear=True,uv_layer=uv_name)
         image.filepath_raw=str(path);image.file_format="PNG";image.save()
         success=True

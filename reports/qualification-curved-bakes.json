@@ -1,0 +1,109 @@
+{
+  "scope": "Remediation of curved/CAD coverage failures; preceding local Blender 4.5.17 execution, followed by interrupted-session source integration",
+  "local_test_base": "890d2e42772c7a56d569e064c63b3a2d5f0bf0bc",
+  "integration_base": "763814431b8deee3363bae4b94564429e21e4813",
+  "blender": "4.5.17 LTS 2f5ec98689b8",
+  "integrated_blobs": {
+    "agentmesh/atlas_pipeline.py": "350fab3051f01d460ca349fd9ffde1e34ff2f77e",
+    "agentmesh/materials.py": "8ad5af4edcd9d0298974db9db221cd25ca05c2ba",
+    "agentmesh/occlusion.py": "22f49359380321f1761a199ae5ad0c414e4fe903",
+    "agentmesh/build_asset.py": "3915fa65764c166671ede80e0a2532bb9788b2b6",
+    "examples/cad-mount-assembly.json": "c74f1a724cac4a4870200ac97b711d630773e114",
+    "examples/smooth-surface-study.json": "a66333ebb1dd5d63e564ffee3787f8c51045d4d5"
+  },
+  "fixtures": [
+    {
+      "name": "curved-mount",
+      "original": {
+        "expected": 152755,
+        "missing": 1,
+        "receiver_raster_missing": 1
+      },
+      "corrected": {
+        "expected": 152749,
+        "hits": 152749,
+        "missing": 0,
+        "alignment_attempts": 1,
+        "offsets_px": {
+          "14": [
+            0.125,
+            0.125
+          ]
+        }
+      },
+      "full_export_confirmation": false
+    },
+    {
+      "name": "cad-mount-assembly",
+      "original": {
+        "expected": 162976,
+        "missing": 16,
+        "receiver_raster_missing": 1,
+        "other_projection_misses": 15
+      },
+      "corrected": {
+        "expected": 162981,
+        "hits": 162981,
+        "missing": 0,
+        "use_cage": true,
+        "alignment_attempts": 3,
+        "offsets_px": {
+          "2": [
+            0.125,
+            -0.125
+          ]
+        },
+        "runtime_triangles": 452,
+        "runtime_sha256": "2a9de6441c4666b9405952e5e360b35d07dfd600a4f7e3e60f9e39b8d52b55dd"
+      },
+      "full_export_confirmation": true
+    },
+    {
+      "name": "smooth-surface-study",
+      "original": {
+        "expected": 121393,
+        "missing": 676,
+        "receiver_raster_missing": 4
+      },
+      "corrected": {
+        "expected": 121389,
+        "hits": 121389,
+        "missing": 0,
+        "extrusion_m": 0.004,
+        "ray_m": 0.012,
+        "alignment_attempts": 2,
+        "offsets_px": {
+          "6": [
+            0.125,
+            0.125
+          ],
+          "7": [
+            -0.125,
+            0.125
+          ],
+          "25": [
+            0.125,
+            0.125
+          ]
+        },
+        "runtime_triangles": 1304,
+        "runtime_sha256": "135c72a0f6011a9e1c4e121d4d6155104e7f5feb86be1cded1b5108a1c06ea37"
+      },
+      "full_export_confirmation": true
+    }
+  ],
+  "flat_ao_control": {
+    "name": "panel-ao-moving",
+    "expected": 198216,
+    "hits": 198216,
+    "missing": 0,
+    "alignment_needed": false,
+    "final_glb_confirmation": false
+  },
+  "limitations": [
+    "Local execution occurred before an interruption. Source was reconstructed from the recorded patch and integrated against unchanged baseline files; exact equivalence to local test file hashes and full post-integration suite execution have not been verified.",
+    "Curved-mount and flat AO control reached zero-miss coverage; final export receipts were not recovered. CAD and smooth completed structural export checks.",
+    "New qualification integration and displaced-donor negative control are not yet executed.",
+    "No visual or Unity approval. No coverage threshold relaxation."
+  ]
+}

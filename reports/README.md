@@ -70,3 +70,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [Hollow CAD sweeps and lofts](qualification-build123d-duct.json): fresh isolated build123d runtime, annular sweep, ruled hole-aware loft, STEP and independent GLB checks.
 
 - [Smooth loft and spatial sweep](qualification-build123d-spatial.json): original non-ruled elliptical loft and Frenet-oriented helix sweep, sampled section/slope checks, STEP and actual GLB audit.
+
+- `qualification-curved-bakes.json`: reproduced curved/CAD coverage failures, measured corrections, confirmed and outstanding export checks.

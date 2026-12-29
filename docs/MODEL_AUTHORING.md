@@ -12,9 +12,9 @@ python build_game_asset.py examples/curved-mount.json ./curved --blender /path/t
 `--model-only` creates editable HIGH/LOW objects, groups, pivots and
 dimensions without requiring UVs or a bake. For qualified full-pipeline
 examples omit this flag on `panel-module.json`, `service-opening.json`,
-or `graph-panel.json`. The new curved and CAD examples are construction
-examples: their fresh bake attempts failed strict projection coverage.
-Do not treat them as runtime-qualified. No source or production asset is
+or `graph-panel.json`. The curved, CAD and smooth-surface fixtures now
+have specific bake corrections described below. Structural bake checks
+are not visual or Unity approval. No source or production asset is
 modified by the modelling job.
 
 ## Curves and physical geometry
@@ -134,4 +134,33 @@ paths, lofts and roofs passed closed-solid diagnostics. CadQuery solids,
 mesh tessellation, profile apertures, placement and mesh inspection
 were tested. Geometry arrays were evaluated; compositor graph creation
 was tested only. A full graph-material bake and export passed. Curved/CAD
-examples remain editable-construction only. No generated assets bundled.
+coverage corrections are documented below. No generated assets bundled.
+
+## Projection coverage on curved and CAD surfaces
+
+The selected-to-active bake checks every geometry-derived occupied
+texel centre against a measured donor hit. A miss is still a failure.
+If the native atlas has a miss, a direct emission bake of the receiver
+distinguishes a rasterization discrepancy from a missing donor projection.
+Only if all missing centres are absent from the direct receiver raster
+may the native builder try a bounded whole-chart translation before baking.
+The offsets are at most 0.25 texel per axis; each candidate is re-rasterized
+and measured against the actual donor. No pixels are filled to pass coverage,
+and UV1, geometry and external packing candidates are not modified.
+The raw stage receipt records the alignment, and the host finisher still
+checks continuous UV validity and zero missing centres.
+
+CAD uses Blender's averaged cage when `bake.use_cage` is true. All
+projected maps use the same cage setting. The CAD mount explicitly enables
+it; the smooth study uses a 4 mm extrusion and 12 mm ray distance to
+reach the independently tessellated/subdivided donor. These are
+fixture-specific settings, not new global projection distances. Do not
+increase the ray distance blindly: validate isolation and inspect the
+normal/material correspondence. The default for direct stage calls is
+unchanged; opt in to `align_raster=True` when chart motion is acceptable.
+
+The full `qualify --bake` suite includes curved-mount, smooth-surface-study
+and CAD mount, generating the latter's high/low mesh inputs in scratch.
+It also includes a negative control for a displaced donor. See
+[the remediation receipt](../reports/qualification-curved-bakes.json)
+for the previous local measurements and remaining verification limits.

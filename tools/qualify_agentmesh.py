@@ -11,7 +11,7 @@ _ROOT = _Path(__file__).resolve().parents[1]
 for _dir in (_ROOT, _ROOT / "tools", _ROOT / "tests"):
     if str(_dir) not in _sys.path: _sys.path.insert(0, str(_dir))
 
-import argparse,json,os,subprocess,sys,time
+import argparse,json,os,shutil,subprocess,sys,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
 HOST=["test_acquisition.py","test_source_tar_pins.py","test_stamp_materials.py","test_stamp_orm.py","test_chart_mask.py","test_runtime_compare.py","test_collect_sources.py","test_workspace.py","test_extend_workspace.py","test_probe_toolkits.py","test_orm.py","test_qualification_runner.py","test_polyhedral_roofs.py","test_orthogonal_collision.py","test_collision_deform.py",
@@ -93,8 +93,32 @@ def run(out,blender=None,*,bake=False,timeout=180,native=False,suite="default"):
         if native:
             execute("test_advanced_surface_edit",[str(blender),"-b","-t","4","--python-exit-code","1","-P",str(_ROOT/"tests/test_advanced_surface_edit.py")])
         if bake:
-            for name in ("panel-module","service-opening","weathered-panel"):
-                execute("full-"+name,[*python,str(HERE/"build_game_asset.py"),str(_ROOT/"examples"/(name+".json")),str(out/name),"--blender",str(blender)])
+            for name in ("panel-module","service-opening","weathered-panel",
+                         "curved-mount","smooth-surface-study"):
+                execute("full-"+name,[*python,str(HERE/"build_game_asset.py"),
+                        str(_ROOT/"examples"/(name+".json")),str(out/name),
+                        "--blender",str(blender)],
+                        [f"{name}/asset-report.json",f"{name}/runtime.glb"])
+            # Generate CAD inputs in the qualification directory, never the checkout.
+            cad_input=out/"cad-input"
+            cad_input.mkdir()
+            cad_manifest=cad_input/"cad-mount-assembly.json"
+            shutil.copyfile(_ROOT/"examples"/cad_manifest.name,cad_manifest)
+            if execute("cad-mesh",[*python,str(HERE/"build_cad.py"),
+                       str(_ROOT/"examples/cad-mount.json"),str(cad_input/"cad-output")],
+                       ["cad-input/cad-output/high.json","cad-input/cad-output/low.json"]):
+                execute("full-cad-mount-assembly",[*python,str(HERE/"build_game_asset.py"),
+                        str(cad_manifest),str(out/"cad-mount-assembly"),
+                        "--blender",str(blender)],
+                        ["cad-mount-assembly/asset-report.json","cad-mount-assembly/runtime.glb"])
+            # A genuine donor miss must not be repaired by UV raster alignment.
+            if (out/"curved-mount/prebake.blend").is_file():
+                execute("projection-miss-control",[str(blender),"-b",
+                        str(out/"curved-mount/prebake.blend"),"-t","4",
+                        "--python-exit-code","1","-P",
+                        str(_ROOT/"tests/test_projection_miss.py"),"--",
+                        str(out/"projection-miss-control")],
+                        ["projection-miss-control/negative-control.json"])
             if all((out/name/'asset-report.json').is_file() for name in ('panel-module','weathered-panel')):
                 execute('surface-mask-bake',[*python,str(_ROOT/'tests/test_surface_mask_bake.py'),str(out/'weathered-panel'),str(out/'panel-module')])
     result=dict(checks=checks,all_pass=all(x["passes"] for x in checks),

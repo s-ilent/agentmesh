@@ -208,6 +208,8 @@ def prepare(spec,source_root,out,overrides=None,*,construct_only=False):
     collections["HIGH"].hide_viewport=False
     settings=resolved.get("bake",{});size=int(settings.get("size",512))
     extrusion=float(settings.get("extrusion_m",.002));ray=float(settings.get("ray_m",.006))
+    use_cage=settings.get("use_cage",False)
+    if type(use_cage) is not bool:raise ValueError("bake.use_cage must be boolean")
     if extrusion<0 or ray<=0 or not math.isfinite(extrusion+ray):raise ValueError("Invalid projection settings")
     # Explode whole paired parts, preserving local physical material coordinates.
     # Separation is based on entire assembly AABB, not a magic unit distance.
@@ -230,7 +232,7 @@ def prepare(spec,source_root,out,overrides=None,*,construct_only=False):
     low.data.uv_layers.active=low.data.uv_layers["UV0"];low.data.uv_layers["UV0"].active_render=True
     offsets=part_offsets(low,translations)
     receipt.update(runtime=diagnostics(low),donor=diagnostics(high),translations=translations,
-                   bake_settings=dict(size=size,extrusion_m=extrusion,ray_m=ray))
+                   bake_settings=dict(size=size,extrusion_m=extrusion,ray_m=ray,use_cage=use_cage))
     (out/"construction.json").write_text(json.dumps(receipt,indent=2,allow_nan=False))
     # Save an explicit pre-bake source to permit host UV improvements.
     bpy.ops.wm.save_as_mainfile(filepath=str(out/"prebake.blend"))
@@ -258,7 +260,8 @@ def bake(out,*,candidate=None):
         ao=dict(names=names,translations=receipt["translations"],
                 groups=config.get("groups",[names]),distance_m=config["distance_m"],
                 samples=config.get("samples",64))
-    stage(low,high,out/"raw",size=settings["size"],extrusion=settings["extrusion_m"],ray=settings["ray_m"],assembly_offsets=offsets,occlusion=ao)
+    stage(low,high,out/"raw",size=settings["size"],extrusion=settings["extrusion_m"],ray=settings["ray_m"],assembly_offsets=offsets,occlusion=ao,
+          use_cage=settings.get("use_cage",False),align_raster=candidate is None)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/"stage.blend"))
 
 def finalize(out):

@@ -22,7 +22,7 @@ def attachment_digest(obj):
     return mesh_digest(arrays)
 
 
-def _raw(low,high,kind,path,uv_name,size,extrusion,ray):
+def _raw(low,high,kind,path,uv_name,size,extrusion,ray,*,use_cage=False):
     target=low.data.materials[0];tree=target.node_tree
     scene=bpy.context.scene
     prior=(scene.render.engine,scene.cycles.device,scene.cycles.samples,
@@ -34,8 +34,8 @@ def _raw(low,high,kind,path,uv_name,size,extrusion,ray):
     try:
         scene.render.engine="CYCLES";scene.cycles.device="CPU";scene.cycles.samples=4
         low.data.uv_layers.active=low.data.uv_layers[uv_name]
-        select(low,[high])
-        kw=dict(type=kind,use_selected_to_active=True,cage_extrusion=extrusion,
+        select(low,[high] if high is not None else [])
+        kw=dict(type=kind,use_selected_to_active=high is not None,use_cage=use_cage,cage_extrusion=extrusion,
                 max_ray_distance=ray,margin=0,use_clear=True,uv_layer=uv_name)
         if kind=="NORMAL":kw["normal_space"]="TANGENT"
         bpy.ops.object.bake(**kw)
@@ -48,7 +48,108 @@ def _raw(low,high,kind,path,uv_name,size,extrusion,ray):
         scene.cycles.samples=prior[2];scene.cycles.device=prior[1];scene.render.engine=prior[0]
         bpy.data.images.remove(image)
 
-def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assembly_offsets=None,occlusion=None):
+def _white_coverage(low,high,path,uv_name,size,extrusion,ray,use_cage):
+    """Measure a projected hit mask, or the receiver raster without projection."""
+    obj=high if high is not None else low
+    original=list(obj.data.materials)
+    white=bpy.data.materials.new("AgentMesh measured hit")
+    white.use_nodes=True
+    tree=white.node_tree
+    tree.nodes.clear()
+    emit=tree.nodes.new("ShaderNodeEmission")
+    emit.inputs[0].default_value=(1,1,1,1)
+    output=tree.nodes.new("ShaderNodeOutputMaterial")
+    tree.links.new(emit.outputs[0],output.inputs["Surface"])
+    try:
+        for i in range(len(original)):
+            obj.data.materials[i]=white
+        return _raw(low,high,"EMIT",path,uv_name,size,extrusion,ray,
+                    use_cage=use_cage if high is not None else False)[...,0]>.5
+    finally:
+        for i,m in enumerate(original):
+            obj.data.materials[i]=m
+        bpy.data.materials.remove(white)
+
+
+def _align_raster(low,high,folder,uv_name,size,extrusion,ray,use_cage,
+                  arrays,labels,valid):
+    """Nudge only charts with independently confirmed raster-only misses.
+
+    A direct white receiver bake distinguishes rasterization from a missed
+    donor ray. Never waive a donor miss or fabricate a projected sample.
+    Each candidate is re-rasterized and genuinely projected. The host
+    continuous UV audit and zero-miss coverage gate still apply.
+    """
+    missing=(labels>0)&~valid
+    path=folder/"coverage.png"
+    direct_path=folder/"receiver_raster.png"
+    direct=_white_coverage(low,None,direct_path,uv_name,size,0,ray,False)
+    direct_path.unlink()
+    real_missing=missing&direct
+    report=dict(original_expected=int((labels>0).sum()),
+                original_missing=int(missing.sum()),
+                receiver_raster_missing=int((missing&~direct).sum()),
+                projected_missing_on_receiver=int(real_missing.sum()),
+                attempts=0,offsets_px={})
+    if real_missing.any():
+        return arrays,labels,valid,report
+    # Map original triangle-chart IDs to actual loop UVs. Move whole
+    # charts only; no per-triangle distortions, topology or UV1 edits.
+    layer=low.data.uv_layers[uv_name]
+    original=np.empty(len(layer.data)*2,np.float32)
+    layer.data.foreach_get("uv",original)
+    original=original.reshape(-1,2)
+    loop_chart=np.zeros(len(layer.data),np.int32)
+    for tri,chart in zip(low.data.loop_triangles,arrays[1]):
+        loop_chart[list(tri.loops)]=chart
+    if np.any(loop_chart==0):
+        raise ValueError("Unassigned receiver loop")
+    pending=set(map(int,np.unique(labels[missing])))
+    accepted={}
+    original_png=path.read_bytes()
+    success=False
+    def set_uv(values):
+        layer.data.foreach_set("uv",values.ravel())
+        low.data.update()
+        bpy.context.view_layer.update()
+    try:
+        # Bounded deterministic subtexel translations. Never increase
+        # projection distances or adjust the expected coverage threshold.
+        for dx,dy in ((.125,.125),(-.125,.125),(.125,-.125),(-.125,-.125),
+                      (.25,0),(0,.25),(-.25,0),(0,-.25),(.25,.25),(-.25,-.25)):
+            shifts={**accepted,**{k:(dx,dy) for k in pending}}
+            candidate=original.copy()
+            for k,delta in shifts.items():
+                candidate[loop_chart==k]+=np.asarray(delta,np.float32)/size
+            if np.any((candidate<0)|(candidate>1)):
+                continue
+            set_uv(candidate)
+            trial=mesh_charts(low,uv_name)
+            try:
+                trial_labels=raster_charts(trial[0],trial[1],size,size)
+            except ValueError:
+                continue
+            trial_hits=_white_coverage(low,high,path,uv_name,size,extrusion,ray,use_cage)
+            report["attempts"]+=1
+            failed=set(map(int,np.unique(trial_labels[(trial_labels>0)&~trial_hits])))
+            if failed-pending:
+                # A previously good chart must not acquire a miss.
+                continue
+            for k in pending-failed:
+                accepted[k]=shifts[k]
+            pending=failed
+            if not pending:
+                success=True
+                report["offsets_px"]={str(k):list(v) for k,v in sorted(accepted.items())}
+                return trial,trial_labels,trial_hits,report
+        return arrays,labels,valid,report
+    finally:
+        if not success:
+            set_uv(original)
+            path.write_bytes(original_png)
+
+
+def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assembly_offsets=None,occlusion=None,use_cage=False,align_raster=False):
     """Write raw zero-margin bakes and geometry-derived coverage evidence.
     Existing nonempty output directories are refused. Run host finish before export."""
     if (low==high or low.data==high.data or low.type!="MESH" or high.type!="MESH"
@@ -58,10 +159,18 @@ def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assem
         raise ValueError("Expected isolated donor and distinct single-material target")
     if size<16 or size&(size-1):raise ValueError("Expected power-of-two atlas size")
     if not np.isfinite([extrusion,ray]).all() or extrusion<0 or ray<=0:raise ValueError("Invalid projection settings")
+    if type(use_cage) is not bool or type(align_raster) is not bool:
+        raise ValueError("Expected boolean bake options")
     folder=Path(folder).resolve();folder.mkdir(parents=True,exist_ok=True)
     if any(folder.iterdir()):raise ValueError("Use a new empty stage directory")
     arrays=mesh_charts(low,uv_name)
     labels=raster_charts(arrays[0],arrays[1],size,size)
+    valid=_white_coverage(low,high,folder/"coverage.png",uv_name,size,extrusion,ray,use_cage)
+    alignment=None
+    if align_raster and np.any((labels>0)&~valid):
+        arrays,labels,valid,alignment=_align_raster(
+            low,high,folder,uv_name,size,extrusion,ray,use_cage,arrays,labels,valid)
+        (folder/"raster_alignment.json").write_text(json.dumps(alignment,indent=2))
     extra={}
     if assembly_offsets is not None:
         from .assembly import assembled_positions
@@ -70,18 +179,6 @@ def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assem
         extra["assembly_offsets"]=d
     np.savez_compressed(folder/"geometry.npz",uv=arrays[0],chart=arrays[1],
                         vertices=arrays[2],positions=arrays[3],labels=labels,**extra)
-    original=list(high.data.materials)
-    white=bpy.data.materials.new("AgentMesh measured hit");white.use_nodes=True
-    t=white.node_tree;t.nodes.clear()
-    e=t.nodes.new("ShaderNodeEmission");e.inputs[0].default_value=(1,1,1,1)
-    o=t.nodes.new("ShaderNodeOutputMaterial");t.links.new(e.outputs[0],o.inputs["Surface"])
-    try:
-        for i in range(len(original)):high.data.materials[i]=white
-        coverage=_raw(low,high,"EMIT",folder/"coverage.png",uv_name,size,extrusion,ray)
-    finally:
-        for i,m in enumerate(original):high.data.materials[i]=m
-        bpy.data.materials.remove(white)
-    valid=coverage[...,0]>.5
     np.save(folder/"hits.npy",valid)
     missing=(labels>0)&~valid
     preliminary=dict(expected=int((labels>0).sum()),hits=int(((labels>0)&valid).sum()),
@@ -91,14 +188,14 @@ def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assem
         (folder/"missing_diagnostics.json").write_text(json.dumps(missing_edge_diagnostics(arrays[0],arrays[1],labels,valid),indent=2))
         raise ValueError(f"Unprojected chart pixel centres: {preliminary}")
     for channel,name in [("Base Color","albedo"),("Roughness","roughness"),("Metallic","metallic")]:
-        img=bake_channel(low,high,channel,folder/(name+".png"),uv_name=uv_name,size=size,margin=0,extrusion=extrusion,ray=ray)
+        img=bake_channel(low,high,channel,folder/(name+".png"),uv_name=uv_name,size=size,margin=0,extrusion=extrusion,ray=ray,use_cage=use_cage)
         if not img.users:bpy.data.images.remove(img)
-    _raw(low,high,"NORMAL",folder/"normal.png",uv_name,size,extrusion,ray)
+    _raw(low,high,"NORMAL",folder/"normal.png",uv_name,size,extrusion,ray,use_cage=use_cage)
     ao_report=None
     if occlusion is not None:
         from .occlusion import bake_exploded_ao
         raw,ao_report=bake_exploded_ao(low,high,folder/"occlusion.png",size=size,
-                    extrusion=extrusion,ray=ray,uv_name=uv_name,**occlusion)
+                    extrusion=extrusion,ray=ray,uv_name=uv_name,use_cage=use_cage,**occlusion)
         ao_hit=raw[...,1]>.5
         lost=int((valid&~ao_hit).sum());gained=int((ao_hit&~valid).sum())
         if lost or gained:raise ValueError(f"AO projection changed: {lost} lost, {gained} gained")
@@ -107,6 +204,8 @@ def stage(low,high,folder,*,uv_name="UV0",size=512,extrusion=.004,ray=.008,assem
     if ao_report is not None:files.append("occlusion.png")
     meta=dict(schema=1,uv_name=uv_name,size=size,mesh_sha256=mesh_digest(arrays),
               files={n:sha(folder/n) for n in files},coverage=preliminary,attachment_sha256=attachment_digest(low))
+    if alignment is not None:meta["raster_alignment"]=alignment
+    if use_cage:meta["use_cage"]=True
     if ao_report is not None:meta["occlusion"]=ao_report
     (folder/"stage.json").write_text(json.dumps(meta,indent=2))
     return meta
