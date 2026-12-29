@@ -20,7 +20,7 @@ The full core source collector currently rejects the pinned Simple Collider
 archive on the hosted runner (byte digest mismatch); retain the original lock
 and verified archive. The specialist-only mode avoids that unrelated dependency.
 Offline installation accepts `--wheelhouse DIR` with all build and runtime wheels.
-The installer records the resolved versions, runs pip check, and uses the
+The installer includes the native OpenEXR Python bindings for linear roughness maps (the hosted OpenCV 5.1 wheel returned no pixels for the verified EXR). The installer records the resolved versions, runs pip check, and uses the
 original build123d library directly. The example retains a cylinder's side
 and base, fills a C1 crown through an explicit height, checks BRep validity,
 exports STEP and GLB, and applies Material Maker maps. CAD dimensions are mm.

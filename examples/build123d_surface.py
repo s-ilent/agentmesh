@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 import struct
 import shutil
-import os
-os.environ["OPENCV_IO_ENABLE_OPENEXR"] = "1"
 
 from build123d import (Align, Axis, ContinuityLevel, Cylinder, GeomType, Vertex,
                        export_gltf, export_step, make_solid, patch_surface)
@@ -16,19 +14,21 @@ p.add_argument("--maps", type=Path, required=True, help="Material Maker fine_woo
 a = p.parse_args()
 a.out.mkdir(parents=True, exist_ok=False)
 from PIL import Image
-import cv2
+import OpenEXR
 import numpy as np
 from threejs_materials import PbrProperties
 from bd_materials import wood
 
 # Reuse Material Maker pixels; convert only linear roughness for glTF.
 maps = a.maps.resolve(strict=True)
-rough = cv2.imread(str(maps / "fine_wood_rough.exr"), cv2.IMREAD_UNCHANGED)
-assert rough is not None and np.isfinite(rough).all()
-if rough.ndim == 3:
-    assert np.max(np.abs(rough[:,:,0]-rough[:,:,1])) < .001
-    assert np.max(np.abs(rough[:,:,0]-rough[:,:,2])) < .001
-    rough = rough[:,:,0]
+with OpenEXR.File(str(maps / "fine_wood_rough.exr"), separate_channels=True) as image:
+    channels = image.channels()
+    rough = np.asarray(channels["R"].pixels, dtype=np.float32)
+    assert rough.ndim == 2 and np.isfinite(rough).all()
+    for name in ("G", "B"):
+        channel = np.asarray(channels[name].pixels, dtype=np.float32)
+        assert channel.shape == rough.shape and np.isfinite(channel).all()
+        assert np.max(np.abs(rough - channel)) < .001
 assert rough.min() >= -1e-5 and rough.max() <= 1.00001
 texture_dir = a.out.resolve() / "textures"
 texture_dir.mkdir()

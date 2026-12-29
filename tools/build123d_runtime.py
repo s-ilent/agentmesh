@@ -32,7 +32,7 @@ def install(wheelhouse=None):
     venv.EnvBuilder(with_pip=True).create(runtime)
     py = runtime / "bin/python"
     flags = ["--no-index", "--find-links", str(Path(wheelhouse).resolve(strict=True))] if wheelhouse else []
-    subprocess.run([str(py), "-m", "pip", "install", *flags, str(source), "opencv-python-headless", "pillow"], env=env, check=True)
+    subprocess.run([str(py), "-m", "pip", "install", *flags, str(source), "OpenEXR>=3.3,<4", "pillow"], env=env, check=True)
     subprocess.run([str(py), "-m", "pip", "check"], env=env, check=True)
     freeze = subprocess.check_output([str(py), "-m", "pip", "freeze"], env=env, text=True)
     (runtime / "receipt.json").write_text(json.dumps({"source_commit": COMMIT, "dependencies": freeze.splitlines()}, indent=2)+"\n")
