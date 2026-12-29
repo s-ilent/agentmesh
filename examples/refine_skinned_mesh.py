@@ -22,12 +22,13 @@ out.mkdir(parents=True,exist_ok=False)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 assert bpy.ops.import_scene.gltf(filepath=str(a.asset.resolve()))=={"FINISHED"}
 scene=bpy.context.scene
-sources=[o for o in scene.objects if o.type=="MESH" and any(m.type=="ARMATURE" for m in o.modifiers)]
+sources=[o for o in scene.objects if o.type=="MESH"]
 rigs=list({m.object for o in sources for m in o.modifiers if m.type=="ARMATURE"})
 assert sources and len(rigs)==1
 rig=rigs[0]
 assert rig and rig.type=="ARMATURE"
 assert any(o.data.shape_keys and len(o.data.shape_keys.key_blocks)>1 for o in sources)
+print("SOURCE_OBJECTS",[(o.name,len(o.data.vertices),o.parent_type,[m.type for m in o.modifiers], [k.name for k in o.data.shape_keys.key_blocks] if o.data.shape_keys else []) for o in sources],flush=True)
 def select(o):
     for item in bpy.context.view_layer.objects:item.select_set(False)
     o.hide_set(False);o.select_set(True)
@@ -90,7 +91,7 @@ pairs=[]
 rows=[]
 for src in sources:
     assert all(m.type=="ARMATURE" for m in src.modifiers),src.name
-    assert len(src.modifiers)==1
+    assert len(src.modifiers)<=1
     source_keys=src.data.shape_keys
     if source_keys:
         assert source_keys.use_relative
@@ -105,7 +106,7 @@ for src in sources:
     assert len(base.data.uv_layers)==len(src.data.uv_layers)
     assert [m.name for m in base.data.materials]==[m.name for m in src.data.materials]
     assert [g.name for g in base.vertex_groups]==[g.name for g in src.vertex_groups]
-    w=weights(base)
+    w=weights(base) if src.modifiers else None
     shape_rows=[]
     if keys:
         basis=base.shape_key_add(name=keys[0].name,from_mix=False)
@@ -123,12 +124,14 @@ for src in sources:
             shape_rows.append({"name":key.name,"max_delta":float(delta.max()),"moving_vertices":int(np.count_nonzero(delta>1e-7))})
             bpy.data.objects.remove(tmp,do_unlink=True)
         assert [k.name for k in base.data.shape_keys.key_blocks]==[k.name for k in keys]
-    old=src.modifiers[0]
-    arm=base.modifiers.new(old.name,"ARMATURE")
-    arm.object=old.object
-    arm.use_vertex_groups=old.use_vertex_groups
-    arm.use_bone_envelopes=old.use_bone_envelopes
-    arm.use_deform_preserve_volume=old.use_deform_preserve_volume
+    if src.modifiers:
+        old=src.modifiers[0]
+        arm=base.modifiers.new(old.name,"ARMATURE")
+        arm.object=old.object
+        arm.use_vertex_groups=old.use_vertex_groups
+        arm.use_bone_envelopes=old.use_bone_envelopes
+        arm.use_deform_preserve_volume=old.use_deform_preserve_volume
+    assert base.parent==src.parent and base.parent_type==src.parent_type and base.parent_bone==src.parent_bone
     # For comparison only, append identical Simple subdivision AFTER the
     # original source's armature. The refined object skins the finer mesh.
     test=add_sub(src)
@@ -222,7 +225,8 @@ assert kind==b"JSON"
 d=json.loads(b[20:20+n])
 assert d.get("skins") and d.get("animations")
 primitives=[p for m in d["meshes"] for p in m["primitives"]]
-assert all({"JOINTS_0","WEIGHTS_0"}<=set(p["attributes"]) for p in primitives)
+skin_primitives=[p for p in primitives if {"JOINTS_0","WEIGHTS_0"}<=set(p["attributes"])]
+assert skin_primitives
 targets=[p for p in primitives if p.get("targets")]
 assert targets and all("POSITION" in target for p in targets for target in p["targets"])
 assert set(morph_names)<=set(n for m in d["meshes"] for n in m.get("extras",{}).get("targetNames",[]))
@@ -230,11 +234,11 @@ animation_names=[x.get("name","") for x in d["animations"]]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 assert bpy.ops.import_scene.gltf(filepath=str(out/"refined.glb"))=={"FINISHED"}
 imported=[o for o in bpy.context.scene.objects if o.type=="MESH"]
-assert imported and all(any(m.type=="ARMATURE" for m in o.modifiers) for o in imported)
+assert imported and any(any(m.type=="ARMATURE" for m in o.modifiers) for o in imported)
 assert set(morph_names)<=set(k.name for o in imported for k in key_values(o))
 report={"source_sha256":hashlib.sha256(a.asset.read_bytes()).hexdigest(),"blender":bpy.app.version_string,
         "levels":a.levels,"meshes":rows,"checks":checks,"source_meshes_preserved":True,
-        "animation_names":animation_names,"glb_skins":len(d["skins"]),"glb_primitives":len(primitives),
+        "animation_names":animation_names,"glb_skins":len(d["skins"]),"glb_primitives":len(primitives),"glb_skin_primitives":len(skin_primitives),
         "glb_morph_primitives":len(targets),"morph_names":morph_names,"glb_reimported":True}
 (out/"report.json").write_text(json.dumps(report,indent=2)+"\n")
 print(json.dumps(report,indent=2),flush=True)
