@@ -9,13 +9,13 @@ for _dir in (_ROOT, _ROOT / "tools", _ROOT / "tests"):
 
 import argparse, hashlib, io, json, tarfile, zipfile
 from pathlib import Path
-from acquisition import read_pinned
+from acquisition import read_locked_source
 p=argparse.ArgumentParser(); p.add_argument("archive",type=Path); p.add_argument("destination",type=Path)
 a=p.parse_args()
 lock=json.loads((_ROOT/"config/construction-lock.json").read_text())
 with zipfile.ZipFile(a.archive) as z:
     for name, item in lock.items():
-        raw=read_pinned(z,Path(item["archive"]).name,item["sha256"])
+        raw=read_locked_source(z,Path(item["archive"]).name,item["sha256"])
         dst=a.destination/name
         if dst.exists() and any(dst.iterdir()): raise RuntimeError(f"Refusing to overlay {dst}")
         dst.mkdir(parents=True,exist_ok=True)

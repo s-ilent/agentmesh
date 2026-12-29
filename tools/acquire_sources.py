@@ -9,7 +9,7 @@ import tarfile
 from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
-from acquisition import read_pinned
+from acquisition import read_source
 
 
 def registry():
@@ -23,9 +23,7 @@ def verify(archive, names=()):
     with ZipFile(archive) as z:
         for name in selected:
             r = records[name]
-            raw = read_pinned(z, r['archive'], r['archive_sha256'])
-            if len(raw) != r['archive_bytes']:
-                raise ValueError(f'Size mismatch: {name}')
+            read_source(z, r)
     return selected
 
 
@@ -40,7 +38,7 @@ def unpack(archive, destination, names):
         with ZipFile(archive) as z:
             for name in names:
                 r = records[name]
-                raw = read_pinned(z, r['archive'], r['archive_sha256'])
+                raw = read_source(z, r)
                 target = destination / name
                 target.mkdir()
                 with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as t:

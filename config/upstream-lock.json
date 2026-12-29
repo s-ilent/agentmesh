@@ -9,7 +9,9 @@
     "license_paths": [
       "LICENSE"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 6195200,
+    "archive_tar_sha256": "a16490dac5e8d2fb2192b6fa763c12297d645b8d7d1ba2bba852d6b07e5f6b0d"
   },
   {
     "name": "geometry-script",
@@ -21,7 +23,9 @@
     "license_paths": [
       "LICENSE"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 20572160,
+    "archive_tar_sha256": "8044a78e432c3ee5f7de771d5c833de6c617431b05314260838d176656b794af"
   },
   {
     "name": "OmooNodes",
@@ -34,7 +38,9 @@
       "src/omoonodes/LICENSE",
       "src/omoonodes/NOTICE.md"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 2181120,
+    "archive_tar_sha256": "9f0ab30082ee122935f4ac841f08e76e05de14fe6630d5066716ad2846ca822b"
   },
   {
     "name": "NodeToPython",
@@ -48,7 +54,9 @@
       "NodeToPython/LICENSE",
       "NodeToPython/export/license_templates.py"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 5048320,
+    "archive_tar_sha256": "3978fc36f2844ae87a1280471552d10e5dd4a771192e06ad0d46715b3409e217"
   },
   {
     "name": "CAD_Sketcher",
@@ -60,7 +68,9 @@
     "license_paths": [
       "LICENSE"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 28784640,
+    "archive_tar_sha256": "dfc3e9d9124154f8a68d615b820c46f735568fdfcf9d0a7c87c0314b2b170e03"
   },
   {
     "name": "manifold",
@@ -80,7 +90,9 @@
       "bindings/wasm/LICENSE",
       "bindings/wasm/manifold-cad/LICENSE"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 82493440,
+    "archive_tar_sha256": "34b8ab6891b79a2e031406658bf6543c209b0511f967abf1d451228eede218a0"
   },
   {
     "name": "tissue",
@@ -90,7 +102,9 @@
     "archive_bytes": 122153,
     "archive_sha256": "ce59b062cb60bc29c390cf02fce7f86526c243483646134ad6ee8375e3556197",
     "license_paths": [],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 686080,
+    "archive_tar_sha256": "aa7b65d641fa4852fdca7e6ddabb6d3c23a12937fd0769aac045061a6a70cf7b"
   },
   {
     "name": "BoltFactory",
@@ -100,7 +114,9 @@
     "archive_bytes": 184032,
     "archive_sha256": "89b03e9776de545c4622e787f5a05d2e970f48184f7717e4e7eedf12f59d6d2d",
     "license_paths": [],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 430080,
+    "archive_tar_sha256": "94215c0410312dd8e6f9819284180863819dd7b0352bb8c6b1166fab1b9ae146"
   },
   {
     "name": "CurioMesh",
@@ -113,7 +129,9 @@
       "LICENSE",
       "icons/LICENSE.txt"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 41789440,
+    "archive_tar_sha256": "1faa5332be235f1912f939e6a51fb7b3ab4aca1f2cd038ee7dc936426c904850"
   },
   {
     "name": "simple_collider",
@@ -127,7 +145,9 @@
       "coACD_app/LICENSE.txt",
       "v-hacd_app/LICENSE.txt"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 22814720,
+    "archive_tar_sha256": "6ca763a65e97b026a5525dcb12b198ebc8844c0e6b434cc812b1c9965b3df44f"
   },
   {
     "name": "meshoptimizer",
@@ -139,7 +159,9 @@
     "license_paths": [
       "LICENSE.md"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 2662400,
+    "archive_tar_sha256": "2099dbb936f72f37b11380e231d4c4a1863d74c50c14ff6b231f7eb270cadbbc"
   },
   {
     "name": "glTF-Validator",
@@ -151,7 +173,9 @@
     "license_paths": [
       "LICENSE"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 2181120,
+    "archive_tar_sha256": "6d33c5271152bf335a2d679054c926842030024db563bbe0de81f2460d44bf0a"
   },
   {
     "name": "uv-toolkit",
@@ -161,7 +185,9 @@
     "archive_bytes": 124257,
     "archive_sha256": "5acce040c5b155ae7c2b2b9b049a264c4beb03c4baa38a8989a771c0f10b07e4",
     "license_paths": [],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 286720,
+    "archive_tar_sha256": "71365e4d9d64fd64ecf66d9702dac865c1a3fc648eb88a1a62e28632d06f8c67"
   },
   {
     "name": "xatlas-python",
@@ -176,7 +202,9 @@
     "gitlinks": [
       "160000 commit a2e59f0e7065404b44dfe92a28aca47ba1378dc4\textern/pybind11",
       "160000 commit f700c7790aaa030e794b52ba7791a05c085faf0c\textern/xatlas"
-    ]
+    ],
+    "archive_tar_bytes": 3860480,
+    "archive_tar_sha256": "d8a539418ea130fe10d9d36142ad6f150fb957d2e58de5cc928212641d0e2f26"
   },
   {
     "name": "ucupaint",
@@ -188,7 +216,9 @@
     "license_paths": [
       "COPYING"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 12554240,
+    "archive_tar_sha256": "c813d5109a1ad19a99070b61db8dbf81e5c7694c6a2cb3bd742013e3092014fe"
   },
   {
     "name": "propgon-uv-trim",
@@ -200,7 +230,9 @@
     "license_paths": [
       "LICENSE"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 40960,
+    "archive_tar_sha256": "3803129f4ce772257a8fd9e0085e9fedc2faac3671816e61c9f69b531c6c5cec"
   },
   {
     "name": "LKS_Baker",
@@ -210,7 +242,9 @@
     "archive_bytes": 636112,
     "archive_sha256": "ad5ed84c601bc76133044d7d2285f6a78a70fb397f93237c72186d7985b11f59",
     "license_paths": [],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 2334720,
+    "archive_tar_sha256": "cf097146539515ec9916a3dddaddbd20941e98f6c9ff44a128b1469454337c83"
   },
   {
     "name": "material-maker",
@@ -227,7 +261,9 @@
       "material_maker/fonts/LICENSE_Hack.md",
       "material_maker/fonts/LICENSE_Vegur.txt"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 130775040,
+    "archive_tar_sha256": "a4ea0cdbbe5117225dc4b8dd6fa4f8a40d576b1200055db325f68d8588eaa0f1"
   },
   {
     "name": "trimesh",
@@ -239,7 +275,9 @@
     "license_paths": [
       "LICENSE.md"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 34007040,
+    "archive_tar_sha256": "1d047224e4047bbf096a209a8c954f65ef9ee1b0e8d611dfbd20a0357ee5accc"
   },
   {
     "name": "build123d",
@@ -252,7 +290,9 @@
       "LICENSE",
       "NOTICE"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 41011200,
+    "archive_tar_sha256": "2188de7f519c3f6e2e75f28b10de27527567c4bc1c643230e1a289b59eaefa28"
   },
   {
     "name": "shapely",
@@ -266,6 +306,8 @@
       "ci/wheelbuilder/LICENSE_GEOS",
       "ci/wheelbuilder/LICENSE_win32"
     ],
-    "gitlinks": []
+    "gitlinks": [],
+    "archive_tar_bytes": 2078720,
+    "archive_tar_sha256": "c8a9cd1dbf2b3871ec2b62eb556809d1449501f0408e0bace2426ed59ca21fc6"
   }
 ]

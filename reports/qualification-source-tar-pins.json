@@ -1,0 +1,59 @@
+{
+  "scope": "Independent review remediation: gzip-independent source verification and explicit qualification requirements",
+  "tested_base": "37a8af65434cdfca5c6f8d0a8518dfae3d9fec97",
+  "integration_base": "79eac634c2832e40441f4055905006d9e36c350b",
+  "tested_blobs": {
+    "tools/acquisition.py": "7072fefdc9e17aaca961e9ce11c919033b1a4c66",
+    "tools/prepare.py": "1688fb553b6443d46c5b8eac6e1a95667fbb68e2",
+    "tools/prepare_native.py": "d9600164c4844a291220077b34c59f46185f6134",
+    "tools/prepare_construction.py": "0c9bb68ee94cd4f536e5540a5a986719e054654e",
+    "tools/acquire_sources.py": "8b7b9333d4c072cc84a2f51b17b1c3c61306c95c",
+    "tools/collect_sources.py": "b31eb491f439773e04783f2940c223751f694a23",
+    "tools/setup_backends.py": "46c27aaf0d28978068a10198a1aaa92ef1786e90",
+    "config/upstream-lock.json": "44b417315c7e5fe46c888e2b4b479e06b64d42bd",
+    "tests/test_source_tar_pins.py": "5a1c6840b97bae21b067d9421f0a1089c1e1196c"
+  },
+  "actual_verification": {
+    "original_snapshots": 21,
+    "original_compressed_pins_checked_before_deriving_tar_pins": true,
+    "commit_pins_unchanged": true,
+    "recompressed_sources": [
+      "blender-asset-pipeline",
+      "OmooNodes",
+      "BoltFactory",
+      "tissue",
+      "simple_collider",
+      "NodeToPython",
+      "uv-toolkit",
+      "LKS_Baker"
+    ],
+    "all_eight_compressed_hashes_differ_from_original": true,
+    "collection_pass": true,
+    "fresh_setup_exit_code": 0,
+    "setup_status": "provisioned_not_qualified",
+    "native_requested": false,
+    "uv_requested": false
+  },
+  "host_regressions": {
+    "passed": 6,
+    "local_git_fetch": true,
+    "cache_recompression": true,
+    "modified_tar_rejected": true,
+    "corrupt_gzip_rejected": true,
+    "strict_binary_pins": true
+  },
+  "qualification_requirements": {
+    "base_retained": true,
+    "full_file": "config/requirements-qualification.txt",
+    "additional": [
+      "cadquery==2.8.0",
+      "opencv-python-headless==4.13.0.92"
+    ],
+    "full_suite_rerun": false
+  },
+  "limitations": [
+    "Direct HTTPS upstream Git fetch could not be verified in this environment. Local Git and recompressed actual upstream archive controls only.",
+    "Exact uncompressed tar metadata is still pinned; cross-Git tar layout variation may require further investigation.",
+    "Native/UV execution, full default qualification, curved bake fixes and CI changes not tested or completed in this pass."
+  ]
+}

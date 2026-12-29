@@ -15,9 +15,7 @@ are inadequate.
 
 ## Current direction
 
-Feature development is paused at 0.45. Audit and consolidate existing
-operations, check actual project compatibility and demonstrate real asset
-refinement before considering new algorithms.
+Pause new toolkit and feature additions. Resolve the independent fresh-clone review findings first; see [review priorities](REVIEW_AUDIT.md). Retain strict coverage, and distinguish structural qualification from visual or runtime approval.
 
 Tsumiki's Unity Japan Office making-of series informs **refining existing
 models**. Prioritize faithful form, convincing physical construction,

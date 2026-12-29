@@ -34,6 +34,10 @@ python am.py doctor --blender /path/to/blender
 python am.py --help
 ```
 
+The built-in flat-panel build path does not require upstream provisioning.
+For the complete default qualification suite, install
+`python -m pip install -r config/requirements-qualification.txt` (includes CadQuery and OpenCV).
+
 ## Offline upstream setup
 
 Use the pinned source acquisition ZIP. Both historical archive layouts are supported.
@@ -57,7 +61,7 @@ For optional [CurioMesh retopology and Ucupaint layered materials](docs/RETOPO_M
 - Blender: import `agentmesh.*` inside background Blender.
 - Direct upstream APIs are encouraged when appropriate.
 - Create editable HIGH/LOW assemblies with `am.py build MANIFEST OUT --blender /path/to/blender --model-only`.
-  Omit `--model-only` for baking and export after provisioning the pipeline.
+  Omit `--model-only` for baking and export. Provision upstream backends only when the selected operation requires them.
 - Existing generators retain their own entry points.
 
 ## Layout
@@ -77,11 +81,11 @@ for the selected regression suite. Historical evidence is not fresh qualificatio
 
 ## Development priorities
 
-1. Reproducible provisioning and precise backend availability.
-2. Broader access to integrated upstream toolkits.
-3. Evaluate missing specialist modelling and material toolkits.
-4. Searchable capabilities, executable examples and common contracts.
-5. Independent usability and clean-environment interoperability tests.
+1. Reproducible fresh-clone provisioning and complete qualification requirements.
+2. Diagnose and fix curved/CAD bake coverage failures without weakening coverage checks.
+3. Establish clean-checkout push CI for host, Blender and full bake regressions.
+4. Simplify capability discovery, document test coverage and improve readability.
+5. Resume specialist expansion only after the core workflow is reliable.
 
 Retain useful APIs. Prefer established upstream implementations to new algorithms.
 Third-party components retain their respective licenses. This repository is licensed

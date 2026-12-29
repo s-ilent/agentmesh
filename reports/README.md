@@ -44,3 +44,5 @@ specified by the agent. They are not accumulated in the source distribution.
 Specialist workflow receipts: [Material Maker](qualification-material-maker.json), [build123d](qualification-build123d.json), [xatlas](qualification-xatlas.json), [Khronos Validator](qualification-gltf-validator.json), [Tissue PATCH](qualification-tissue-patch.json), [Tissue surface lattice](qualification-tissue-lattice.json), [NodeToPython](qualification-nodetopython.json), [Trimesh sectioning](qualification-trimesh-sections.json), [NodeToPython Geometry Nodes](qualification-nodetopython-geometry.json). Historical filenames are evidence identifiers, not the current AgentMesh version.
 
 - `qualification-stamp-materials.json`: six host controls and a freshly baked, partitioned two-material panel with matched GLB render review.
+
+- `qualification-source-tar-pins.json`: independent review source-acquisition remediation; all original source pins and actual recompressed core setup checked.

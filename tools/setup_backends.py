@@ -10,7 +10,7 @@ import sys
 from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from acquisition import read_pinned
+from acquisition import read_pinned, read_locked_source
 from acquire_sources import registry, unpack
 
 
@@ -51,7 +51,7 @@ def setup(archive, destination, *, native=False, uv_archive=None, extra_toolkits
     required.extend((records[n]['archive'], records[n]['archive_sha256']) for n in extra_toolkits)
     with ZipFile(archive) as z:
         for filename, digest in required:
-            read_pinned(z, filename, digest)
+            read_locked_source(z, filename, digest)
     if uv_archive:
         uv_archive = Path(uv_archive).resolve(strict=True)
         with ZipFile(uv_archive) as z:

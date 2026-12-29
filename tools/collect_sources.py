@@ -12,6 +12,7 @@ import tempfile
 from zipfile import ZipFile, ZIP_STORED
 
 from acquire_sources import registry, verify
+from acquisition import verify_source
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,12 +36,7 @@ def selection(records, profile, names):
 
 
 def check(raw, row):
-    if (len(raw) != row["archive_bytes"] or
-            hashlib.sha256(raw).hexdigest() != row["archive_sha256"]):
-        raise ValueError(
-            f'{row["name"]}: archive differs from pinned bytes. '
-            "Use the original verified snapshot; do not change the lock automatically.")
-    return raw
+    return verify_source(raw, row)
 
 
 def _git(args, timeout, *, cwd=None):

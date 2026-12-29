@@ -1,0 +1,3 @@
+# Complete default host qualification; core-only authoring remains lightweight.
+-r requirements-host.txt
+-r requirements-authoring-optional.txt

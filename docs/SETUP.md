@@ -2,9 +2,9 @@
 
 Use a compatible isolated host Python environment (Python 3.12+ for safe
 tar extraction), Blender 4.5.17 LTS, and the pinned acquisition ZIP.
-The archive is user-supplied. No third-party archives, binaries or wheelhouse
+The archive can be collected from pinned commits or supplied locally. No third-party archives, binaries or wheelhouse
 are distributed in this source repository. The registry records exact
-upstream commits, archive SHA-256 and sizes, observed license paths and
+upstream commits, uncompressed tar SHA-256 and sizes, historical compressed archive hashes, observed license paths and
 submodule references; an empty license-path list is not redistribution permission.
 
 ```sh
@@ -16,7 +16,11 @@ source ./workspace/env.sh
 python am.py doctor --blender /path/to/blender --require pipeline --require construction --require manifold --require meshoptimizer
 ```
 
-Use a fresh workspace. Setup verifies exact digests before extraction,
+For the complete default qualification suite, install
+`python -m pip install -r config/requirements-qualification.txt` instead.
+It includes CadQuery and OpenCV, which the default tests exercise.
+
+Use a fresh workspace. Setup verifies exact source-tar digests before extraction,
 supports quarantine/ and upstream-snapshots/ layouts, and writes local
 setup.json and env.sh. Without --native it provisions the pipeline, construction toolkits and
 UV Toolkit. `--extra-toolkit NAME` (repeatable) unpacks other pinned sources
@@ -170,7 +174,7 @@ repositories containing the locked commits.
 For a missing source with `--fetch`, Git fetches the locked commit into
 a temporary repository. Collection exports that commit (not HEAD or
 working-tree changes) with the original name prefix and gzip level,
-then checks both archive length and SHA-256 against the existing lock.
+then checks the decompressed tar length and SHA-256 against the lock.
 No third-party code is executed, no pins are changed, and the output ZIP
 is published only after the selected snapshots pass the existing verifier.
 The output and cached snapshots are never silently overwritten. A
@@ -178,10 +182,12 @@ failed request may leave individual, already verified cache members,
 which are useful for retrying. The output filesystem must support hard
 links for publication without replacement.
 
-Compressed archive bytes can depend on Git/zlib versions or upstream
-archive attributes. A mismatch is an explicit failure, not permission
-to accept different bytes or update a lock. Use the original verified
-snapshot in that case. Git system/global config is disabled for the
+Different gzip encoders and headers are accepted if the exact uncompressed
+tar length and digest match. The original compressed hashes are retained
+for provenance and component-lock consistency. This does not relax the
+commit pins or accept modified source files. Different tar metadata or
+export layout still fails verification; report those cases rather than
+repinning automatically. Binary UV artifacts retain exact byte pins. Git system/global config is disabled for the
 collection subprocess, so authentication/proxy settings in those files
 are not used. This is not an acquisition route for private repositories
 or a sandbox for untrusted local Git configuration. The separate UV
