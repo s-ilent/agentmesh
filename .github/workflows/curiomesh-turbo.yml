@@ -1,0 +1,67 @@
+name: Native retopology and guarded topology refinement
+on:
+  push:
+    paths:
+      - '.github/workflows/curiomesh-turbo.yml'
+      - 'tools/curiomesh_turbo.py'
+      - 'examples/curiomesh_refine.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: blender-4.5.17-linux-x64
+          key: blender-official-linux-x64-4.5.17
+      - name: Exact Blender LTS runtime
+        run: |
+          if [ ! -x blender-4.5.17-linux-x64/blender ]; then
+            base=https://download.blender.org/release/Blender4.5
+            curl --fail --location --retry 3 "$base/blender-4.5.17.sha256" -o blender.sha256
+            curl --fail --location --retry 3 "$base/blender-4.5.17-linux-x64.tar.xz" -o blender-4.5.17-linux-x64.tar.xz
+            grep 'blender-4.5.17-linux-x64.tar.xz$' blender.sha256 | sha256sum -c -
+            tar xf blender-4.5.17-linux-x64.tar.xz
+          fi
+          blender-4.5.17-linux-x64/blender --version
+      - name: Check out exact upstream CurioMesh Git tree (archive collection separately blocked)
+        run: |
+          # Do not relax the historical acquisition digest. Test the actual
+          # pinned Git tree directly, with separate provenance.
+          git init -q upstream/CurioMesh/CurioMesh
+          git -C upstream/CurioMesh/CurioMesh fetch --depth=1 --no-tags https://github.com/CurioCrafter/CurioMesh 8b18fd05501ccee09a264985a543e3752f08b566
+          git -C upstream/CurioMesh/CurioMesh checkout --detach FETCH_HEAD
+          test "$(git -C upstream/CurioMesh/CurioMesh rev-parse HEAD)" = 8b18fd05501ccee09a264985a543e3752f08b566
+          test "$(git -C upstream/CurioMesh/CurioMesh rev-parse HEAD^{tree})" = e71654bc94a24e35707665c7e80f406e15e973c0
+          git -C upstream/CurioMesh/CurioMesh fsck --full
+          test -z "$(git -C upstream/CurioMesh/CurioMesh status --porcelain)"
+          python am.py curiomesh-turbo --source upstream/CurioMesh/CurioMesh --fetch
+      - name: Fetch public organic benchmark (Keenan Crane's Spot)
+        run: |
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/alecjacobson/common-3d-test-models/8a4f8642acaf43f9cd7b67858a1502e1055ef202/data/spot.obj -o spot.obj
+          test "$(git hash-object spot.obj)" = 87ecce512bdd6f068d5c636268da700643e1761c
+      - name: Compare original Python and native retopology; refine native result
+        env:
+          CURIOMESH_GPU: '0'
+        run: |
+          export AGENTMESH_SRC="$PWD" AGENTMESH_UPSTREAM_SRC="$PWD/upstream"
+          for mode in python native; do
+            flags=()
+            if [ "$mode" = native ]; then flags+=(--native); fi
+            "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/curiomesh_refine.py -- spot.obj "refine-output/$mode" "${flags[@]}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: curiomesh-refinement-output
+          path: |
+            refine-output/
+            upstream/CurioMesh/CurioMesh/_native/linux_x86_64/agentmesh-native.json
