@@ -1,0 +1,60 @@
+name: Reusable Geometry Nodes assembly authoring
+on:
+  push:
+    paths:
+      - '.github/workflows/nodetopython-geometry.yml'
+      - 'examples/nodetopython_geometry.py'
+  workflow_dispatch:
+    inputs:
+      section_run_id:
+        description: Successful capped CAD section workflow
+        default: '52480647269'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: blender-4.5.17-linux-x64
+          key: blender-official-linux-x64-4.5.17
+      - name: Exact Blender LTS runtime
+        run: |
+          if [ ! -x blender-4.5.17-linux-x64/blender ]; then
+            base=https://download.blender.org/release/Blender4.5
+            curl --fail --location --retry 3 "$base/blender-4.5.17.sha256" -o blender.sha256
+            curl --fail --location --retry 3 "$base/blender-4.5.17-linux-x64.tar.xz" -o blender-4.5.17-linux-x64.tar.xz
+            grep 'blender-4.5.17-linux-x64.tar.xz$' blender.sha256 | sha256sum -c -
+            tar xf blender-4.5.17-linux-x64.tar.xz
+          fi
+          blender-4.5.17-linux-x64/blender --version
+      - name: Provision pinned NodeToPython
+        run: |
+          python am.py sources collect acquisition.zip NodeToPython --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit NodeToPython
+      - uses: actions/download-artifact@v4
+        with:
+          name: trimesh-section-output
+          run-id: ${{ inputs.section_run_id || '52480647269' }}
+          github-token: ${{ github.token }}
+          path: section-input
+      - name: Author nested geometry graph and export original Python
+        run: |
+          python am.py --workspace workspace exec "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/nodetopython_geometry.py -- export section-input/section-output/low/positive.glb rail-output
+      - name: Reconstruct and refine the rail without the exporter
+        run: |
+          AGENTMESH_SRC="$PWD" "$PWD/blender-4.5.17-linux-x64/blender" -b --factory-startup --python-exit-code 1 -P examples/nodetopython_geometry.py -- rebuild section-input/section-output/low/positive.glb rail-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nodetopython-geometry-output
+          path: rail-output/
