@@ -22,7 +22,7 @@ out.mkdir(parents=True,exist_ok=False)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 assert bpy.ops.import_scene.gltf(filepath=str(a.asset.resolve()))=={"FINISHED"}
 scene=bpy.context.scene
-sources=[o for o in scene.objects if o.type=="MESH"]
+sources=[o for o in scene.objects if o.type=="MESH" and (o.parent_type=="BONE" or any(m.type=="ARMATURE" for m in o.modifiers) or o.data.shape_keys)]
 rigs=list({m.object for o in sources for m in o.modifiers if m.type=="ARMATURE"})
 assert sources and len(rigs)==1
 rig=rigs[0]
@@ -74,6 +74,38 @@ def weights(o):
     w=np.array([sum(g.weight for g in v.groups if g.group in group_ids) for v in o.data.vertices])
     assert np.isfinite(w).all() and w.min()>.99 and w.max()<1.01,(o.name,w.min(),w.max())
     return {"min":float(w.min()),"max":float(w.max()),"max_influences":max(sum(g.weight>1e-7 and g.group in group_ids for g in v.groups) for v in o.data.vertices)}
+def transfer_weights(src,dst):
+    # Simple subdivision alone does not reliably normalize sparse groups:
+    # interpolate the original weights on the rest surface with Blender's
+    # native data transfer, rather than accepting overweight new vertices.
+    donor=src.copy()
+    donor.data=src.data.copy()
+    bpy.context.collection.objects.link(donor)
+    for m in list(donor.modifiers):donor.modifiers.remove(m)
+    if donor.data.shape_keys:donor.shape_key_clear()
+    donor.animation_data_clear()
+    ids=list(range(len(dst.data.vertices)))
+    for group in dst.vertex_groups:group.remove(ids)
+    select(dst)
+    mod=dst.modifiers.new("Rest surface weight interpolation","DATA_TRANSFER")
+    mod.object=donor
+    mod.use_vert_data=True
+    mod.data_types_verts={"VGROUP_WEIGHTS"}
+    mod.vert_mapping="POLYINTERP_NEAREST"
+    mod.layers_vgroup_select_src="ALL"
+    mod.layers_vgroup_select_dst="NAME"
+    mod.mix_mode="REPLACE"
+    assert bpy.ops.object.modifier_apply(modifier=mod.name)=={"FINISHED"}
+    names={b.name for b in rig.data.bones if b.use_deform}
+    totals=[]
+    for v in dst.data.vertices:
+        active=[(g.group,g.weight) for g in v.groups if dst.vertex_groups[g.group].name in names and g.weight>0]
+        total=sum(w for _,w in active)
+        assert total>1e-6,(dst.name,v.index)
+        totals.append(total)
+        for idx,w in active:dst.vertex_groups[idx].add([v.index],w/total,"REPLACE")
+    bpy.data.objects.remove(donor,do_unlink=True)
+    return {"before_normalization_min":min(totals),"before_normalization_max":max(totals)}
 def key_values(o):
     return list(o.data.shape_keys.key_blocks)[1:] if o.data.shape_keys else []
 def zero_keys():
@@ -106,6 +138,7 @@ for src in sources:
     assert len(base.data.uv_layers)==len(src.data.uv_layers)
     assert [m.name for m in base.data.materials]==[m.name for m in src.data.materials]
     assert [g.name for g in base.vertex_groups]==[g.name for g in src.vertex_groups]
+    transfer=transfer_weights(src,base) if src.modifiers else None
     w=weights(base) if src.modifiers else None
     shape_rows=[]
     if keys:
@@ -139,7 +172,7 @@ for src in sources:
     refined.append(base)
     rows.append({"source":src.name,"refined":base.name,"source_vertices":len(src.data.vertices),
                  "refined_vertices":len(base.data.vertices),"source_faces":len(src.data.polygons),
-                 "refined_faces":len(faces),"weight_sums":w,"shape_keys":shape_rows,
+                 "refined_faces":len(faces),"weight_sums":w,"weight_transfer":transfer,"shape_keys":shape_rows,
                  "uv_layers":len(base.data.uv_layers)})
 assert any(s["moving_vertices"]>0 for row in rows for s in row["shape_keys"])
 # Compare actual source animation states. The reference is the posed source
