@@ -1,4 +1,4 @@
-# AgentMesh 0.23 — mesh editing, collision, procedural patterns and materials
+# AgentMesh — mesh editing, collision, procedural patterns and materials
 
 Build models first. Use the existing model authoring and asset pipeline for
 construction, UVs, baking and export. These are additional reusable tools,

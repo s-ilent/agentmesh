@@ -11,7 +11,7 @@ Optional native tests require provisioned backends. This selected suite does not
 
 Record exact versions, preparation commands, actual headless operations, geometry and UV diagnostics, measured projection coverage, embedded material maps, export attributes and matched runtime appearance. Preserve original inputs and thresholds.
 
-## 0.46.0 standalone packed AO qualification
+## Standalone packed AO qualification
 
 Four independent builds of the generic panel fixture compare the unchanged
 no-AO path, isolated groups, a separately moving dial, and a fully rigid

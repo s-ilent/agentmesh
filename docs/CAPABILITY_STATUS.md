@@ -1,4 +1,4 @@
-# AgentMesh 0.46 — remaining scope
+# AgentMesh — remaining scope
 
 The original shortlist is a functionality reference, not a requirement to
 ship every third-party repository or addon. Prior capabilities remain in

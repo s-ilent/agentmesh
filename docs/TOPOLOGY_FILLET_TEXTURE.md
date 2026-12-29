@@ -1,4 +1,4 @@
-# AgentMesh 0.27 — constrained topology, variable fillets and PBR tiles
+# AgentMesh — constrained topology, variable fillets and PBR tiles
 
 These tools extend construction and reuse workflows. Existing modelling,
 UV, bake and material APIs remain available. No generated models or

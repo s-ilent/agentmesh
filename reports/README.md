@@ -40,3 +40,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-chart-mask.json`: original chart ownership masks, five host controls and three freshly rebuilt byte-identical AO fixture GLBs.
 
 - `qualification-stamp-orm.json`: four packed ORM stamp tests, existing stamp controls and a fresh standalone baked panel with matched runtime render review.
+
+Specialist workflow receipts: [Material Maker](qualification-material-maker.json), [build123d](qualification-build123d.json), [xatlas](qualification-xatlas.json), [Khronos Validator](qualification-gltf-validator.json), [Tissue PATCH](qualification-tissue-patch.json), [NodeToPython](qualification-nodetopython.json). Historical filenames are evidence identifiers, not the current AgentMesh version.

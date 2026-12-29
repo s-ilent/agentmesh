@@ -1,4 +1,4 @@
-# AgentMesh 0.46.0
+# AgentMesh
 
 General-purpose collection of modelling toolkits for agents. Use established upstream
 tools, headless Blender 4.5 LTS, native/Python adapters and complementary geometry
@@ -7,9 +7,20 @@ operations. AgentMesh's job is to make tools discoverable, provisioned and compo
 Start with [AGENT QUICKSTART](AGENT_QUICKSTART.md), [capability status](docs/CAPABILITY_STATUS.md)
 and [model authoring](docs/MODEL_AUTHORING.md).
 
-## New in 0.46.0
+## Toolkit catalogue
 
-Opt-in [packed geometric AO](docs/PACKED_AO.md) for manifest builds and existing generators, with rigid-group contact occlusion, channel-safe atlas padding, exported glTF binding checks, and generated-image persistence. The original no-AO path remains unchanged. See the [standalone qualification receipt](reports/qualification-0.46.0.json) for the scope and limits of testing.
+Use [the specialist toolkit catalogue](docs/TOOLKITS.md) and
+[capability status](docs/CAPABILITY_STATUS.md) to select an appropriate upstream
+tool. Those guides distinguish tested operations from source-only availability.
+The [agent quickstart](AGENT_QUICKSTART.md) covers practical refinement and
+production workflows. The [packed geometric AO guide](docs/PACKED_AO.md)
+documents the optional grouped AO bake.
+
+Source packages track the Git commit rather than a manually maintained release
+number. The canonical archive is produced from main; its Git archive comment,
+commit receipt and checksum identify the exact source. Historical qualification
+receipts retain the original revision identifiers. Upstream dependency versions
+and manifest schema versions remain pinned separately.
 
 ## Getting started
 

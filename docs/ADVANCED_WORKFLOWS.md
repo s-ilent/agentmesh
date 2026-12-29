@@ -1,4 +1,4 @@
-# AgentMesh 0.20 — headless modelling toolkit
+# AgentMesh — headless modelling toolkit
 
 For routine model refinement, start with [AGENT QUICKSTART](../AGENT_QUICKSTART.md).
 The specialist notes below preserve earlier API guidance and qualification history.

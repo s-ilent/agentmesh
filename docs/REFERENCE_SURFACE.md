@@ -1,4 +1,4 @@
-# AgentMesh 0.26 — calibrated reference views and conforming surface geometry
+# AgentMesh — calibrated reference views and conforming surface geometry
 
 Use these tools to reproduce measured forms and create surface patterns
 without hand-modelling every component. Existing planar reference,

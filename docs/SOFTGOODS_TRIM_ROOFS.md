@@ -1,4 +1,4 @@
-# AgentMesh 0.24 — padded forms, convex roofs and shared trim UVs
+# AgentMesh — padded forms, convex roofs and shared trim UVs
 
 ## Padded forms and separate seam piping
 

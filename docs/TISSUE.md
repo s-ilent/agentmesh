@@ -42,3 +42,20 @@ no UVs or baked maps in these GLBs. Clearance, intersection and complete
 Tissue operator qualification remain outside the tested scope.
 See [qualification receipt](../reports/qualification-tissue-patch.json).
 
+
+## Non-destructive surface lattice deformation
+
+For reshaping an existing patterned mesh, select it and make a rectangular
+quad grid the active object. Run the original `bpy.ops.object.lattice_along_surface(set_parent=False, hide_lattice=False, high_quality_lattice=True)`.
+The generated Blender lattice modifier retains the editable donor mesh; the
+upstream grid traversal defines its UV orientation. Inspect orientation and
+clearances before accepting the result. The lattice is not a live reference
+to the target grid. Edit its control points for subsequent changes.
+
+```sh
+python am.py --workspace workspace exec /path/to/blender -b screen.blend --python-exit-code 1 -P examples/tissue_surface_lattice.py -- lattice-output
+```
+
+The example recovers a planar version of the existing Tissue screen and
+uses the upstream lattice operator to reshape it onto a compound-curved
+carrier. Execution qualification pending.

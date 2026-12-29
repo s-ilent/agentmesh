@@ -8,3 +8,5 @@ Use AgentMesh as a toolbox, not a mandatory modelling framework.
 - Keep outputs local and preserve original source until changes are accepted. Record commands, versions and limitations.
 
 Prioritize integration, provisioning and discoverability. Avoid project-specific work or new algorithms unless needed for a demonstrated general capability gap.
+
+Do not put AgentMesh release numbers or "New in" release headings in living documentation. Use the Git commit and canonical archive checksum to identify a source revision. Keep historical qualification identifiers, exact upstream dependency pins and schema versions where they describe actual evidence or compatibility.

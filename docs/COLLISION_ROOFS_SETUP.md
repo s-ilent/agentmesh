@@ -1,4 +1,4 @@
-# AgentMesh 0.28 — polyhedral collision, concave orthogonal roofs, setup
+# AgentMesh — polyhedral collision, concave orthogonal roofs, setup
 
 ## Convex collision partition for low-complexity polyhedra
 

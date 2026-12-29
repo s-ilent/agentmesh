@@ -1,4 +1,4 @@
-# AgentMesh 0.25 — editing, correspondence, draping and collision
+# AgentMesh — editing, correspondence, draping and collision
 
 Use these tools on explicit, approximately aligned meshes. Preserve the
 original editable source. All distances are metres. Reusable components are

@@ -1,4 +1,4 @@
-# AgentMesh 0.22 — modelling and node authoring
+# AgentMesh — modelling and node authoring
 
 The core pipeline is retained. Use these general-purpose authoring tools
 before UV processing. All direct geometry lengths are metres unless noted.

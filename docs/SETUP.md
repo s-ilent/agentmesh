@@ -64,8 +64,7 @@ blender -b --factory-startup --python-exit-code 1 -P tests/test_native.py -- ./n
 python tools/audit_native.py ./native-test
 python am.py build examples/panel-module.json ./panel-test --blender /path/to/blender
 ```
-The setup trial used the 0.45.6 source base; the separately qualified 0.46.0
-AO changes are retained. Doctor checks explicit paths and host imports, not
+The historical setup trial and separately qualified packed AO workflow have retained receipts in [reports](../reports/README.md). Doctor checks explicit paths and host imports, not
 addon execution. A clean offline host wheelhouse, prebuilt distribution and
 remaining backend integrations are outstanding.
 

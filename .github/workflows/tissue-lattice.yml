@@ -1,0 +1,56 @@
+name: Non-destructive surface lattice deformation
+on:
+  push:
+    paths:
+      - '.github/workflows/tissue-lattice.yml'
+      - 'examples/tissue_surface_lattice.py'
+  workflow_dispatch:
+    inputs:
+      tissue_run_id:
+        description: Successful Tissue screen workflow
+        default: '52468908100'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: blender-4.5.17-linux-x64
+          key: blender-official-linux-x64-4.5.17
+      - name: Exact Blender LTS runtime
+        run: |
+          if [ ! -x blender-4.5.17-linux-x64/blender ]; then
+            base=https://download.blender.org/release/Blender4.5
+            curl --fail --location --retry 3 "$base/blender-4.5.17.sha256" -o blender.sha256
+            curl --fail --location --retry 3 "$base/blender-4.5.17-linux-x64.tar.xz" -o blender-4.5.17-linux-x64.tar.xz
+            grep 'blender-4.5.17-linux-x64.tar.xz$' blender.sha256 | sha256sum -c -
+            tar xf blender-4.5.17-linux-x64.tar.xz
+          fi
+          blender-4.5.17-linux-x64/blender --version
+      - name: Provision pinned Tissue
+        run: |
+          python am.py sources collect acquisition.zip tissue --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit tissue
+      - uses: actions/download-artifact@v4
+        with:
+          name: tissue-screen-output
+          run-id: ${{ inputs.tissue_run_id || '52468908100' }}
+          github-token: ${{ github.token }}
+          path: tissue-input
+      - name: Deform existing pattern with original Tissue lattice operator
+        run: python am.py --workspace workspace exec "$PWD/blender-4.5.17-linux-x64/blender" -b tissue-input/screen.blend --python-exit-code 1 -P examples/tissue_surface_lattice.py -- lattice-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tissue-lattice-output
+          path: lattice-output/
