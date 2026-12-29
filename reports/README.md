@@ -34,3 +34,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-runtime-compare.json`: eleven host tests and preservation comparison of existing standalone panel GLBs.
 
 - `qualification-runtime-masks.json`: scoped image-channel mask verification with existing standalone AO exports and 15 host tests.
+
+- `qualification-solvespace.json`: original host solver, dimensioned aperture sketches and profile extrusion, with underconstrained and inconsistent controls.

@@ -1,0 +1,94 @@
+{
+  "scope": "Original SolveSpace 3.2 binding direct host integration and existing profile extrusion",
+  "source": {
+    "archive": "CAD_Sketcher-6cba5414f20b.tar.gz",
+    "sha256": "d5a92e379a1ab896595f9d2f7d990d7890d3b96f6b1ff4f7c306560f1d8f372d",
+    "wheel": "slvs-3.2-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+    "wheel_sha256": "9ee04ff5a00482cef1751eed71658f4b01f605de42c56786373c7da9e5b25f80",
+    "archive_and_wheel_verified": true
+  },
+  "host": "CPython 3.13.5 Linux x86-64",
+  "tested_blobs": {
+    "agentmesh/solvespace.py": "7d98df1625042af2cf4cd3a264b48cdfab1caf82",
+    "tests/test_solvespace_host.py": "2740397cb29b8c84ba8b9fdc8a7f01da5e08a3f2",
+    "agentmesh/profiles.py": "ecc9677d54910b05c2097de7c89e93cf09513324"
+  },
+  "plates": [
+    {
+      "width_mm": 120,
+      "height_mm": 80,
+      "hole_diameter_mm": 20,
+      "center_mm": [
+        60,
+        40
+      ],
+      "max_constraint_error_mm": 1.4210854715202004e-14,
+      "result": {
+        "result": 0,
+        "dof": 0,
+        "nbad": 0
+      },
+      "triangles": 400,
+      "volume_m3": 0.000046430324898476566,
+      "relative_analytic_volume_error": 0.000024149138532576854
+    },
+    {
+      "width_mm": 180,
+      "height_mm": 80,
+      "hole_diameter_mm": 20,
+      "center_mm": [
+        90,
+        40
+      ],
+      "max_constraint_error_mm": 0,
+      "result": {
+        "result": 0,
+        "dof": 0,
+        "nbad": 0
+      },
+      "triangles": 400,
+      "volume_m3": 0.00007043032489847657,
+      "relative_analytic_volume_error": 0.000015919891365956253
+    }
+  ],
+  "checks": {
+    "watertight_consistent_positive_volume": true,
+    "open_apertures": true,
+    "underconstrained": {
+      "result": {
+        "result": 0,
+        "dof": 1,
+        "nbad": 0
+      },
+      "failed": []
+    },
+    "inconsistent": {
+      "result": {
+        "result": 1,
+        "dof": 0,
+        "nbad": 2
+      },
+      "failed": [
+        2,
+        3
+      ]
+    },
+    "conflicting_module_rejected": true,
+    "nested_sketch_rejected": true,
+    "repeated_load_same_module": true,
+    "missing_wheel_rejected": true,
+    "bad_wheel_digest_rejected": true,
+    "test_exit_code": 0
+  },
+  "negative_probe": {
+    "description": "2D normal supplied to add_circle in separate process",
+    "exit_status": 134,
+    "accepted": false
+  },
+  "limits": [
+    "Exact acquisition extracted into setup-compatible source directory; full setup/extend and doctor CLI not rerun.",
+    "Only Linux x86-64 CPython 3.13 wheel qualified.",
+    "Direct native API can abort on invalid entities; one isolated process per job recommended.",
+    "Synthetic constraints and polygonal extrusion, not complete CAD Sketcher addon or exact B-rep qualification."
+  ]
+}

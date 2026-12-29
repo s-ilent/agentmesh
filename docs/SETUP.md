@@ -201,3 +201,5 @@ LKS CPU-map probe passed. Local Git export and exact-commit fetch
 were tested using a local repository fixture, not live upstream
 network access. Direct HTTPS Git fetching could not be exercised
 in the test environment. See the [collection receipt](../reports/qualification-source-collection.json).
+
+The optional CAD Sketcher source contains the SolveSpace 3.2 host binding. On CPython 3.13 Linux x86-64, use `--extra-toolkit CAD_Sketcher` (or `extend`) and `doctor --require solvespace`. See [SOLVESPACE.md](SOLVESPACE.md) for constraints, composition and native-process limitations.

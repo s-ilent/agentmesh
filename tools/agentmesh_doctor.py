@@ -38,7 +38,9 @@ def backend_files():
                 "missing": missing, "execution_qualified": False}
     from agentmesh.toolkits import status
     from agentmesh.coacd_cli import availability as coacd_availability
+    from agentmesh.solvespace import availability as solvespace_availability
     return {
+        "solvespace": solvespace_availability(),
         "coacd-cli": coacd_availability(),
         **status(),
         "pipeline": files("AGENTMESH_PIPELINE_SRC", ("pipeline/build.py", "pipeline/export.py")),

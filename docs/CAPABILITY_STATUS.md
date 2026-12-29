@@ -51,3 +51,7 @@ The pinned upstream registry exposes 39 methods. Eight CPU map methods, direct h
 ## Approximate convex collision
 
 Bundled CoACD 1.0.11 from Simple Collider is execution-tested through a direct host CLI: 2 hulls for an extruded L profile and 10 for a 1,536-triangle torus. The bridge validates convexity, closed topology and budgets, and retains raw output and logs. See [COACD.md](COACD.md). Approximate candidate only; no certified exact volume partition or runtime physics approval.
+
+## Parametric constraint solving
+
+The original SolveSpace 3.2 host wheel bundled with CAD Sketcher is now usable without the Blender 5.0 addon. Fully constrained rectangle/circular-hole sketches, width variants, inconsistent and underconstrained controls, and profile extrusion passed. See [SOLVESPACE.md](SOLVESPACE.md). Native binding can abort on invalid entities; use isolated host workers. Only CPython 3.13 Linux x86-64 qualified.

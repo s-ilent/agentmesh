@@ -111,3 +111,7 @@ Add optional pinned sources to an existing workspace with `python am.py extend a
 Prepare the pinned source ZIP using `python am.py sources collect acquisition.zip --cache ./source-cache --fetch` (network opt-in) or an offline verified cache. See [source collection](docs/SETUP.md#collect-an-acquisition-zip-from-pinned-sources).
 
 Compare existing static runtime exports using `python am.py compare-runtime BEFORE AFTER`, with explicit permitted image-channel exceptions. See [runtime preservation comparison](docs/RUNTIME_COMPARE.md).
+
+### Parametric sketches
+
+The [SolveSpace host binding](docs/SOLVESPACE.md) provides original constraint solving from the pinned CAD Sketcher acquisition. Use `--extra-toolkit CAD_Sketcher` or `extend` to provision the source, then `doctor --require solvespace`. No Blender addon registration is required.

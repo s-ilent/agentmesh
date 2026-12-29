@@ -86,3 +86,5 @@ are still unacquired; this integration uses the actual already-acquired
 1.0.11 executable instead. No CAD Sketcher addon qualification is claimed:
 the acquired 0.32.2 manifest requires Blender 5.0, although it includes
 SolveSpace Python wheels that can be evaluated independently.
+
+The bundled CAD Sketcher SolveSpace wheel has since been qualified for direct host constraint solving; see [SOLVESPACE.md](SOLVESPACE.md). The Blender addon remains unqualified.
