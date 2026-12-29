@@ -1,0 +1,112 @@
+{
+  "scope": "Automatic original atlas permission-mask generation and recorded padding ownership; fresh builds of existing standalone fixtures, no new modelling",
+  "base_commit": "e573a010aadef9baf1c8a670cde810a409b7c946",
+  "tested_blobs": {
+    "tools/finish_atlas.py": "2d9b03ff4240f795a1f45db452693243caedc014",
+    "tools/chart_mask.py": "3074ef1295ebf2d612ba43ec18b5304c4be079f7",
+    "tests/test_chart_mask.py": "a68ab7ec79a29a00a89f49fefece5501c983d80a"
+  },
+  "blender": "4.5.17 LTS",
+  "host": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "shapely": "2.1.2"
+  },
+  "host_tests": {
+    "passed": 5
+  },
+  "fixture": {
+    "builds": [
+      {
+        "name": "panel-ao-isolated",
+        "sha256": "8d6344497beeb0dea03d57e87219933f33d54fe0a474330bbea2dac3aefe0acd",
+        "build_exit_code": 0,
+        "coverage_expected": 198216,
+        "coverage_hits": 198216,
+        "missing": 0,
+        "byte_identical_to_previous_export": true
+      },
+      {
+        "name": "panel-ao-moving",
+        "sha256": "5ba15f15ecfc016b4ba410a8e3d64ce97fdf5517a6304df2d9255c1dc256d1a6",
+        "build_exit_code": 0,
+        "coverage_expected": 198216,
+        "coverage_hits": 198216,
+        "missing": 0,
+        "byte_identical_to_previous_export": true
+      },
+      {
+        "name": "panel-ao-rigid",
+        "sha256": "a60c9cce52d9dba06d438a348fbd4cdb68a50e09f81e1e72e9a01257bf849a31",
+        "build_exit_code": 0,
+        "coverage_expected": 198216,
+        "coverage_hits": 198216,
+        "missing": 0,
+        "byte_identical_to_previous_export": true
+      }
+    ],
+    "chart_count": 24,
+    "resolution": [
+      512,
+      512
+    ],
+    "ownership_mapping_sha256": "fca68693d437ba1ca60992bdf0a7abdd1a902913e049f8993d702ba054ff8201",
+    "selected_parts": [
+      "case",
+      "collar"
+    ],
+    "selected_charts": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      24
+    ],
+    "allowed_pixels": 226716,
+    "protected_dial_pixels": 9035,
+    "protected_background_pixels": 26393,
+    "mask_sha256": "273d2bb9852fbcdfc9d2bd6c29058bb46f31f30501c7faef4ed8aa1e558dd238",
+    "direct_cli_exit_code": 0,
+    "finished_pixels_reproduced": true,
+    "embedded_orm_comparisons": {
+      "moving": {
+        "changed_channels": {
+          "R": 22712,
+          "G": 0,
+          "B": 0
+        },
+        "outside_pixels": 0,
+        "geometry_payloads_equal": true,
+        "other_pbr_maps_equal": true
+      },
+      "rigid": {
+        "changed_channels": {
+          "R": 32168,
+          "G": 0,
+          "B": 0
+        },
+        "outside_pixels": 6305,
+        "geometry_payloads_equal": true,
+        "other_pbr_maps_equal": true
+      }
+    }
+  },
+  "limitations": [
+    "Legacy ownership requires caller-supplied policy; matching pixels alone does not prove ownership.",
+    "Part names depend on trusted original manifest and construction files.",
+    "No fresh render, mip filtering, full historical suite, or independent-agent trial. Direct chart_mask.py CLI exercised; new am.py dispatch entry is integration-only."
+  ]
+}

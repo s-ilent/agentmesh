@@ -114,3 +114,59 @@ changed 32,168 red pixels including 6,305 protected pixels and was
 rejected. Green and blue remain unchanged in both comparisons. The
 15-test host suite passed, including four new permission-mask tests.
 No new Blender bake or independent-agent trial was performed.
+
+## Generate an approved mask directly from the original atlas
+
+```sh
+# Inspect the original chart inventory and part names.
+python am.py chart-mask original-build
+# Select named assembly parts or explicit chart IDs.
+python am.py chart-mask original-build approved.png --part case --part collar --report approved.json
+python am.py compare-runtime before.glb after.glb --allow-ao --mask-image metallic_roughness=approved.png
+```
+
+The command reads the original `raw/` and `finished/` directories,
+not the candidate or a texture difference. It validates the original
+stage's file and geometry digests, rasterized chart IDs, continuous UV
+audit and measured coverage, then reconstructs the padding map with
+the finisher's actual implementation. Every finished map must
+reproduce its saved pixels and match its recorded file digest.
+
+New finishes record a digest of the complete owner/source-coordinate
+mapping and the reservation-array digest (if applicable). If the
+original finisher used reservations, pass that original array with
+`--reservations ORIGINAL.npy`. For older receipts without recorded
+ownership, explicitly confirm standard unreserved padding with
+`--legacy-standard` or supply the actual original reservations.
+Matching finished pixels alone cannot prove unique historical ownership,
+so only use a trusted original build and its documented padding policy.
+
+`--chart ID` is repeatable. `--part NAME` uses the original manifest
+and construction metadata plus verified per-vertex assembly offsets
+to map charts to physical parts. Those original metadata files must
+be trusted; their hashes are included in the mask report, not
+retroactively certified by the stage. When part information is absent,
+select explicit chart IDs. Part selection refuses a chart also assigned
+to an unselected part unless you explicitly select the entire chart.
+By default padding owned by the selected chart is included; use
+`--interior-only` to protect all padding. Unowned background stays
+protected. Output PNGs and optional JSON reports cannot overwrite files.
+
+The mask does not grant any image-channel permissions on its own or
+verify mipmap filtering. Keep using the runtime comparator with the
+smallest necessary allowance and the original matched render review.
+
+### Verification
+
+Five host controls passed, covering chart/part selection, shared
+chart rejection, original reservation identity, legacy receipts and
+modified raw/finished files. The three existing standalone AO panel
+manifests were freshly built through the revised finisher with Blender
+4.5.17. All three runtime GLBs match their previously recorded SHA-256
+hashes. The named case/collar selection produced the same 226,716-pixel
+mask as the earlier manually derived chart mask. Direct inspection of
+the actual embedded ORM channels found 22,712 changed red pixels in
+the moving AO control (zero outside the mask) and 32,168 in the rigid
+control (6,305 outside). All compared geometry and other PBR maps
+remained identical. No new prop modelling or fresh visual review.
+See [receipt](../reports/qualification-chart-mask.json).

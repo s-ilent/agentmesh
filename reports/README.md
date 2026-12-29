@@ -36,3 +36,5 @@ specified by the agent. They are not accumulated in the source distribution.
 - `qualification-runtime-masks.json`: scoped image-channel mask verification with existing standalone AO exports and 15 host tests.
 
 - `qualification-solvespace.json`: original host solver, dimensioned aperture sketches and profile extrusion, with underconstrained and inconsistent controls.
+
+- `qualification-chart-mask.json`: original chart ownership masks, five host controls and three freshly rebuilt byte-identical AO fixture GLBs.
