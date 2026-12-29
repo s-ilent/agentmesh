@@ -112,6 +112,4 @@ Each uses a fresh output directory and writes a report plus local editable outpu
 
 ## Material Maker
 
-The pinned Material Maker source is a Godot project with an export CLI implemented in parse_args.gd. It supports export profiles, output directories and image resolution. No executable or compatible Godot runtime was available for this trial; source presence is not a working integration. Next qualify its actual texture export using a pinned runtime before exposing it as a ready-to-use tool. Do not reimplement its node graphs.
-
-Material Maker remains runtime-blocked. The independent [LKS Baker CPU engine](LKS_BAKER.md) has been integrated instead; it does not replace procedural graph authoring.
+The original Godot Material Maker runtime is now qualified for procedural material graph refinement and actual PBR texture export. See [Material Maker](MATERIAL_MAKER.md) for installation and the executed workflow. [LKS Baker](LKS_BAKER.md) provides complementary CPU map processing, not graph authoring.

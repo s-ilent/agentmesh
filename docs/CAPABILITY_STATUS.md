@@ -60,9 +60,7 @@ The original SolveSpace 3.2 host wheel bundled with CAD Sketcher is now usable w
 
 build123d: clean-environment provisioning, C1-constrained crown refinement,
 valid BRep solids, STEP and GLB export with actual Material Maker albedo,
-normal and roughness maps passed. See [BUILD123D.md](BUILD123D.md). Full
-core source recollection still encounters a Simple Collider archive digest
-mismatch; the selected specialist workspace works without modifying any lock.
+normal and roughness maps passed. See [BUILD123D.md](BUILD123D.md). The selected specialist workspace omits the full core. See [setup](SETUP.md) for current source collection requirements.
 
 ## Direct UV parameterization and shared packing
 
@@ -91,3 +89,7 @@ slice_plane APIs with constrained Triangle caps. Both CAD crown variants
 passed six DXF profile roundtrips and four watertight GLB half-solid exports
 in total, with volume conservation and source preservation. Geometry-only
 candidates; attributes must be regenerated. See [TRIMESH.md](TRIMESH.md).
+
+## Compression-aligned secondary UVs
+
+The independently installed uvunwrap Rust wheel adds lightmap UV1 to existing textured static geometry. Two CAD receivers share a 1024-square page (16 charts, 73.60% occupancy, zero overlap, degenerate or outside triangles, zero positive-area cross-chart 4x4 blocks). UV0, geometry, normals, material slots and image pixels remained unchanged in Blender; actual GLB UV1 correspondence and tangent presence were verified. See [UVUNWRAP.md](UVUNWRAP.md). Actual lightmap and compressed mip validation remain outside scope.

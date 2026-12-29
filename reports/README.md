@@ -46,3 +46,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - `qualification-stamp-materials.json`: six host controls and a freshly baked, partitioned two-material panel with matched GLB render review.
 
 - `qualification-source-tar-pins.json`: independent review source-acquisition remediation; all original source pins and actual recompressed core setup checked.
+
+- [uvunwrap secondary UVs](qualification-uvunwrap-lightmap.json): verified independent Rust wheel, shared compression-aligned UV1 and actual GLB audit.

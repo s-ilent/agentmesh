@@ -168,3 +168,7 @@ The [Khronos glTF Validator](GLTF_VALIDATOR.md) builds from its pinned Dart sour
 Use the original acquired trimesh release in its own host environment, without
 changing the core dependency. The direct section and capped cutting workflow
 produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md).
+
+## Compression-aware secondary UVs
+
+[uvunwrap](UVUNWRAP.md) installs the independently verified acquired wheel, adds UV1 to existing textured static meshes and validates actual shared-page export and compression-block separation. This complements xatlas pre-bake unwrap and repack.

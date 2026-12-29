@@ -1,0 +1,92 @@
+{
+  "commit": "79eac634c2832e40441f4055905006d9e36c350b",
+  "run": 52485353993,
+  "artifact": 18129626477,
+  "cad_run": 52455400053,
+  "wheel_sha256": "490e0061aa0a9e1b38e4356c209eee075dfa27b94c9745c4aca9b2e2c6776b95",
+  "blender": "4.5.17 LTS",
+  "uvunwrap": "0.3.0",
+  "page_size": 1024,
+  "padding": 4,
+  "block_align": true,
+  "packing": "shape",
+  "seconds": 0.03679218199999923,
+  "atlas_charts": 16,
+  "utilization": 0.7359721064567566,
+  "texels_per_unit": 11939.8115234375,
+  "objects": [
+    {
+      "name": "00-00-low_crown",
+      "triangles": 2300,
+      "charts": 8,
+      "source_vertices": 1406,
+      "loops": 6900
+    },
+    {
+      "name": "01-00-high_crown",
+      "triangles": 1846,
+      "charts": 8,
+      "source_vertices": 1179,
+      "loops": 5538
+    }
+  ],
+  "source_images": 6,
+  "original_mesh_uv0_normals_materials_preserved": true,
+  "source_image_pixels_preserved": true,
+  "original_uv1_audit": {
+    "triangles": 4146,
+    "overlap_pairs": 0,
+    "overlap_area": 0,
+    "degenerate": 0,
+    "outside": 0,
+    "occupancy": 0.7359721101956832
+  },
+  "exported_uv1_audit": {
+    "triangles": 4146,
+    "overlap_pairs": 0,
+    "overlap_area": 0,
+    "degenerate": 0,
+    "outside": 0,
+    "occupancy": 0.7359721203753024
+  },
+  "owned_blocks": 49459,
+  "shared_positive_area_blocks": 0,
+  "exported": {
+    "triangles": 4146,
+    "primitives": 2,
+    "materials": 2,
+    "images": 6,
+    "attributes": [
+      [
+        "NORMAL",
+        "POSITION",
+        "TANGENT",
+        "TEXCOORD_0",
+        "TEXCOORD_1"
+      ],
+      [
+        "NORMAL",
+        "POSITION",
+        "TANGENT",
+        "TEXCOORD_0",
+        "TEXCOORD_1"
+      ]
+    ],
+    "texture_coordinates": [
+      {
+        "normal": 0,
+        "albedo": 0
+      },
+      {
+        "normal": 0,
+        "albedo": 0
+      }
+    ]
+  },
+  "exported_uv1_correspondence": true,
+  "limitations": [
+    "sampler warning during GLB export",
+    "no byte-for-byte exported texture comparison",
+    "no actual lightmap or compressed mip validation"
+  ]
+}

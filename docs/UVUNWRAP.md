@@ -22,4 +22,23 @@ and evaluated GLB. The host audit checks actual exported UV1 correspondence,
 overlap, bounds, degeneration and positive-area 4x4 compression-block
 ownership. It does not certify a particular lightmap bake, mip chain, or
 Unity importer configuration. No overwrite of existing UV1 is permitted.
-Execution qualification pending.
+## Verified execution
+
+[Run 52485353993](https://github.com/s-ilent/agentmesh/actions/runs/52485353993)
+used the locked uvunwrap 0.3.0 wheel inside Blender 4.5.17 LTS on Linux
+x86-64. Two previously textured CAD exports (4,146 triangles) shared one
+1024-square atlas with 16 charts, 73.60% true UV occupancy, and no overlapping,
+degenerate or out-of-bounds triangles. The audit found 49,459 occupied 4x4
+blocks, with zero blocks containing positive-area contributions from more
+than one chart. Unwrapping took approximately 37 ms on the CI runner;
+this excludes import, export and the independent audit. Original geometry,
+corner normals, UV0, material slots and six source image pixel hashes were
+unchanged inside Blender. The GLB contains UV0, UV1, explicit tangents,
+two materials and six embedded images. Exported UV1 matches the assigned
+layout after glTF's V-axis conversion.
+
+The GLB export issued a sampler warning; original source texture pixel
+preservation was checked inside Blender, not byte-for-byte across the
+exporter. Existing UV1, linked mesh instances, arbitrary polygon topology,
+multiple pages, actual compressed mipmaps and Unity lighting are outside
+this qualification. See [receipt](../reports/qualification-uvunwrap-lightmap.json).

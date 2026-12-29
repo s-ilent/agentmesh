@@ -34,11 +34,12 @@ Ninja. No network fetch or global addon installation.
 | Manifold, meshoptimizer | Offline compiled, native fixture and host audit passed |
 | Shapely, Trimesh, NumPy, SciPy, Pillow | Existing installed host dependencies |
 | CadQuery, OpenCV | Optional host dependencies, not requalified in this trial |
-| xatlas, uvunwrap, AutoUV | Separate pinned UV bundle required |
-| glTF Validator | Separately compiled npm module required |
+| xatlas Python, uvunwrap | Independent runtime installers; see [xatlas](XATLAS_PYTHON.md), [uvunwrap](UVUNWRAP.md) |
+| Legacy xatlas CLI, AutoUV | Separate pinned UV bundle |
+| glTF Validator | [Original Dart CLI](GLTF_VALIDATOR.md), independently built and qualified |
 | UV Toolkit | Direct seam, island, density and overlap APIs tested; packer rejected |
 | CurioMesh, Ucupaint | Optional source setup; direct agent retopology and layered PBR bake qualified |
-| Remaining upstream projects | Acquired sources only, not execution-qualified |
+| Other specialist toolkits | See [toolkit catalogue](TOOLKITS.md) and individual qualification scope |
 
 To prepare the separate UV acquisition when available:
 ```sh
