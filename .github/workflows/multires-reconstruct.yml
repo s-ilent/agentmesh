@@ -1,0 +1,53 @@
+name: Editable multiresolution reconstruction
+on:
+  push:
+    paths:
+      - '.github/workflows/multires-reconstruct.yml'
+      - 'examples/multires_reconstruct.py'
+  workflow_dispatch:
+    inputs:
+      organic_run_id:
+        description: Successful organic retopology workflow
+        default: '52488109476'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/cache@v4
+        with:
+          path: blender-4.5.17-linux-x64
+          key: blender-official-linux-x64-4.5.17
+      - name: Exact Blender LTS runtime
+        run: |
+          if [ ! -x blender-4.5.17-linux-x64/blender ]; then
+            base=https://download.blender.org/release/Blender4.5
+            curl --fail --location --retry 3 "$base/blender-4.5.17.sha256" -o blender.sha256
+            curl --fail --location --retry 3 "$base/blender-4.5.17-linux-x64.tar.xz" -o blender-4.5.17-linux-x64.tar.xz
+            grep 'blender-4.5.17-linux-x64.tar.xz$' blender.sha256 | sha256sum -c -
+            tar xf blender-4.5.17-linux-x64.tar.xz
+          fi
+          blender-4.5.17-linux-x64/blender --version
+      - uses: actions/download-artifact@v4
+        with:
+          name: curiomesh-organic-output
+          run-id: ${{ inputs.organic_run_id || '52488109476' }}
+          github-token: ${{ github.token }}
+          path: organic-input
+      - name: Reconstruct editable multiresolution detail from actual donor
+        run: |
+          "$PWD/blender-4.5.17-linux-x64/blender" -b organic-input/organic.blend --python-exit-code 1 -P examples/multires_reconstruct.py -- sculpt-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: multires-reconstruction-output
+          path: sculpt-output/
