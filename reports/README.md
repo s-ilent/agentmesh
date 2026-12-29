@@ -56,3 +56,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [CurioMesh Turbo and local refinement](qualification-curiomesh-turbo.json): matching official native library, CPU execution, guarded selected-face relaxation and exact undo/redo.
 
 - [Multiresolution reconstruction](qualification-multires-reconstruction.json): original Blender projection and reshape on the organic quad result, saved editable detail levels and high-level export.
+
+- [Skinned subdivision](qualification-skinned-refinement.json): RobotExpressive, shape reconstruction, normalized weight transfer, real pose sampling and GLB skin/morph/animation checks.

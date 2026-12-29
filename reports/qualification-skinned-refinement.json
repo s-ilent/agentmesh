@@ -1,0 +1,448 @@
+{
+  "commit": "b1b34379266e85030227addc287205fb671625ad",
+  "run": 52494824418,
+  "artifact": 18133961486,
+  "source_repository": "mrdoob/three.js",
+  "source_commit": "5114066ab06a2040e3ba4f1a13acd80c92c4966c",
+  "source_blob": "6fec9cfb4b41cb319c70d38cf86965aba5630964",
+  "source_model": "RobotExpressive, Tomas Laulhe / Don McCurdy, CC0",
+  "source_sha256": "047f5e5fb3bb6d378bd1df16ca6137f2a596c99b3a1b5690b4020c05aaf6f319",
+  "blender": "4.5.17 LTS",
+  "levels": 1,
+  "meshes": [
+    {
+      "source": "Foot.L",
+      "refined": "Foot.L_refined",
+      "source_vertices": 64,
+      "refined_vertices": 175,
+      "source_faces": 32,
+      "refined_faces": 96,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Torso",
+      "refined": "Torso_refined",
+      "source_vertices": 1912,
+      "refined_vertices": 5043,
+      "source_faces": 870,
+      "refined_faces": 2610,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Head",
+      "refined": "Head_refined",
+      "source_vertices": 1742,
+      "refined_vertices": 4638,
+      "source_faces": 810,
+      "refined_faces": 2430,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [
+        {
+          "name": "Angry",
+          "max_delta": 0.0017426364356651902,
+          "moving_vertices": 1336
+        },
+        {
+          "name": "Surprised",
+          "max_delta": 0.004662276245653629,
+          "moving_vertices": 1336
+        },
+        {
+          "name": "Sad",
+          "max_delta": 0.0021274948958307505,
+          "moving_vertices": 1215
+        }
+      ],
+      "uv_layers": 0
+    },
+    {
+      "source": "Shoulder.L",
+      "refined": "Shoulder.L_refined",
+      "source_vertices": 232,
+      "refined_vertices": 653,
+      "source_faces": 122,
+      "refined_faces": 366,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Arm.L",
+      "refined": "Arm.L_refined",
+      "source_vertices": 296,
+      "refined_vertices": 714,
+      "source_faces": 108,
+      "refined_faces": 324,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Shoulder.R",
+      "refined": "Shoulder.R_refined",
+      "source_vertices": 232,
+      "refined_vertices": 653,
+      "source_faces": 122,
+      "refined_faces": 366,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Arm.R",
+      "refined": "Arm.R_refined",
+      "source_vertices": 284,
+      "refined_vertices": 691,
+      "source_faces": 106,
+      "refined_faces": 318,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Leg.L",
+      "refined": "Leg.L_refined",
+      "source_vertices": 270,
+      "refined_vertices": 650,
+      "source_faces": 98,
+      "refined_faces": 294,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "LowerLeg.L",
+      "refined": "LowerLeg.L_refined",
+      "source_vertices": 370,
+      "refined_vertices": 920,
+      "source_faces": 146,
+      "refined_faces": 438,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Leg.R",
+      "refined": "Leg.R_refined",
+      "source_vertices": 270,
+      "refined_vertices": 650,
+      "source_faces": 98,
+      "refined_faces": 294,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "LowerLeg.R",
+      "refined": "LowerLeg.R_refined",
+      "source_vertices": 370,
+      "refined_vertices": 920,
+      "source_faces": 146,
+      "refined_faces": 438,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Foot.R",
+      "refined": "Foot.R_refined",
+      "source_vertices": 64,
+      "refined_vertices": 175,
+      "source_faces": 32,
+      "refined_faces": 96,
+      "weight_sums": null,
+      "weight_transfer": null,
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Hand.R",
+      "refined": "Hand.R_refined",
+      "source_vertices": 554,
+      "refined_vertices": 1511,
+      "source_faces": 272,
+      "refined_faces": 816,
+      "weight_sums": {
+        "min": 0.9999999590218067,
+        "max": 1.0000000428408384,
+        "max_influences": 7
+      },
+      "weight_transfer": {
+        "before_normalization_min": 0.9999998807907104,
+        "before_normalization_max": 1.7551258951425552
+      },
+      "shape_keys": [],
+      "uv_layers": 0
+    },
+    {
+      "source": "Hand.L",
+      "refined": "Hand.L_refined",
+      "source_vertices": 554,
+      "refined_vertices": 1511,
+      "source_faces": 272,
+      "refined_faces": 816,
+      "weight_sums": {
+        "min": 0.9999999552965164,
+        "max": 1.0000000409781933,
+        "max_influences": 7
+      },
+      "weight_transfer": {
+        "before_normalization_min": 0.9999998807907104,
+        "before_normalization_max": 1.7362916015051582
+      },
+      "shape_keys": [],
+      "uv_layers": 0
+    }
+  ],
+  "checks": [
+    {
+      "label": "rest",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 4.068986171892088e-8,
+      "p95": 2.3283062589030335e-8,
+      "max": 3.761494159252915e-7,
+      "relative_rms": 6.147850985186685e-9,
+      "relative_max": 5.683259808667221e-8,
+      "source_motion_max": 0,
+      "source_morph_mesh_motion_max": 0
+    },
+    {
+      "label": "expression Angry",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 4.068986171892088e-8,
+      "p95": 2.3283062589030335e-8,
+      "max": 3.761494159252915e-7,
+      "relative_rms": 6.147850985186685e-9,
+      "relative_max": 5.683259808667221e-8,
+      "source_motion_max": 0.17426362156362016,
+      "source_morph_mesh_motion_max": 0.17426362156362016
+    },
+    {
+      "label": "expression Sad",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 4.0690065437617845e-8,
+      "p95": 2.3283062589030335e-8,
+      "max": 3.761494159252915e-7,
+      "relative_rms": 6.147881765143631e-9,
+      "relative_max": 5.683259808667221e-8,
+      "source_motion_max": 0.21274944504491644,
+      "source_morph_mesh_motion_max": 0.21274944504491644
+    },
+    {
+      "label": "expression Surprised",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 4.068986171892088e-8,
+      "p95": 2.3283062589030335e-8,
+      "max": 3.761494159252915e-7,
+      "relative_rms": 6.147850985186685e-9,
+      "relative_max": 5.683259808667221e-8,
+      "source_motion_max": 0.4662275718274332,
+      "source_morph_mesh_motion_max": 0.4662275718274332
+    },
+    {
+      "label": "mixed expressions",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 4.368218150811905e-8,
+      "p95": 9.313225746154822e-8,
+      "max": 3.761494159252915e-7,
+      "relative_rms": 6.599962036610122e-9,
+      "relative_max": 5.683259808667221e-8,
+      "source_motion_max": 0.13992027201772397,
+      "source_morph_mesh_motion_max": 0.13992027201772397
+    },
+    {
+      "label": "Dance @ 21",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514768863108837,
+      "p95": 0.0008113501170129681,
+      "max": 0.06057572834368526,
+      "relative_rms": 0.000566812466228826,
+      "relative_max": 0.009152416239422968,
+      "source_motion_max": 3.0403460726463107,
+      "source_morph_mesh_motion_max": 2.989781598325486
+    },
+    {
+      "label": "Dance @ 57",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514791563844335,
+      "p95": 0.0008114583535455556,
+      "max": 0.060575864001333725,
+      "relative_rms": 0.0005668128092153421,
+      "relative_max": 0.009152436736003014,
+      "source_motion_max": 3.0403460726463107,
+      "source_morph_mesh_motion_max": 2.5647130406626117
+    },
+    {
+      "label": "Dance with expressions",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.003751479156418083,
+      "p95": 0.0008114583535455556,
+      "max": 0.060575864001333725,
+      "relative_rms": 0.0005668128092204262,
+      "relative_max": 0.009152436736003014,
+      "source_motion_max": 3.0403460726463107,
+      "source_morph_mesh_motion_max": 2.5647130406626117
+    },
+    {
+      "label": "WalkJump @ 6",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514756237847706,
+      "p95": 0.0008113932857990311,
+      "max": 0.060575780698294696,
+      "relative_rms": 0.0005668122754731419,
+      "relative_max": 0.009152424149706356,
+      "source_motion_max": 3.0394404683042655,
+      "source_morph_mesh_motion_max": 2.6266831890670077
+    },
+    {
+      "label": "WalkJump @ 15",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514772485982752,
+      "p95": 0.0008112217653403816,
+      "max": 0.060575749324066286,
+      "relative_rms": 0.0005668125209670041,
+      "relative_max": 0.009152419409358934,
+      "source_motion_max": 3.0405585433929785,
+      "source_morph_mesh_motion_max": 2.8677366787829164
+    },
+    {
+      "label": "WalkJump with expressions",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514772486319237,
+      "p95": 0.0008112217653403816,
+      "max": 0.060575749324066286,
+      "relative_rms": 0.000566812520972088,
+      "relative_max": 0.009152419409358934,
+      "source_motion_max": 3.0405585433929785,
+      "source_morph_mesh_motion_max": 2.9243980188071967
+    },
+    {
+      "label": "Walking @ 7",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514788538243566,
+      "p95": 0.0008114059999487605,
+      "max": 0.06057572616744372,
+      "relative_rms": 0.0005668127635013931,
+      "relative_max": 0.009152415910613576,
+      "source_motion_max": 3.6758804305997494,
+      "source_morph_mesh_motion_max": 2.6409463202638066
+    },
+    {
+      "label": "Walking @ 17",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514759447131144,
+      "p95": 0.0008112518372869827,
+      "max": 0.060575804724241906,
+      "relative_rms": 0.0005668123239623614,
+      "relative_max": 0.009152427779798397,
+      "source_motion_max": 3.2485831588584606,
+      "source_morph_mesh_motion_max": 2.931370066935658
+    },
+    {
+      "label": "Walking with expressions",
+      "samples": 18904,
+      "world_span": 6.618550419807434,
+      "rms": 0.0037514759447467632,
+      "p95": 0.0008112518372869827,
+      "max": 0.060575804724241906,
+      "relative_rms": 0.0005668123239674454,
+      "relative_max": 0.009152427779798397,
+      "source_motion_max": 3.2485831588584606,
+      "source_morph_mesh_motion_max": 2.957228130775912
+    }
+  ],
+  "source_meshes_preserved": true,
+  "animation_names": [
+    "Dance",
+    "Death",
+    "Idle",
+    "Jump",
+    "No",
+    "Punch",
+    "Running",
+    "Sitting",
+    "Standing",
+    "ThumbsUp",
+    "Walking",
+    "WalkJump",
+    "Wave",
+    "Yes"
+  ],
+  "glb_skins": 1,
+  "glb_primitives": 19,
+  "glb_skin_primitives": 4,
+  "glb_morph_primitives": 3,
+  "exported_weights": [
+    {
+      "vertices": 700,
+      "sets": 2,
+      "min_sum": 0.9999998211860657,
+      "max_sum": 1.0000001192092896,
+      "max_influences": 7
+    },
+    {
+      "vertices": 832,
+      "sets": 2,
+      "min_sum": 0.9999998807907104,
+      "max_sum": 1.0000001192092896,
+      "max_influences": 7
+    },
+    {
+      "vertices": 700,
+      "sets": 2,
+      "min_sum": 0.9999998807907104,
+      "max_sum": 1.0000001192092896,
+      "max_influences": 7
+    },
+    {
+      "vertices": 829,
+      "sets": 2,
+      "min_sum": 0.9999998807907104,
+      "max_sum": 1.0000001192092896,
+      "max_influences": 7
+    }
+  ],
+  "morph_names": [
+    "Angry",
+    "Sad",
+    "Surprised"
+  ],
+  "glb_reimported": true,
+  "limitations": [
+    "simple subdivision only, not arbitrary retopology or simplification",
+    "skin and morphs on different meshes",
+    "source has no UV layers",
+    "nearest surface weight interpolation can mix nearby layers and requires explicit normalization",
+    "pose error against subdivision after skinning, not exact preservation",
+    "not visually reviewed or pose-validated after GLB reimport",
+    "no Unity influence-limit or animation-clip validation"
+  ]
+}

@@ -109,3 +109,7 @@ The exact matching official CurioMesh native library executes CPU kernels from t
 ## Editable multiresolution detail reconstruction
 
 Blender's original Multires, Shrinkwrap and Reshape operators reconstruct donor detail on the existing organic quad cage. Two levels produced 13,600 closed quads, reduced sampled donor-to-candidate RMS error from 1.358 to 0.248 mm, and preserved original donor and cage geometry. The saved blend reopens with editable levels; evaluated high-level GLB bounds and triangle count were verified. See [MULTIRES.md](MULTIRES.md). Nearest-point projection and donor faceting limit visual quality.
+
+## Skin and expression preserving subdivision
+
+Native Blender subdivision and rest-surface Data Transfer refined the 14-part RobotExpressive character from 7,214 to 18,904 vertices. All three authored expression targets matched subdivided original positions to floating-point precision. Three sampled clips had verified pose variation; maximum world-space RMS difference was 0.057% of resting character span. Actual GLB retained 14 animation names, skin, up to seven normalized influences and three named morphs. See [SKINNED_REFINEMENT.md](SKINNED_REFINEMENT.md); arbitrary retopology, textured meshes, morphs on the same deforming mesh and Unity import are outside this qualification.

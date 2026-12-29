@@ -179,3 +179,7 @@ produces DXF profiles and closed pre-UV GLB candidates. See [Trimesh](TRIMESH.md
 ## Native Blender sculpt reconstruction
 
 [Multiresolution reconstruction](MULTIRES.md) combines the original Blender modifiers and Reshape with CurioMesh's editable quad output. Use it for high-detail editable donors, rather than building a new sculpting engine.
+
+## Native animation-aware refinement
+
+[Skinned mesh refinement](SKINNED_REFINEMENT.md) composes native Blender Simple subdivision and rest-surface weight transfer with explicit relative shape reconstruction, retaining the original rig and validating sampled animation and actual GLB weights. The qualified workflow is subdivision, not arbitrary retopology or texture transfer.
