@@ -1,9 +1,9 @@
-# build123d — specialist CAD surfacing candidate
+# build123d — specialist CAD surfacing and material transfer
 
 The pinned upstream source uses a new native OCCT stack. Install it separately
 from CadQuery and Blender rather than changing existing CAD dependencies.
-Use Python 3.13. This candidate is not execution-qualified until the actual
-surface and textured export run passes.
+Use Python 3.13. The original constrained surface filling and textured
+STEP/GLB workflow passed on a clean Linux x86-64 runner.
 
 ```sh
 python am.py extend acquisition.zip workspace build123d
@@ -26,3 +26,17 @@ and base, fills a C1 crown through an explicit height, checks BRep validity,
 exports STEP and GLB, and applies Material Maker maps. CAD dimensions are mm.
 The wood density is illustrative, and its metallic map is deliberately not
 used. UVs are the upstream exporter UVs, not a validated production atlas.
+
+## Verified result
+
+[Successful CI run](https://github.com/s-ilent/agentmesh/actions/runs/52455400053):
+5 mm and 8 mm crowns on a 20 mm diameter cylindrical side, valid closed
+solids, crown point errors below 0.00006 mm, three textured primitives and
+three embedded images per GLB. Original refined Material Maker map digests
+were verified before use. See [receipt](../reports/qualification-build123d.json).
+The CI composition run uses an existing qualified upstream material artifact;
+if it expires, regenerate it with the documented Material Maker wood example.
+For independent use, supply your own equivalent exported map directory.
+C1 was requested from the upstream solver; tangent continuity was not independently
+measured. General CAD surface networks and arbitrary material graphs are not
+qualified by this example.

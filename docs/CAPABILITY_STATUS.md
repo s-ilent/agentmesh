@@ -55,3 +55,11 @@ Bundled CoACD 1.0.11 from Simple Collider is execution-tested through a direct h
 ## Parametric constraint solving
 
 The original SolveSpace 3.2 host wheel bundled with CAD Sketcher is now usable without the Blender 5.0 addon. Fully constrained rectangle/circular-hole sketches, width variants, inconsistent and underconstrained controls, and profile extrusion passed. See [SOLVESPACE.md](SOLVESPACE.md). Native binding can abort on invalid entities; use isolated host workers. Only CPython 3.13 Linux x86-64 qualified.
+
+## Specialist CAD surfacing
+
+build123d: clean-environment provisioning, C1-constrained crown refinement,
+valid BRep solids, STEP and GLB export with actual Material Maker albedo,
+normal and roughness maps passed. See [BUILD123D.md](BUILD123D.md). Full
+core source recollection still encounters a Simple Collider archive digest
+mismatch; the selected specialist workspace works without modifying any lock.

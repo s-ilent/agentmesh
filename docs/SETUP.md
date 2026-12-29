@@ -203,3 +203,12 @@ network access. Direct HTTPS Git fetching could not be exercised
 in the test environment. See the [collection receipt](../reports/qualification-source-collection.json).
 
 The optional CAD Sketcher source contains the SolveSpace 3.2 host binding. On CPython 3.13 Linux x86-64, use `--extra-toolkit CAD_Sketcher` (or `extend`) and `doctor --require solvespace`. See [SOLVESPACE.md](SOLVESPACE.md) for constraints, composition and native-process limitations.
+
+## Specialist-only workspace
+
+For standalone upstream tools such as Material Maker and build123d, collect
+only the required pinned snapshots and pass `setup --specialist-only` with
+explicit `--extra-toolkit` selections. This omits Blender construction,
+pipeline, native and UV backends, and retains the same `--workspace` launcher
+and additive `extend` mechanism. It is not a substitute for full core setup.
+See [BUILD123D.md](BUILD123D.md) for a tested two-tool example.

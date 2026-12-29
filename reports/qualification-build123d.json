@@ -1,0 +1,33 @@
+{
+  "commit": "f76226c6778ba7e12aebbf903f72929804e8a35e",
+  "run": 52455400053,
+  "artifact": 18115724613,
+  "source_commit": "a57e0e9de57b6760ffa71b47b57fbf4bb48a6002",
+  "material_run": 52449351395,
+  "platform": "Ubuntu 24.04 x86-64 / CPython 3.13",
+  "qualification": {
+    "selected_workspace": true,
+    "source_and_map_hash_verification": true,
+    "isolated_install": true,
+    "valid_brep": true,
+    "step_and_glb": true,
+    "embedded_material_maps": true,
+    "independent_tangency_measurement": false
+  },
+  "low_crown": {
+    "volume_mm3": 10539.45403986956,
+    "crown_error_mm": 0.000009432312343501961,
+    "step_bytes": 15520,
+    "glb_bytes": 1180576,
+    "primitives": 3,
+    "embedded_images": 3
+  },
+  "high_crown": {
+    "volume_mm3": 11208.805880650163,
+    "crown_error_mm": 0.000056505419251231234,
+    "step_bytes": 17423,
+    "glb_bytes": 1170584,
+    "primitives": 3,
+    "embedded_images": 3
+  }
+}
