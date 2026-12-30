@@ -437,3 +437,31 @@ See `examples/courtyard_compound.json`. This is a wing-envelope
 solver, not a general straight-skeleton solution for arbitrary
 polygons, disconnected plans, courtyards within roofs, or
 intersecting gable ends. No drainage or load certification.
+
+
+### Detailed hip roof assemblies
+
+A compound roof can specify `details: true` or a dictionary of metric
+dimensions. The equal-pitch wings are extended by `overhang` (default
+0.22 m), and their roof-plane datum is lowered by overhang times the
+pitch tangent so the original wall bearing planes are preserved.
+The enlarged roof skin and original wall footprint are independent.
+Mixed-pitch overhangs are rejected rather than creating discontinuous
+eaves. The exterior clearance check includes the gutter.
+
+The optional receiver generates:
+- a joined horizontal soffit and sloped-top fascia;
+- an open-channel gutter with separate bottom and two lips;
+- plane-following ridge/hip caps and valley flashing, with resolved
+  junctions and skylight keepouts;
+- timber rafters on exposed interior facets, clipped to the actual
+  opening and skylights.
+
+All parts are closed solids with named material roles
+(`RoofSoffit`, `RoofFascia`, `Gutter`, `RoofFlashing`, `RoofTimber`).
+The existing roof UV and sampled intersection audits include the new
+components. Native mesh rays check the gutter channel, soffit underside,
+rafter underside and capped seams. See `examples/courtyard_roof_details.json`.
+The gutter is a constant-height architectural channel: no drainage
+falls, outlets, downpipes, fastening system or structural rafter sizing
+are implied. Details currently apply to the compound hip receiver only.

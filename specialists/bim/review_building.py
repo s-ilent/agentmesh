@@ -53,10 +53,17 @@ for l in levels:
                 face_materials[hit[2]]!=sample["expected"]):
             raise ValueError(sample["name"]+": open roof blocked or missing")
         checks.append(sample["name"]+" exposed ceiling")
+    for sample in l.get("roof_detail_samples",[]):
+        origin=Vector((*sample["xy"],sample["origin_z"]))
+        target=sample["target_z"]
+        hit=tree.ray_cast(origin,Vector(sample["direction"]),abs(target-origin.z)+.04)
+        if hit[0] is None or abs(hit[0].z-target)>3e-5 or face_materials[hit[2]]!=sample["expected"]:
+            raise ValueError(sample["name"]+": "+sample["expected"]+" roof detail ray failed")
+        checks.append(sample["name"]+" "+sample["expected"])
     for sample in l.get("roof_seam_samples",[]):
         p=Vector((*sample["xy"],sample["top"]+.20))
         hit=tree.ray_cast(p,Vector((0,0,-1)),.45)
-        if hit[0] is None or abs(hit[0].z-sample["top"])>2e-5 or face_materials[hit[2]]!="PitchedRoof":
+        if hit[0] is None or abs(hit[0].z-sample["top"])>2e-5 or face_materials[hit[2]]!=sample.get("expected","PitchedRoof"):
             raise ValueError(sample["name"]+": "+sample["kind"]+" seam mismatch")
         checks.append(sample["name"]+" "+sample["kind"]+" seam")
     for sample in l.get("pitched_roof_samples",[]):
@@ -118,6 +125,7 @@ for o in scene.objects:
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
 report["native_roof_seam_samples"]=sum(len(l.get("roof_seam_samples",[])) for l in levels)
+report["native_roof_detail_samples"]=sum(len(l.get("roof_detail_samples",[])) for l in levels)
 (out/"validation.json").write_text(json.dumps(report,indent=2))
 # Architectural review cameras. Actual scene, not a proxy model.
 scene.render.engine="CYCLES"

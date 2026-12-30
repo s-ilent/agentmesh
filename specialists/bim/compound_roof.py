@@ -3,13 +3,14 @@ import math
 import shapely as sh
 from shapely.geometry import Polygon, Point, box, mapping
 from shapely.affinity import affine_transform
-from agentmesh.roof_plan import resolve_hips, height
+from agentmesh.roof_plan import resolve_hips, extend_eaves, height
+from roof_details import settings, edge_layout, flashing_layout, rafter_layout
 from agentmesh.architectural_detail import StairFrame, skylight_courses
 from build import prism, pieces, union
 
 def resolve(spec):
     if not spec["name"] or set(spec)-{"name","wings","eave_height","skin_depth","wall_width",
-                                      "open_interior","room","skylights"}:
+                                      "open_interior","room","skylights","details"}:
         raise ValueError("Invalid compound roof options")
     skin=spec.get("skin_depth",.10);wall=spec.get("wall_width",.16)
     if not math.isfinite(skin) or not .025<=skin<=.40 or not math.isfinite(wall) or not .06<=wall<=.50:
@@ -20,6 +21,11 @@ def resolve(spec):
     opening=sh.set_precision(outer.buffer(-(wall+.035),join_style="mitre"),1e-7)
     if inner.geom_type!="Polygon" or opening.geom_type!="Polygon" or opening.is_empty or opening.interiors:
         raise ValueError(spec["name"]+": roof wing too narrow for continuous bearing")
+    detail=settings(spec.get("details"))
+    if detail:
+        plan=extend_eaves(spec["wings"],eave_height=spec.get("eave_height",.25),
+                          overhang=detail["overhang"])
+        edge_layout(outer,plan["footprint"],plan["eave_height"],detail)
     return plan,outer,inner,opening,skin
 
 def deck_openings(recipe,indoor,allroof,existing,prior):
@@ -28,9 +34,11 @@ def deck_openings(recipe,indoor,allroof,existing,prior):
         name=spec["name"];plan,outer,inner,opening,skin=resolve(spec)
         if not recipe.get("is_top_storey",False) or recipe.get("roof_parapet"):
             raise ValueError(name+": compound roof requires exposed top deck without parapet")
-        if not allroof.buffer(1e-7).covers(outer) or any(outer.intersection(p).area>1e-7 for p in prior):
+        detail=settings(spec.get("details"))
+        extent=plan["footprint"].buffer(detail["gutter_width"],join_style="mitre",mitre_limit=4) if detail else outer
+        if not allroof.buffer(1e-7).covers(outer) or any(extent.intersection(p).area>1e-7 for p in prior):
             raise ValueError(name+": unsupported or overlapping compound roof")
-        prior.append(outer)
+        prior.append(extent)
         if not spec.get("open_interior",False):continue
         owner=spec.get("room")
         if owner not in indoor or not indoor[owner].buffer(-recipe["wall_thickness"]/2-.06).covers(outer):
@@ -49,6 +57,7 @@ def receive(B,recipe,roof_support,z,h,contacts,generated):
     glazing=recipe.setdefault("roof_glazing_samples",[])
     seam_probes=recipe.setdefault("roof_seam_samples",[])
     schedules=recipe["compound_roof_plans"]=[]
+    detail_probes=recipe.setdefault("roof_detail_samples",[])
     for spec in specs:
         name=spec["name"];plan,outer,inner,opening,skin=resolve(spec)
         ring=sh.difference(outer,inner,grid_size=1e-7)
@@ -92,7 +101,43 @@ def receive(B,recipe,roof_support,z,h,contacts,generated):
         zero=lambda q:0.
         under=lambda q:q
         top=lambda q:q+skin
+        detail=settings(spec.get("details"))
+        holes=union(p for p,*_ in lights)
+        flash=flashing_layout(plan,detail,holes.buffer(.035)) if detail else []
+        flash_area=union(g for _,g in flash)
+        edge=edge_layout(outer,plan["footprint"],plan["eave_height"],detail) if detail else None
         count=0;highest=0.
+        detail_counts={}
+        def add_detail(label,cls,g,plane,lo,hi,mat):
+            obj=add(label,cls,g,plane,lo,hi,mat)
+            if obj:
+                detail_counts[mat]=detail_counts.get(mat,0)+1
+            return obj
+        def roof_surface(xy,q):
+            if detail and flash_area.covers(Point(*xy)):
+                return datum+top(q)+detail["flashing_depth"],"RoofFlashing"
+            return datum+top(q),"PitchedRoof"
+        if edge:
+            # Soffit and gutter sections have constant-height horizontal
+            # faces; the fascia top follows each sloping roof facet.
+            p0=(0.,0.,0.)
+            constant=lambda v:lambda q:v
+            add_detail("soffit","IfcCovering",edge["soffit"],p0,
+                       constant(edge["soffit_bottom"]),constant(edge["soffit_top"]),"RoofSoffit")
+            bottom=edge["gutter_bottom"];lip=detail["gutter_wall"]
+            add_detail("gutter base","IfcFlowSegment",edge["gutter"],p0,
+                       constant(bottom),constant(bottom+lip),"Gutter")
+            add_detail("gutter lips","IfcFlowSegment",edge["lips"],p0,
+                       constant(bottom+lip),constant(edge["gutter_top"]),"Gutter")
+            channel=sh.difference(edge["gutter"],edge["lips"],grid_size=1e-7).buffer(-.005)
+            for g in pieces(channel):
+                p=g.representative_point()
+                detail_probes.append(dict(name=name,xy=[p.x,p.y],origin_z=datum+edge["gutter_top"]+.05,
+                                          target_z=datum+bottom+lip,direction=[0,0,-1],expected="Gutter"))
+            for g in pieces(edge["soffit"].buffer(-.008)):
+                p=g.representative_point()
+                detail_probes.append(dict(name=name,xy=[p.x,p.y],origin_z=datum+edge["soffit_bottom"]-.06,
+                                          target_z=datum+edge["soffit_bottom"],direction=[0,0,1],expected="RoofSoffit"))
         for i,(facet,plane) in enumerate(facets):
             closure=sh.intersection(facet,ring,grid_size=1e-7)
             obj=add(f"closure {i+1}","IfcWall",closure,plane,zero,under,"GableWall")
@@ -103,6 +148,24 @@ def receive(B,recipe,roof_support,z,h,contacts,generated):
             local_lights=[row for row in lights if row[1]==i]
             solid=sh.difference(facet,union(p for p,*_ in local_lights),grid_size=1e-7)
             add(f"hip facet {i+1}","IfcRoof",solid,plane,under,top,"PitchedRoof");count+=1
+            rafters=[]
+            if detail:
+                fascia=sh.intersection(facet,edge["fascia"],grid_size=1e-7)
+                add_detail(f"fascia {i+1}","IfcCovering",fascia,plane,
+                           lambda q:edge["soffit_bottom"],under,"RoofFascia")
+                for kind,g in flash:
+                    patch=sh.intersection(facet,g,grid_size=1e-7)
+                    add_detail(f"{kind} flashing {i+1}","IfcCovering",patch,plane,top,
+                               lambda q:top(q)+detail["flashing_depth"],"RoofFlashing")
+                if exposed:
+                    rafters=rafter_layout(facet,plane,opening,holes.buffer(.07),detail)
+                    for j,g in enumerate(rafters):
+                        add_detail(f"timber rafter {i+1}-{j+1}","IfcMember",g,plane,
+                                   lambda q:q-detail["rafter_depth"],under,"RoofTimber")
+                        probe=g.representative_point();xy=[probe.x,probe.y]
+                        detail_probes.append(dict(name=name,xy=xy,origin_z=z+h-.30,
+                            target_z=datum+height(plane,*xy)-detail["rafter_depth"],
+                            direction=[0,0,1],expected="RoofTimber"))
             for _,_,parts,j in local_lights:
                 for k,(role,g) in enumerate(parts):
                     glass_top=lambda q:q+skin-.015
@@ -124,12 +187,13 @@ def receive(B,recipe,roof_support,z,h,contacts,generated):
                 add(f"hip air volume {i+1}","IfcSpace",air,plane,
                     lambda q:-recipe["roof_depth"],under,None,"space")
             for p in pieces(solid):
-                safe=p.buffer(-.08)
+                safe=sh.difference(p,flash_area.buffer(.02),grid_size=1e-7).buffer(-.08)
                 if safe.is_empty:continue
                 probe=safe.representative_point();xy=[probe.x,probe.y];q=height(plane,*xy)
                 samples.append(dict(name=name,xy=xy,top=datum+top(q)))
             if exposed:
-                safe=sh.intersection(solid,opening,grid_size=1e-7).buffer(-.08)
+                safe=sh.difference(sh.intersection(solid,opening,grid_size=1e-7),
+                                   union(rafters).buffer(.025),grid_size=1e-7).buffer(-.08)
                 if not safe.is_empty:
                     p=safe.representative_point();xy=[p.x,p.y]
                     interior.append(dict(name=name,xy=xy,origin_z=z+h-.30,
@@ -150,13 +214,17 @@ def receive(B,recipe,roof_support,z,h,contacts,generated):
                 point=Point(*xy)
                 owner=[plane for g,plane in facets if g.covers(point)]
                 if len(owner)!=1 or any(g.buffer(.01).covers(point) for g,*_ in lights):continue
+                elevation,role=roof_surface(xy,height(owner[0],*xy))
                 seam_probes.append(dict(name=name,kind=seam["kind"],xy=xy,
-                                        top=datum+height(owner[0],*xy)+skin))
-        schedules.append(dict(name=name,footprint=mapping(outer),
+                                        top=elevation,expected=role))
+        count+=sum(detail_counts.values())
+        schedules.append(dict(name=name,footprint=mapping(outer),roof_footprint=mapping(plan["footprint"]),
+                              details=detail_counts,
                               facets=[dict(polygon=mapping(g),plane=plane) for g,plane in facets],
                               seams=plan["seams"],coverage_error_m2=plan["coverage_error_m2"],
                               overlap_m2=plan["overlap_m2"],max_seam_gap_m=plan["max_seam_gap_m"]))
         p=outer.representative_point()
         generated.append(dict(name=name,type="compound_roof",components=count,open_interior=exposed,
-                              skylights=len(lights),ridge_elevation=datum+highest+skin,
+                              skylights=len(lights),details=detail_counts,
+                              ridge_elevation=datum+highest+skin+(detail["flashing_depth"] if detail else 0),
                               camera_target=[p.x,p.y]))

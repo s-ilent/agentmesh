@@ -35,6 +35,8 @@ jobs:
             artifact: courtyard-daylight
           - recipe: courtyard_compound
             artifact: courtyard-compound
+          - recipe: courtyard_roof_details
+            artifact: courtyard-roof-details
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

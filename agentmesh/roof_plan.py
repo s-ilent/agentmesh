@@ -119,3 +119,27 @@ def resolve_hips(wings,*,eave_height=.25):
     if max_gap>2e-6:raise ValueError('Discontinuous roof eave')
     return dict(footprint=footprint,facets=facets,seams=seams,
                 coverage_error_m2=error,overlap_m2=max(0.,overlap),max_seam_gap_m=max_gap)
+
+
+def extend_eaves(wings, *, eave_height, overhang):
+    """Extend equal-pitch hip wings by an actual horizontal overhang.
+
+    Shift the expanded envelope down by overhang * tan(pitch). This retains
+    the original bearing planes inside the wall footprint, unlike scaling
+    the roof or applying a new unrelated pitch. Mixed-pitch overhangs need
+    separate eave datums and are deliberately rejected.
+    """
+    if not isfinite(overhang) or not 0<=overhang<=.80:
+        raise ValueError("Invalid roof overhang")
+    if overhang==0:return resolve_hips(wings,eave_height=eave_height)
+    pitches={w.get("pitch_deg",26) for w in wings}
+    if len(pitches)!=1:raise ValueError("Continuous overhang requires equal wing pitches")
+    shift=overhang*tan(radians(next(iter(pitches))))
+    if eave_height-shift<.10:raise ValueError("Overhang falls below minimum eave datum")
+    extended=[dict(w,length=w["length"]+2*overhang,width=w["width"]+2*overhang) for w in wings]
+    result=resolve_hips(extended,eave_height=eave_height)
+    result["facets"]=[(g,(a,b,c-shift)) for g,(a,b,c) in result["facets"]]
+    for seam in result["seams"]:
+        seam["vertices"]=[[x,y,z-shift] for x,y,z in seam["vertices"]]
+    result["eave_height"]=eave_height-shift
+    return result

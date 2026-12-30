@@ -119,6 +119,19 @@ class DetailTest(unittest.TestCase):
         self.assertEqual(len(duplicate["facets"]),4)
         with self.assertRaises(ValueError):
             resolve_hips([wing,dict(wing,center=[40,0])])
+    def test_extended_eaves(self):
+        from agentmesh.roof_plan import resolve_hips,extend_eaves,height
+        from shapely.geometry import Point
+        wing=dict(center=[0,0],length=10,width=4,pitch_deg=28)
+        base=resolve_hips([wing],eave_height=.30)
+        expanded=extend_eaves([wing],eave_height=.30,overhang=.22)
+        self.assertAlmostEqual(expanded["footprint"].area,10.44*4.44)
+        for xy in ((0,0),(1,1),(-4.9,0),(0,1.99)):
+            a=max(height(p,*xy) for g,p in base["facets"] if g.covers(Point(*xy)))
+            b=max(height(p,*xy) for g,p in expanded["facets"] if g.covers(Point(*xy)))
+            self.assertAlmostEqual(a,b,places=7)
+        with self.assertRaises(ValueError):
+            extend_eaves([wing,dict(wing,pitch_deg=30)],eave_height=.30,overhang=.22)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)
