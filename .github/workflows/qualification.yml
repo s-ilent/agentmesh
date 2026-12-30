@@ -1,0 +1,121 @@
+name: Clean checkout qualification
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qualification:
+    name: Host, Blender and full bakes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install full qualification requirements
+        run: |
+          python -m pip install -r config/requirements-qualification.txt
+          python -m pip check
+      - name: Download and verify Blender 4.5.17 LTS
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          base=https://download.blender.org/release/Blender4.5
+          archive=blender-4.5.17-linux-x64.tar.xz
+          curl --fail --location --retry 3 "$base/blender-4.5.17.sha256" -o blender.sha256
+          curl --fail --location --retry 3 "$base/$archive" -o "$archive"
+          grep -E '[[:space:]]\*?blender-4\.5\.17-linux-x64\.tar\.xz$' blender.sha256 | sha256sum -c -
+          tar -xf "$archive"
+          blender="$RUNNER_TEMP/blender-4.5.17-linux-x64/blender"
+          "$blender" --version | tee blender-version.txt
+          grep -E '^Blender 4\.5\.17([[:space:]]|$)' blender-version.txt
+          echo "BLENDER=$blender" >> "$GITHUB_ENV"
+      - name: Run the full selected regression suite
+        shell: bash
+        run: |
+          python am.py qualify "$RUNNER_TEMP/qualification" --blender "$BLENDER" --bake --timeout 600
+      - name: Check qualification evidence and checkout integrity
+        shell: bash
+        run: |
+          python - "$RUNNER_TEMP/qualification" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          out = Path(sys.argv[1])
+          receipt = json.loads((out / "qualification.json").read_text())
+          assert receipt["all_pass"], receipt
+          assert receipt["blender_requested"] and receipt["full_bakes_requested"]
+          checks = {row["name"]: row for row in receipt["checks"]}
+          for name in ("panel-module", "service-opening", "weathered-panel",
+                       "curved-mount", "smooth-surface-study", "cad-mount-assembly"):
+              assert checks["full-" + name]["passes"], name
+              report = json.loads((out / name / "asset-report.json").read_text())
+              assert report["status"] == "structural_and_bake_pass", name
+              assert report["coverage"]["missing"] == 0, name
+          for name in ("cad-mesh", "projection-miss-control", "surface-mask-bake"):
+              assert checks[name]["passes"], name
+          assert not receipt["all_historical_tests"]
+          PY
+          git diff --exit-code
+          git diff --cached --exit-code
+      - name: Preserve qualification logs and receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qualification-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/blender-version.txt
+            ${{ runner.temp }}/qualification/**/*.log
+            ${{ runner.temp }}/qualification/qualification.json
+            ${{ runner.temp }}/qualification/**/asset-report.json
+            ${{ runner.temp }}/qualification/**/raster_alignment.json
+            ${{ runner.temp }}/qualification/**/coverage.json
+            ${{ runner.temp }}/qualification/**/missing_diagnostics.json
+            ${{ runner.temp }}/qualification/**/negative-control.json
+            ${{ runner.temp }}/qualification/**/cad-report.json
+  acquisition:
+    name: Live core source acquisition
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install core host requirements
+        run: |
+          python -m pip install -r config/requirements-host.txt
+          python -m pip check
+      - name: Fetch pinned sources without a pre-existing archive or cache
+        shell: bash
+        run: |
+          python am.py sources collect "$RUNNER_TEMP/acquisition.zip" --profile core --fetch 2>&1 | tee "$RUNNER_TEMP/collect.log"
+      - name: Provision and inspect a fresh workspace
+        shell: bash
+        run: |
+          python am.py setup "$RUNNER_TEMP/acquisition.zip" "$RUNNER_TEMP/workspace" 2>&1 | tee "$RUNNER_TEMP/setup.log"
+          python am.py --workspace "$RUNNER_TEMP/workspace" doctor --require pipeline --require construction --require uv-toolkit --report "$RUNNER_TEMP/doctor.json"
+      - name: Preserve acquisition evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acquisition-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/collect.log
+            ${{ runner.temp }}/setup.log
+            ${{ runner.temp }}/doctor.json
+            ${{ runner.temp }}/workspace/setup.json

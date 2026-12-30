@@ -1,15 +1,9 @@
 name: Khronos runtime asset validation
 on:
-  push:
-    paths:
-      - '.github/workflows/gltf-validator.yml'
-      - 'tools/gltf_validator_runtime.py'
-      - 'examples/validate_cad_exports.py'
   workflow_dispatch:
     inputs:
       cad_run_id:
         description: Successful CAD run with actual GLBs
-        default: '52455400053'
         required: true
         type: string
 permissions:
@@ -35,7 +29,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: specialist-cad-output
-          run-id: ${{ inputs.cad_run_id || '52455400053' }}
+          run-id: ${{ inputs.cad_run_id }}
           github-token: ${{ github.token }}
           path: cad-input
       - name: Validate real exported GLBs and binary corruption control

@@ -1,13 +1,11 @@
 name: Specialist CAD surfacing
 on:
-  push:
-    paths:
-      - '.github/workflows/build123d.yml'
-      - 'tools/build123d_runtime.py'
-      - 'examples/build123d_surface.py'
-      - 'tools/setup_backends.py'
-      - 'agentmesh/workspace.py'
   workflow_dispatch:
+    inputs:
+      material_run_id:
+        description: Successful Material Maker run with exported PBR maps
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
@@ -28,7 +26,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: material-maker-wood
-          run-id: 52449351395
+          run-id: ${{ inputs.material_run_id }}
           github-token: ${{ github.token }}
           path: material-output
       - name: Verify original map digests

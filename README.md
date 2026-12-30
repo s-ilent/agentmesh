@@ -136,3 +136,5 @@ Compare existing static runtime exports using `python am.py compare-runtime BEFO
 The [SolveSpace host binding](docs/SOLVESPACE.md) provides original constraint solving from the pinned CAD Sketcher acquisition. Use `--extra-toolkit CAD_Sketcher` or `extend` to provision the source, then `doctor --require solvespace`. No Blender addon registration is required.
 
 Generate chart-owned permission masks from the original bake with `python am.py chart-mask ORIGINAL_BUILD approved.png --chart ID` or `--part NAME`. See [atlas masks](docs/RUNTIME_COMPARE.md#generate-an-approved-mask-directly-from-the-original-atlas).
+
+Routine host, Blender and full-bake CI, plus live core source acquisition: see [continuous qualification](docs/CI.md).

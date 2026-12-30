@@ -1,14 +1,9 @@
 name: Editable multiresolution reconstruction
 on:
-  push:
-    paths:
-      - '.github/workflows/multires-reconstruct.yml'
-      - 'examples/multires_reconstruct.py'
   workflow_dispatch:
     inputs:
       organic_run_id:
         description: Successful organic retopology workflow
-        default: '52488109476'
         required: true
         type: string
 permissions:
@@ -40,7 +35,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: curiomesh-organic-output
-          run-id: ${{ inputs.organic_run_id || '52488109476' }}
+          run-id: ${{ inputs.organic_run_id }}
           github-token: ${{ github.token }}
           path: organic-input
       - name: Reconstruct editable multiresolution detail from actual donor

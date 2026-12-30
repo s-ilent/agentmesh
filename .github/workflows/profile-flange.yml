@@ -1,15 +1,9 @@
 name: Section-derived planar profile construction
 on:
-  push:
-    paths:
-      - '.github/workflows/profile-flange.yml'
-      - 'examples/profile_flange.py'
-      - 'agentmesh/profiles.py'
   workflow_dispatch:
     inputs:
       section_run_id:
         description: Successful Trimesh CAD section workflow
-        default: '52480647269'
         required: true
         type: string
 permissions:
@@ -28,7 +22,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: trimesh-section-output
-          run-id: ${{ inputs.section_run_id || '52480647269' }}
+          run-id: ${{ inputs.section_run_id }}
           github-token: ${{ github.token }}
           path: section-input
       - name: Build measured flange variants

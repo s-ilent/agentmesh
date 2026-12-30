@@ -1,15 +1,9 @@
 name: Specialist solid sectioning and capped cutting
 on:
-  push:
-    paths:
-      - '.github/workflows/trimesh-sections.yml'
-      - 'tools/trimesh_runtime.py'
-      - 'examples/trimesh_sections.py'
   workflow_dispatch:
     inputs:
       cad_run_id:
         description: Actual qualified CAD exports
-        default: '52455400053'
         required: true
         type: string
 permissions:
@@ -32,7 +26,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: specialist-cad-output
-          run-id: ${{ inputs.cad_run_id || '52455400053' }}
+          run-id: ${{ inputs.cad_run_id }}
           github-token: ${{ github.token }}
           path: cad-input
       - name: Recover cross sections and cut both CAD variants

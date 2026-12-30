@@ -1,14 +1,9 @@
 name: Reusable Geometry Nodes assembly authoring
 on:
-  push:
-    paths:
-      - '.github/workflows/nodetopython-geometry.yml'
-      - 'examples/nodetopython_geometry.py'
   workflow_dispatch:
     inputs:
       section_run_id:
         description: Successful capped CAD section workflow
-        default: '52480647269'
         required: true
         type: string
 permissions:
@@ -44,7 +39,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: trimesh-section-output
-          run-id: ${{ inputs.section_run_id || '52480647269' }}
+          run-id: ${{ inputs.section_run_id }}
           github-token: ${{ github.token }}
           path: section-input
       - name: Author nested geometry graph and export original Python

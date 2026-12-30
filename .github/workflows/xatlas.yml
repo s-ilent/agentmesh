@@ -1,15 +1,9 @@
 name: Specialist UV atlas
 on:
-  push:
-    paths:
-      - '.github/workflows/xatlas.yml'
-      - 'tools/xatlas_runtime.py'
-      - 'examples/xatlas_shared_atlas.py'
   workflow_dispatch:
     inputs:
       cad_run_id:
         description: 'Successful specialist CAD workflow run containing the mesh artifact'
-        default: '52455400053'
         required: true
         type: string
 permissions:
@@ -33,7 +27,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: specialist-cad-output
-          run-id: ${{ inputs.cad_run_id || '52455400053' }}
+          run-id: ${{ inputs.cad_run_id }}
           github-token: ${{ github.token }}
           path: cad-input
       - name: Unwrap and share atlas without reparameterizing the charts

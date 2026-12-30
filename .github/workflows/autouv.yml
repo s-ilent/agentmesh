@@ -1,15 +1,9 @@
 name: Low-seam texture layout authoring
 on:
-  push:
-    paths:
-      - '.github/workflows/autouv.yml'
-      - 'tools/autouv_runtime.py'
-      - 'examples/autouv_refine_layout.py'
   workflow_dispatch:
     inputs:
       cad_run_id:
         description: Actual CAD input
-        default: '52455400053'
         required: true
         type: string
 permissions:
@@ -28,7 +22,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: specialist-cad-output
-          run-id: ${{ inputs.cad_run_id || '52455400053' }}
+          run-id: ${{ inputs.cad_run_id }}
           github-token: ${{ github.token }}
           path: cad-input
       - name: Compare original chart construction and refined layout
