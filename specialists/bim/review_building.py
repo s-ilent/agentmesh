@@ -41,6 +41,12 @@ for l in levels:
             if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError("missing atrium floor "+str(tuple(p)))
             free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in l.get("screen_samples",[]):
+        origin=Vector(sample["origin"])
+        hit=tree.ray_cast(origin,Vector(sample["direction"]),abs(sample["target"]-origin.z)+.04)
+        if hit[0] is None or abs(hit[0].z-sample["target"])>3e-5 or face_materials[hit[2]]!=sample["expected"]:
+            raise ValueError(sample["name"]+": screen top mismatch")
+        checks.append(sample["name"]+" partition")
     for sample in l.get("fitout_samples",[]):
         origin=Vector(sample["origin"])
         if sample["expected"] is None:
@@ -151,6 +157,7 @@ for o in scene.objects:
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
 report["native_service_samples"]=sum(len(l.get("service_samples",[])) for l in levels)
+report["native_screen_samples"]=sum(len(l.get("screen_samples",[])) for l in levels)
 report["native_fitout_samples"]=sum(len(l.get("fitout_samples",[])) for l in levels)
 report["native_network_air_rays"]=sum(len(l.get("network_air_rays",[])) for l in levels)
 report["native_network_terminal_samples"]=sum(len(l.get("network_surface_samples",[])) for l in levels)
@@ -241,6 +248,10 @@ for l in levels:
 for l in levels:
     for fitout in l.get("fitout_result",[]):
         render("fitout-"+fitout["name"].lower().replace(" / ","-").replace(" ","-"),fitout["camera_eye"],fitout["camera_target"],20)
+for l in levels:
+    for i,screen in enumerate(l.get("privacy_screens",[])):
+        pts=screen["points"];x=sum(p[0] for p in pts)/len(pts);y=sum(p[1] for p in pts)/len(pts);z=l["elevation"]
+        render("privacy-screen-"+str(i+1),(x+.20,y+2.10,z+1.80),(x,y,z+.95),22)
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 
 # Preserve the clean game-environment scene; also provide a ready-to-render

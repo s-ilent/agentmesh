@@ -183,6 +183,20 @@ class DetailTest(unittest.TestCase):
                 for b in parts[:i]:
                     self.assertFalse(all(min(a.bounds[k+3],b.bounds[k+3])-max(a.bounds[k],b.bounds[k])>1e-8 for k in range(3)),(a.name,b.name))
         with self.assertRaises(ValueError):furniture_parts("table",1.8,.82,.4)
+    def test_partition_plan(self):
+        from agentmesh.partition_plan import split_room,screen_layout
+        from shapely.geometry import box
+        p=box(0,0,7,6)
+        a,b=split_room(p,[(4.4,0),(4.4,6)],(1,1))
+        self.assertAlmostEqual(a.area,26.4)
+        self.assertAlmostEqual(a.union(b).area,p.area)
+        self.assertAlmostEqual(a.intersection(b).area,0)
+        with self.assertRaises(ValueError):split_room(p,[(4.4,0),(4.4,5)],(1,1))
+        with self.assertRaises(ValueError):split_room(p,[(.5,0),(.5,6)],(.25,1))
+        outer,frame,field=screen_layout([(.65,2),(.65,.5),(2.75,.5),(2.75,2)])
+        self.assertAlmostEqual(outer.area,frame.area+field.area)
+        self.assertAlmostEqual(frame.intersection(field).area,0)
+        self.assertLess(outer.symmetric_difference(frame.union(field)).area,1e-6)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

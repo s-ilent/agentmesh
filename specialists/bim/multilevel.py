@@ -52,10 +52,13 @@ def aperture_layout(level):
     style=facade_dimensions(level)
     sill=style["window_sill"]; head=h-style["head_clearance"]
     apertures=[]
-    def add(edge,owners,lo,hi,width,position,kind):
+    from partitions import interfaces
+    rules=interfaces(level,rooms,indoors)
+    room_options={r["name"]:r for r in level["rooms"]}
+    def add(edge,owners,lo,hi,width,position,kind,leaf="glass"):
         a=edge.interpolate(position-width/2); b=edge.interpolate(position+width/2)
         apertures.append(dict(name=f"{owners[0]}-{owners[1]}-{len(apertures):03}",rooms=owners,
-            segment=[list(a.coords[0]),list(b.coords[0])],sill=lo,head=hi,assembly=kind))
+            segment=[list(a.coords[0]),list(b.coords[0])],sill=lo,head=hi,assembly=kind,leaf_material=leaf))
     seen=set()
     for n in indoors:
         for m,p in rooms.items():
@@ -64,6 +67,18 @@ def aperture_layout(level):
             if not edges:continue
             seen.add(frozenset((n,m)))
             edge=max(edges,key=lambda e:e.length)
+            rule=rules.get(frozenset((n,m)))
+            if rule:
+                if rule["mode"]=="solid":continue
+                width=rule["width"];center=edge.length*rule["position"];margin=max(.45,t*1.5)
+                if center-width/2<margin or center+width/2>edge.length-margin:
+                    raise ValueError(n+" / "+m+": partition door does not fit clear span")
+                add(edge,[n,m],0,rule["head"],width,center,"door",rule["leaf"])
+                if rule["mode"]=="glazed":
+                    for start,end in ((margin,center-width/2-margin),
+                                      (center+width/2+margin,edge.length-margin)):
+                        if end-start>.65:add(edge,[n,m],sill,head,end-start,(start+end)/2,"glass")
+                continue
             if edge.length>2.2:
                 add(edge,[n,m],0,2.35,1.4,edge.length/2,"door")
             if m not in indoors or level.get("glazed_partitions",False):
@@ -77,7 +92,7 @@ def aperture_layout(level):
                                 add(e,[n,m],sill,head,span,c,"glass")
         for edge in lines(rooms[n].boundary.intersection(exterior)):
             margin=max(.48,t*2)
-            if edge.length>2.1:
+            if room_options[n].get("exterior_glazing",True) and edge.length>2.1:
                 add(edge,[n,"exterior"],sill,head,edge.length-2*margin,edge.length/2,"glass")
     # Explicit authored aperture overrides: omit automatic windows which
     # overlap a requested entrance. The original builder validates ownership.
@@ -164,7 +179,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             leaf("open leaf stile",end-.05,end,lo+.04,hi-.04,"Frame")
             leaf("open leaf bottom",d+.05,end-.05,lo+.04,lo+.16,"Frame")
             leaf("open leaf top",d+.05,end-.05,hi-.10,hi-.04,"Frame")
-            leaf("open leaf glazing",d+.05,end-.05,lo+.16,hi-.10,"Glass")
+            leaf_role=a.get("leaf_material","glass")
+            if leaf_role not in ("glass","solid"):raise ValueError(a["name"]+": invalid door leaf material")
+            leaf("open leaf infill",d+.05,end-.05,lo+.16,hi-.10,"Glass" if leaf_role=="glass" else "ScreenPanel")
             pull=project(-hinge_offset-.07,-hinge_offset-.045,end-.12,end-.08,sign,hinge)
             add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
@@ -185,8 +202,10 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                                                    network_occupied=network_occupied)
     service_keepout=union([service_keepout,network_keepout])
     service_rooms.update(network_rooms)
+    from partitions import receive_screens
+    screens=receive_screens(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
     from fitouts import receive as receive_fitouts
-    fitout_trim=receive_fitouts(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
+    fitout_trim=receive_fitouts(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,union([overhead,screens]))
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
@@ -315,6 +334,8 @@ def build_multilevel(recipe,out,homemaker):
     defaults={k:v for k,v in recipe.items() if k not in ("levels","stairs","atria","duct_networks")}
     levels=[dict(defaults,**l) for l in recipe["levels"]]
     levels.sort(key=lambda l:l["elevation"])
+    from partitions import subdivide
+    for level in levels:subdivide(level)
     if len(levels)<2:raise ValueError("Provide multiple levels")
     zs=[l["elevation"] for l in levels]
     if len(set(zs))!=len(zs):raise ValueError("Duplicate elevations")
@@ -494,6 +515,8 @@ def build_multilevel(recipe,out,homemaker):
     report["network_sections"]=network_audit
     report["duct_networks"]=[q for l in levels for q in l.get("network_result",[])]
     report["fitouts"]=[q for l in levels for q in l.get("fitout_result",[])]
+    report["room_subdivisions"]=[q for l in levels for q in l.get("subdivision_result",[])]
+    report["privacy_screens"]=[q for l in levels for q in l.get("screen_result",[])]
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]

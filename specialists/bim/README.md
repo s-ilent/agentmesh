@@ -576,3 +576,34 @@ glass and seat finish. Lights are emissive surfaces. The example
 `courtyard_room_suites.json` demonstrates a tea kitchen, wash area
 and seating group. It does not imply a private enclosed washroom,
 plumbing connections, appliance internals or code compliance.
+
+
+### Room subdivision and privacy screens
+
+Level-local `room_subdivisions` compiles an indoor parent into two
+actual child cells before Homemaker, aperture generation and IFC space
+creation. Each entry names a `parent`, two `children` with unique names,
+a straight boundary-to-boundary `segment` and a `seed` strictly inside
+the first child. Sequential cuts are supported. The union must preserve
+the original footprint. Minimum room area and width are checked.
+A child can retain the parent name; author dependent room references
+explicitly against the final children. Set `exterior_glazing: false`
+on a child to suppress automatic exterior windows.
+
+`partition_interfaces` configures a shared indoor wall by its two room
+names: `mode: solid | door | glazed`, optional `door_width`,
+`door_head`, fractional `position` along the resolved shared edge and
+`door_leaf: solid | glass`. Solid mode has no automatic apertures;
+glazed mode creates a door with glazed side bays where sufficient span
+exists. Explicit aperture overrides still apply. Full-height partitions
+use the existing shared wall core and finish thickness; this is not yet
+a variable-thickness stud wall system.
+
+`privacy_screens` describes a room-local freestanding polyline with
+`points`, `height`, `thickness`, `pitch`, `post_width` and optional
+`glazed_above`. The mitred footprint is split into separate rails,
+uprights and infill; the receiver validates finished floor support and
+door/void clearances and reserves the screen against fitouts. This
+creates open cubicle arrangements, not enclosed IFC cells. See
+`examples/courtyard_partitions.json`. Privacy glass is a rough
+transmissive material; acoustic/fire ratings are not implied.
