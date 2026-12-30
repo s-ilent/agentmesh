@@ -4,6 +4,7 @@ from pathlib import Path
 import bpy
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from agentmesh.architectural_finish import resolve_profiles
+sys.path.insert(0,str(Path(__file__).resolve().parent))
 from finish_blender import make_finish
 out=Path(sys.argv[sys.argv.index("--")+1])
 records=json.loads((out/"meshes.json").read_text())

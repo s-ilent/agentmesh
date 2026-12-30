@@ -14,6 +14,17 @@ jobs:
   courtyard:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - recipe: courtyard
+            artifact: courtyard-building
+          - recipe: courtyard_oblique
+            artifact: courtyard-oblique
+          - recipe: courtyard_switchback
+            artifact: courtyard-switchback
+    name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,63 +48,25 @@ jobs:
       - name: Test metric detail schedules
         run: python -m unittest discover -s specialists/bim -p test_architectural_detail.py
       - name: Build existing single-storey regression
+        if: matrix.recipe == 'courtyard'
         run: python am.py bim specialists/bim/examples/two_rooms.json single-output --homemaker bim-upstream/homemaker-addon
       - name: Build actual multi-level building
-        run: python am.py bim specialists/bim/examples/courtyard.json courtyard-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
+        run: python am.py bim specialists/bim/examples/${{ matrix.recipe }}.json review-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
       - name: Audit native mesh and render
         run: |
-          "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- courtyard-output
-      - name: Build rotated stair and configurable facade variant
-        run: python am.py bim specialists/bim/examples/courtyard_oblique.json oblique-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
-      - name: Review oblique variant
-        run: |
-          "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- oblique-output
-      - name: Build switchback stair and transom facade
-        run: python am.py bim specialists/bim/examples/courtyard_switchback.json switchback-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
-      - name: Review switchback variant
-        run: |
-          "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- switchback-output
+          "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- review-output
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: courtyard-building
+          name: ${{ matrix.artifact }}
           path: |
-            courtyard-output/building.blend
-            courtyard-output/building-review.blend
-            courtyard-output/building.ifc
-            courtyard-output/validation.json
-            courtyard-output/material_profiles.json
-            courtyard-output/intersections.json
-            courtyard-output/meshes.json
-            courtyard-output/topology.json
-            courtyard-output/resolved_recipe.json
-            courtyard-output/*.jpg
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: courtyard-oblique
-          path: |
-            oblique-output/building.blend
-            oblique-output/building-review.blend
-            oblique-output/building.ifc
-            oblique-output/validation.json
-            oblique-output/material_profiles.json
-            oblique-output/intersections.json
-            oblique-output/resolved_recipe.json
-            oblique-output/*.jpg
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: courtyard-switchback
-          path: |
-            switchback-output/building.blend
-            switchback-output/building-review.blend
-            switchback-output/building.ifc
-            switchback-output/validation.json
-            switchback-output/material_profiles.json
-            switchback-output/intersections.json
-            switchback-output/meshes.json
-            switchback-output/resolved_recipe.json
-            switchback-output/*.jpg
+            review-output/building.blend
+            review-output/building-review.blend
+            review-output/building.ifc
+            review-output/validation.json
+            review-output/material_profiles.json
+            review-output/intersections.json
+            review-output/meshes.json
+            review-output/topology.json
+            review-output/resolved_recipe.json
+            review-output/*.jpg
