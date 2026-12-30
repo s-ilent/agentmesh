@@ -1,0 +1,34 @@
+{
+  "scope": "Simple Collider historical archive export line ending mismatch",
+  "base_commit": "af12fa64719423f44eb593c38dfa2120f8cc6f9a",
+  "original_ci_run": 52743007115,
+  "repeat_ci_run": 52745884709,
+  "locked_commit": "89453c45c2aa8ce584eacb8b9811840290fc78bd",
+  "upstream_tree_sha": "bedca1edb06ca2ce2c8ed6f48b60d1e58c1e60fa",
+  "reconstructed_tree_sha": "bedca1edb06ca2ce2c8ed6f48b60d1e58c1e60fa",
+  "git_version": "2.47.3",
+  "original_compressed_sha256": "f80780cdc8efe36e7f087fc2fcd6d27de6ff13355b7edd4be637e67a9e16a54a",
+  "original_tar_sha256": "6ca763a65e97b026a5525dcb12b198ebc8844c0e6b434cc812b1c9965b3df44f",
+  "original_tar_bytes": 22814720,
+  "local_control": {
+    "original_snapshot_compressed_sha_verified": true,
+    "original_tree_reconstructed_from_verified_archive": true,
+    "upstream_tree_match": true,
+    "tar_generated_from_synthetic_commit_same_tree_and_timestamp": true,
+    "synthetic_commit_pax_comment_replaced_with_locked_commit_for_comparison": true,
+    "crlf_tar_sha256": "6ca763a65e97b026a5525dcb12b198ebc8844c0e6b434cc812b1c9965b3df44f",
+    "crlf_tar_bytes": 22814720,
+    "crlf_tar_byte_identical": true,
+    "lf_tar_sha256": "cbf54977f02e2ef2af6f941c3e1676f072b526c5e9206881fff649f63dc36058",
+    "lf_tar_bytes": 22794240,
+    "lf_tar_byte_identical": false,
+    "original_regular_files": 95,
+    "native_binaries_matching_upstream_blob_ids": 6
+  },
+  "change": "Explicit per-source Git core.autocrlf export policy; true only for Simple Collider, false default. All historical compressed/uncompressed hashes, commit pins and binary validation unchanged.",
+  "limitations": [
+    "Local reconstructed commit is not a live upstream clone; synthetic commit PAX comment was replaced only in the diagnostic comparison, not the collector implementation.",
+    "New regression controls added but not yet executed in hosted CI.",
+    "Full live acquisition and provisioning still require passing hosted run."
+  ]
+}

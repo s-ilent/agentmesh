@@ -100,5 +100,45 @@ class SourceTarPins(unittest.TestCase):
                 a.read_pinned(z, self.row["archive"], self.row["archive_sha256"])
 
 
+    def test_explicit_crlf_export_policy(self):
+        # Git's text=auto conversion affects archive bytes, not just checkout.
+        (self.repo / ".gitattributes").write_bytes(b"* text=auto\n*.bin -text\n")
+        (self.repo / "example.txt").write_bytes(b"pinned source\n")
+        binary = b"\x00binary\r\n\xff\n"
+        (self.repo / "payload.bin").write_bytes(binary)
+        self.git("-c", "core.autocrlf=false", "add", "-A")
+        self.git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                 "commit", "-qm", "Line-ending fixture")
+        commit = self.git("rev-parse", "HEAD").decode().strip()
+        tar = self.git("-c", "tar.umask=0002", "-c", "core.autocrlf=true",
+                       "archive", "--format=tar", "--prefix=fixture/", commit)
+        compressed = gzip.compress(tar)
+        self.row.update(resolved_commit=commit, archive_autocrlf=True,
+                        archive_bytes=len(compressed),
+                        archive_sha256=hashlib.sha256(compressed).hexdigest(),
+                        archive_tar_bytes=len(tar),
+                        archive_tar_sha256=hashlib.sha256(tar).hexdigest())
+        self.git("config", "core.autocrlf", "false")
+        # A local checkout's config must not override the locked export policy.
+        self.assertEqual(gzip.decompress(collector.archive_git(self.row, self.repo, 30)), tar)
+        out = self.root / "crlf.zip"
+        collector.collect(out, profile="selected", names=["fixture"], fetch=True)
+        with ZipFile(out) as z:
+            raw = a.read_source(z, self.row)
+        with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as snapshot:
+            self.assertEqual(snapshot.extractfile("fixture/example.txt").read(),
+                             b"pinned source\r\n")
+            self.assertEqual(snapshot.extractfile("fixture/payload.bin").read(), binary)
+        # Wrong export policy must fail the original pin, not silently repin.
+        self.row["archive_autocrlf"] = False
+        with self.assertRaisesRegex(ValueError, "Source tar"):
+            collector.archive_git(self.row, self.repo, 30)
+
+    def test_invalid_export_policy_rejected(self):
+        self.row["archive_autocrlf"] = "true"
+        with self.assertRaisesRegex(ValueError, "Invalid archive_autocrlf"):
+            collector.archive_git(self.row, self.repo, 30)
+
+
 if __name__ == "__main__":
     unittest.main()

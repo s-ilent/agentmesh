@@ -72,3 +72,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - [Smooth loft and spatial sweep](qualification-build123d-spatial.json): original non-ruled elliptical loft and Frenet-oriented helix sweep, sampled section/slope checks, STEP and actual GLB audit.
 
 - `qualification-curved-bakes.json`: reproduced curved/CAD coverage failures, measured corrections, confirmed and outstanding export checks.
+
+- `qualification-source-crlf.json`: diagnosis of the live Simple Collider source failure by exact Git tree reconstruction and historical tar reproduction.

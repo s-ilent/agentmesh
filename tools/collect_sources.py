@@ -61,7 +61,15 @@ def archive_git(row, repo, timeout):
     actual = _git(["rev-parse", "--verify", commit + "^{commit}"], timeout, cwd=repo)
     if actual.decode().strip() != commit:
         raise ValueError(f"Unexpected commit for {name}")
-    raw = _git(["-c", "tar.umask=0002", "archive", "--format=tar.gz", "-6",
+    # Historical export settings are part of the archive identity.
+    # Simple Collider's original export used CRLF for text=auto files.
+    # Do not depend on the caller's Git config or try alternative pins.
+    autocrlf = row.get("archive_autocrlf", False)
+    if type(autocrlf) is not bool:
+        raise ValueError(f"Invalid archive_autocrlf for {name}")
+    raw = _git(["-c", "tar.umask=0002",
+                "-c", "core.autocrlf=" + ("true" if autocrlf else "false"),
+                "archive", "--format=tar.gz", "-6",
                 "--prefix=" + name + "/", commit], timeout, cwd=repo)
     return check(raw, row)
 

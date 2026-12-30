@@ -175,7 +175,8 @@ repositories containing the locked commits.
 
 For a missing source with `--fetch`, Git fetches the locked commit into
 a temporary repository. Collection exports that commit (not HEAD or
-working-tree changes) with the original name prefix and gzip level,
+working-tree changes) with the original name prefix, gzip level and
+explicit locked line-ending policy,
 then checks the decompressed tar length and SHA-256 against the lock.
 No third-party code is executed, no pins are changed, and the output ZIP
 is published only after the selected snapshots pass the existing verifier.
@@ -189,7 +190,16 @@ tar length and digest match. The original compressed hashes are retained
 for provenance and component-lock consistency. This does not relax the
 commit pins or accept modified source files. Different tar metadata or
 export layout still fails verification; report those cases rather than
-repinning automatically. Binary UV artifacts retain exact byte pins. Git system/global config is disabled for the
+repinning automatically. Binary UV artifacts retain exact byte pins.
+
+Simple Collider is the one core snapshot with `archive_autocrlf: true`.
+Its historical Git archive exported `text=auto` files with CRLF. The
+collector passes `core.autocrlf=true` explicitly for that source and
+`false` for the others. The reconstructed source tree matches the pinned
+upstream Git tree, and a reconstructed Git export reproduced the exact
+original uncompressed tar. Native binary members were unchanged. Neither
+commit pins nor archive digests have changed. This is an export setting,
+not a line-ending normalization of arbitrary received archives. Git system/global config is disabled for the
 collection subprocess, so authentication/proxy settings in those files
 are not used. This is not an acquisition route for private repositories
 or a sandbox for untrusted local Git configuration. The separate UV

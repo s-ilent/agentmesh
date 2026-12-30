@@ -23,9 +23,9 @@ requirements (for CAD, install CadQuery). Use fresh output folders.
 Install only the upstream backend needed for your task. See [setup](docs/SETUP.md)
 and [toolkits](docs/TOOLKITS.md). An optional source workspace can be collected
 with `python am.py sources collect acquisition.zip --fetch` and provisioned with
-`python am.py setup acquisition.zip ./workspace`. Live core fetch is currently
-blocked by the Simple Collider tar digest; use a verified original snapshot
-if available, never bypass the pin. Run commands with
+`python am.py setup acquisition.zip ./workspace`. The Simple Collider export now uses its locked CRLF policy; the new live
+acquisition run must confirm it. Use a verified original snapshot if
+needed, never bypass the pin. Run commands with
 `python am.py --workspace ./workspace COMMAND ...`. Use `extend` to add
 sources and `probe` for operation-specific verification; doctor checks
 presence only.

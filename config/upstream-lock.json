@@ -147,7 +147,8 @@
     ],
     "gitlinks": [],
     "archive_tar_bytes": 22814720,
-    "archive_tar_sha256": "6ca763a65e97b026a5525dcb12b198ebc8844c0e6b434cc812b1c9965b3df44f"
+    "archive_tar_sha256": "6ca763a65e97b026a5525dcb12b198ebc8844c0e6b434cc812b1c9965b3df44f",
+    "archive_autocrlf": true
   },
   {
     "name": "meshoptimizer",
