@@ -1,0 +1,218 @@
+"""Multi-level extension of the existing Homemaker/IFC cell builder.
+
+Per-level cells are resolved by the existing topology bridge; vertical
+relationships are derived from intersections of the resolved footprints.
+Metric assemblies use the existing prism and architectural_detail routines.
+"""
+import json, math, sys
+from pathlib import Path
+import numpy as np
+import shapely as sh
+from shapely.geometry import Polygon, LineString, box
+from shapely.affinity import affine_transform
+from build import Building, build, union, checked, pieces, cross_section
+import trimesh as tm
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from agentmesh.architectural_detail import ceiling_bays,jamb_frame,subtract_rect
+
+def lines(g):
+    for p in sh.get_parts(g):
+        if p.geom_type=="LineString":
+            for a,b in zip(p.coords,list(p.coords)[1:]):
+                if math.dist(a,b)>1e-6:yield LineString([a,b])
+
+def aperture_layout(level):
+    rooms={r["name"]:Polygon(r["vertices"]) for r in level["rooms"]}
+    indoors=[r["name"] for r in level["rooms"] if not r.get("outdoor")]
+    exterior=union(rooms.values()).boundary
+    t=level["wall_thickness"]; h=level["clear_height"]
+    apertures=[]
+    def add(edge,owners,lo,hi,width,position,kind):
+        a=edge.interpolate(position-width/2); b=edge.interpolate(position+width/2)
+        apertures.append(dict(name=f"{owners[0]}-{owners[1]}-{len(apertures):03}",rooms=owners,
+            segment=[list(a.coords[0]),list(b.coords[0])],sill=lo,head=hi,assembly=kind))
+    seen=set()
+    for n in indoors:
+        for m,p in rooms.items():
+            if n==m or frozenset((n,m)) in seen:continue
+            edges=list(lines(rooms[n].boundary.intersection(p.boundary)))
+            if not edges:continue
+            seen.add(frozenset((n,m)))
+            edge=max(edges,key=lambda e:e.length)
+            if edge.length>2.2:
+                add(edge,[n,m],0,2.35,1.4,edge.length/2,"door")
+            if m not in indoors:
+                # Broad glazed bays beside the door, with an uncut pier.
+                for e in edges:
+                    margin=max(.45,t*1.5)
+                    if e.equals(edge) and e.length>5:
+                        span=(e.length-1.4)/2-2*margin
+                        if span>1:
+                            for c in (margin+span/2,e.length-margin-span/2):
+                                add(e,[n,m],.32,h-.40,span,c,"glass")
+        for edge in lines(rooms[n].boundary.intersection(exterior)):
+            margin=max(.48,t*2)
+            if edge.length>2.1:
+                add(edge,[n,"exterior"],.32,h-.40,edge.length-2*margin,edge.length/2,"glass")
+    # Explicit authored aperture overrides: omit automatic windows which
+    # overlap a requested entrance. The original builder validates ownership.
+    for a in level.get("apertures",[]):
+        e=LineString(a["segment"])
+        apertures=[b for b in apertures if not e.buffer(.05).intersects(LineString(b["segment"]))]
+        apertures.append(dict(a,assembly=a.get("assembly","door" if a.get("sill",0)==0 else "glass")))
+    return apertures
+
+def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
+    t=recipe["wall_thickness"]
+    serial=0
+    def add(name,g,lo,hi,mat,kind="detail"):
+        nonlocal serial
+        serial+=1
+        return B.add(f"{name} {serial:04}", "IfcBuildingElementProxy",g,lo,hi,z,kind,mat)
+    def rect(name,r,lo,hi,mat,kind="detail"):
+        return add(name,box(*r),lo,hi,mat,kind)
+    for a in recipe["apertures"]:
+        (x,y),(X,Y)=a["segment"]; length=math.hypot(X-x,Y-y)
+        u,v=(X-x)/length,(Y-y)/length
+        lo=z+a.get("sill",0);hi=z+a["head"];w=.055
+        def framed(name,r,depth,mat,offset=0):
+            l,b,R,T=r
+            g=affine_transform(box(l,offset-depth/2,R,offset+depth/2),[u,-v,v,u,x,y])
+            return add(name,g,b,T,mat)
+        if a["assembly"]=="door":
+            # Face-mounted jambs preserve the authored clear walkable span.
+            for role,r in jamb_frame((0,length),lo,hi,w):
+                framed(a["name"]+" "+role,r,t+.035,"Frame")
+            # Door shown fully open, leaf perpendicular to aperture, held
+            # outside its clear span on the owning room side.
+            # Door openings are clear; optional actual leaf is a separate fitout.
+        else:
+            n=max(1,math.ceil(length/1.65))
+            div=[length*i/n for i in range(n+1)]
+            for role,r in jamb_frame((w,length-w),lo+w,hi-w,w,threshold=True,mullions=div[1:-1]):
+                framed(a["name"]+" "+role,r,.10,"Frame")
+            for i,(l,R) in enumerate(zip(div,div[1:])):
+                L=l+(w if i==0 else w/2)
+                U=R-(w if i==n-1 else w/2)
+                framed(a["name"]+" pane",(L,lo+w,U,hi-w),.025,"Glass")
+    # Base trims follow the actual resolved clear walls, not cell centre lines.
+    # Clipped wall skins keep openings clear.
+    for n,p in indoor.items():
+        clear=p.buffer(-t/2,join_style="mitre")
+        if clear.is_empty:continue
+        trim=clear.difference(clear.buffer(-.035,join_style="mitre"))
+        trim=trim.difference(union(g for _,g,l,_ in cuts if l==0))
+        add(n+" skirting",trim,z,z+.10,"Frame")
+        # Existing layout tool accepts rectangles; derive conservative covered
+        # bays and subtract the vertical circulation void, including landing.
+        x,y,X,Y=clear.bounds
+        r=(x+.06,y+.06,X-.06,Y-.06)
+        if not clear.covers(box(*r)):continue
+        regions=[r]
+        for hole in recipe.get("ceiling_voids",[]):
+            regions=[s for q in regions for s in subtract_rect(q,Polygon(hole).bounds)]
+        for ri,q in enumerate(regions):
+            if min(q[2]-q[0],q[3]-q[1])<.8:continue
+            detail,bays=ceiling_bays(q,z+h,pitch=(1.6,1.5),services=[(0,0)])
+            for p in detail:
+                x0,y0,z0,x1,y1,z1=p.bounds
+                rect(n+" "+p.name,(x0,y0,x1,y1),z0,z1,
+                     {"beam":"CeilingBeam","panel":"Ceiling","backing":"Ceiling","metal":"Frame"}[p.role])
+            for bay in bays:
+                cx,cy,cz=bay["center"]
+                if not bay["service"]:
+                    rect(n+" recessed luminaire",(cx-.30,cy-.05,cx+.30,cy+.05),cz-.012,cz,"Light")
+            # Shallow service duct over grille, hidden in the ceiling zone;
+            # use the backing void below panel only, do not invade structure.
+    # Stair components are authored once by the lower level, with the opening
+    # derived from their run and upper landing in build_multilevel.
+    for s in recipe.get("stairs",[]):
+        x,y=s["origin"]; width=s["width"]; run=s["run"]; rise=s["rise"]; count=s["steps"]
+        going=run/count; riser=rise/count
+        # Butt-ended riser solids with a thin stepped finish on top.
+        for i in range(count):
+            top=z+(i+1)*riser
+            rect(s["name"]+" tread",(x+i*going,y,x+(i+1)*going,y+width),z,top-.025,"Concrete","stair")
+            rect(s["name"]+" tread finish",(x+i*going,y,x+(i+1)*going,y+width),top-.025,top,"Inset","stair")
+        # Slim balustrade posts outside clear stair width.
+        for side in (y-.035,y+width+.035):
+            for i in range(0,count,3):
+                xx=x+(i+.5)*going; zz=z+(i+1)*riser
+                rect(s["name"]+" post",(xx-.025,side-.025,xx+.025,side+.025),zz,zz+.95,"Frame","guard")
+    for r in recipe.get("guards",[]):
+        e=LineString(r)
+        # Closed low curb and glass guarding on exposed slab boundary.
+        add("Terrace curb",e.buffer(.055,cap_style="flat"),z,z+.12,"Concrete","guard")
+        add("Terrace glass guard",e.buffer(.018,cap_style="flat"),z+.12,z+1.1,"Glass","guard")
+        add("Terrace cap",e.buffer(.035,cap_style="flat"),z+1.1,z+1.14,"Frame","guard")
+
+def build_multilevel(recipe,out,homemaker):
+    out.mkdir(parents=True,exist_ok=True)
+    if any(out.iterdir()):raise ValueError("Use an empty output directory")
+    defaults={k:v for k,v in recipe.items() if k not in ("levels","stairs")}
+    levels=[dict(defaults,**l) for l in recipe["levels"]]
+    levels.sort(key=lambda l:l["elevation"])
+    if len(levels)<2:raise ValueError("Provide multiple levels")
+    zs=[l["elevation"] for l in levels]
+    if len(set(zs))!=len(zs):raise ValueError("Duplicate elevations")
+    B=Building(recipe["name"],zs)
+    polygons=[{r["name"]:Polygon(r["vertices"]) for r in l["rooms"]} for l in levels]
+    floor_void=[Polygon() for _ in levels]
+    ceiling_void=[Polygon() for _ in levels]
+    relationships=[]
+    for i in range(len(levels)-1):
+        lower,upper=levels[i:i+2]
+        expected=lower["clear_height"]+lower["ceiling_finish"]+upper["slab_depth"]
+        if abs(zs[i+1]-zs[i]-expected)>1e-6:
+            raise ValueError("Storey pitch must meet lower ceiling and upper slab")
+        for n,p in polygons[i].items():
+            for m,q in polygons[i+1].items():
+                if p.intersection(q).area>1e-6:
+                    relationships.append(dict(lower=n,upper=m,area_m2=p.intersection(q).area,elevation=zs[i+1]))
+    for s0 in recipe.get("stairs",[]):
+        s=dict(s0)
+        i=zs.index(s["from"]);j=zs.index(s["to"])
+        if j!=i+1:raise ValueError("Stairs must connect adjacent elevations")
+        s["rise"]=zs[j]-zs[i]
+        s["steps"]=math.ceil(s["rise"]/.18)
+        if s["run"]/s["steps"]<.25 or s["width"]<1.1:raise ValueError("Stair tread/width insufficient")
+        x,y=s["origin"];run=s["run"];width=s["width"]
+        hole=box(x-.10,y-.09,x+run,y+width+.09)
+        for k in (i,j):
+            p=polygons[k][s["rooms"][k-i]].buffer(-levels[k]["wall_thickness"]/2)
+            if not p.covers(box(x-.15,y-.12,x+run+1.1,y+width+.12)):raise ValueError("Stair/landing outside clear room")
+        floor_void[j]=union([floor_void[j],hole]);ceiling_void[i]=union([ceiling_void[i],hole])
+        levels[i].setdefault("stairs",[]).append(s)
+        levels[j].setdefault("guards",[]).extend([[(x-.1,y-.09),(x+run,y-.09)],[(x-.1,y+width+.09),(x+run,y+width+.09)],[(x-.1,y-.09),(x-.1,y+width+.09)]])
+    records=[];reports=[];topologies=[]
+    for i,l in enumerate(levels):
+        l["apertures"]=aperture_layout(l)
+        l["ceiling_voids"]=[list(p.exterior.coords) for p in pieces(ceiling_void[i])]
+        footprint=union(polygons[i].values())
+        # Upper outdoor terrace edges at exposed perimeter only.
+        if i>0:
+            for r in l["rooms"]:
+                if r.get("outdoor"):
+                    for e in lines(polygons[i][r["name"]].boundary.intersection(footprint.boundary)):
+                        # Shorten end points so cap joins don't clash.
+                        if e.length>.3:
+                            l.setdefault("guards",[]).append([list(e.interpolate(.06).coords[0]),list(e.interpolate(e.length-.06).coords[0])])
+        omit=Polygon()
+        if i+1<len(levels):
+            up=levels[i+1];p=polygons[i+1]
+            omit=union([*p.values(),*(p[r["name"]].boundary.buffer(up["wall_thickness"]/2,join_style="mitre") for r in up["rooms"] if not r.get("outdoor"))])
+        folder=out/f"level-{i:02}"
+        rows,report,topo=build(l,folder,homemaker,building=B,floor_void=floor_void[i],
+                              ceiling_void=ceiling_void[i],roof_omit=omit,decorate=detail_assemblies)
+        for r in rows:
+            r["name"]=f"L{i:02} | "+r["name"]
+            r["component_id"]=r["name"]
+        records.extend(rows);reports.append(report);topologies.append(topo)
+    B.file.write(str(out/"building.ifc"))
+    (out/"meshes.json").write_text(json.dumps(records))
+    (out/"topology.json").write_text(json.dumps({"levels":topologies,"vertical_relationships":relationships},indent=2))
+    (out/"resolved_recipe.json").write_text(json.dumps(levels,indent=2))
+    report={"status":"passed","levels":reports,"vertical_relationships":relationships,
+            "solids":len(records),"triangles":sum(len(r["faces"]) for r in records)}
+    (out/"validation.json").write_text(json.dumps(report,indent=2))
+    print(json.dumps(report,indent=2))

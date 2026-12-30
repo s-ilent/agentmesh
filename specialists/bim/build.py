@@ -51,7 +51,7 @@ class Building:
         aggregate.assign_object(f,products=[site],relating_object=pr)
         aggregate.assign_object(f,products=[b],relating_object=site)
         self.storeys={}
-        for z in [z]:
+        for z in ([z] if isinstance(z,(int,float)) else z):
             s=root.create_entity(f,ifc_class="IfcBuildingStorey",name=f"Level {z:g}")
             s.Elevation=z
             aggregate.assign_object(f,products=[s],relating_object=b)
@@ -111,7 +111,7 @@ def checked(label, geom):
         pt = geom.representative_point()
         raise ValueError(f"{label}: {geom.area:.6f} m² near ({pt.x:.4f}, {pt.y:.4f})")
 
-def build(recipe, out, homemaker):
+def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_void=None, roof_omit=None, decorate=None):
     out.mkdir(parents=True,exist_ok=True)
     if any(out.iterdir()):
         raise ValueError("Output directory must be empty; choose a fresh build location")
@@ -185,14 +185,26 @@ def build(recipe, out, homemaker):
             raise ValueError(f"{key}: overlapping apertures")
         cuts.append((key,cutter,lo,hi))
         if lo==0: traversable.append(dict(name=key,rooms=owners,width_m=edge.length,head_m=hi))
-    B=Building(recipe["name"],z)
+    B=building or Building(recipe["name"],z)
+    prior=set(B.products)
+    floor_void=Polygon() if floor_void is None else floor_void
+    ceiling_void=Polygon() if ceiling_void is None else ceiling_void
+    roof_omit=Polygon() if roof_omit is None else roof_omit
+    floor_support=allfloor.difference(floor_void)
+    roof_support=allroof.difference(roof_omit).difference(ceiling_void)
     for k,p in cells.items():B.add(k,"IfcSpace",p,z,z+h,z,"space")
     # Finish layer cannot fill wall, except at floor-level openings.
     floor=allfloor.difference(wall).union(union(g.intersection(wall) for _,g,l,u in cuts if l==0))
-    B.add("Foundation","IfcSlab",allfloor,z-slab,z-ff,z,"structure","Concrete")
-    B.add("Floor finish","IfcCovering",floor,z-ff,z,z,"finish","Floor")
-    B.add("Ceiling slab","IfcSlab",allroof,z+h+cf,z+h+roof,z,"structure","Concrete")
-    B.add("Ceiling finish","IfcCovering",allroof.difference(core),z+h,z+h+cf,z,"finish","Ceiling")
+    floor=floor.difference(floor_void)
+    B.add("Foundation","IfcSlab",floor_support,z-slab,z-ff,z,"structure","Concrete")
+    inset=Polygon()
+    for r in recipe.get("floor_insets",[]):
+        patch=Polygon(r).intersection(floor)
+        inset=union([inset,patch])
+    B.add("Floor finish","IfcCovering",floor.difference(inset),z-ff,z,z,"finish","Floor")
+    B.add("Floor finish inset","IfcCovering",inset,z-ff,z,z,"finish","Inset")
+    B.add("Ceiling slab","IfcSlab",roof_support,z+h+cf,z+h+roof,z,"structure","Concrete")
+    B.add("Ceiling finish","IfcCovering",allroof.difference(core).difference(ceiling_void),z+h,z+h+cf,z,"finish","Ceiling")
     expected={}
     for label,g,cls,kind,mat,top in [("Wall core",core,"IfcWall","structure","Concrete",h+cf),("Wall finish",skin,"IfcCovering","finish","Wall",h)]:
         for n,p in enumerate(pieces(g)):
@@ -205,11 +217,12 @@ def build(recipe, out, homemaker):
                 B.hole(obj,name,cutter,z+bottom,z+hi,z)
                 volume-=overlap.area*(hi-bottom)
             expected[obj.GlobalId]=volume
+    if decorate:decorate(B,recipe,cells,indoor,wall,cuts,z,h)
     path=out/"building.ifc";B.file.write(str(path))
     f=ifcopenshell.open(str(path));settings=ifcopenshell.geom.settings();settings.set("use-world-coords",True)
     records=[]
     for guid,info in B.products.items():
-        if info["kind"] in ("space","opening"):continue
+        if guid in prior or info["kind"] in ("space","opening"):continue
         # Keep shape owner alive while converting its C++ data (below).
         shape=ifcopenshell.geom.create_shape(settings,f.by_guid(guid))
         m=tm.Trimesh(np.asarray(shape.geometry.verts).reshape(-1,3),np.asarray(shape.geometry.faces).reshape(-1,3),process=True)
@@ -219,11 +232,11 @@ def build(recipe, out, homemaker):
         records.append(dict(info,guid=guid,vertices=m.vertices.tolist(),faces=m.faces.tolist()))
     def section(prefix,height):
         return union(cross_section(tm.Trimesh(r["vertices"],r["faces"],process=False),height) for r in records if r["name"].startswith(prefix))
-    checked("foundation coverage",allfloor.symmetric_difference(section("Foundation",z-(slab+ff)/2)))
+    checked("foundation coverage",floor_support.symmetric_difference(section("Foundation",z-(slab+ff)/2)))
     checked("floor coverage",floor.symmetric_difference(section("Floor finish",z-ff/2)))
-    checked("roof coverage",allroof.symmetric_difference(section("Ceiling slab",z+h+(cf+roof)/2)))
+    checked("roof coverage",roof_support.symmetric_difference(section("Ceiling slab",z+h+(cf+roof)/2)))
     checked("ceiling join",core.difference(section("Wall core",z+h+cf/2)))
-    checked("wall base support",wall.difference(section("Foundation",z-(slab+ff)/2)))
+    checked("wall base support",wall.difference(floor_void).difference(section("Foundation",z-(slab+ff)/2)))
     heights=sorted({0.,h,*[v for _,_,l,u in cuts for v in (l,u)]})
     for a,b in zip(heights,heights[1:]):
         mid=(a+b)/2
@@ -236,6 +249,7 @@ def build(recipe, out, homemaker):
     report["walkable_connections"]=traversable
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
+    return records,report,topo
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -243,6 +257,10 @@ def main():
     p.add_argument("--homemaker",required=True,type=Path,help="Pinned external source checkout")
     p.add_argument("--blender",help="Optional Blender executable: save native mesh collections and verify reopened file")
     args=p.parse_args()
-    build(json.loads(args.recipe.read_text()),args.output.resolve(),args.homemaker.resolve())
+    recipe=json.loads(args.recipe.read_text())
+    if "levels" in recipe:
+        from multilevel import build_multilevel
+        build_multilevel(recipe,args.output.resolve(),args.homemaker.resolve())
+    else:build(recipe,args.output.resolve(),args.homemaker.resolve())
     if args.blender:subprocess.run([args.blender,"-b","--factory-startup","--python-exit-code","1","--python",str(HERE/"save_blender.py"),"--",str(args.output.resolve())],check=True)
 if __name__=="__main__":main()
