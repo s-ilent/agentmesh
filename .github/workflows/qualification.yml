@@ -2,13 +2,102 @@ name: Clean checkout qualification
 on:
   push:
     branches: [main]
+    paths:
+      - '*.py'
+      - 'agentmesh/**'
+      - 'config/**'
+      - 'examples/**'
+      - 'native/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'specialists/sources.json'
+      - '.github/workflows/qualification.yml'
   pull_request:
     branches: [main]
+    paths:
+      - '*.py'
+      - 'agentmesh/**'
+      - 'config/**'
+      - 'examples/**'
+      - 'native/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'specialists/sources.json'
+      - '.github/workflows/qualification.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
+  host:
+    name: Host checks
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      acquisition: ${{ steps.scope.outputs.acquisition }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check whether provisioning inputs changed
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+          base = os.environ.get("BASE_SHA", "")
+          acquisition_inputs = {
+              "am.py", "agentmesh_doctor.py", "agentmesh/workspace.py",
+              "agentmesh/toolkits.py", "tools/acquire_sources.py",
+              "tools/acquisition.py", "tools/collect_sources.py",
+              "tools/agentmesh_doctor.py", "tools/setup_backends.py",
+              "tools/extend_workspace.py", "tools/prepare_construction.py",
+              "tools/prepare_uv_backends.py", "tools/prepare_native.py",
+              "tests/test_acquisition.py", "tests/test_collect_sources.py",
+              "tests/test_source_tar_pins.py", "tests/test_workspace.py",
+              "specialists/sources.json", ".github/workflows/qualification.yml",
+          }
+          # A missing/invalid base must not silently suppress acquisition.
+          acquisition = True
+          if base and set(base) != {"0"}:
+              diff = subprocess.run(
+                  ["git", "diff", "--name-only", "-z", base, "HEAD", "--"],
+                  capture_output=True, check=False,
+              )
+              if diff.returncode == 0:
+                  changed = set(os.fsdecode(p) for p in diff.stdout.split(b"\0") if p)
+                  acquisition = any(
+                      p in acquisition_inputs or p.startswith("config/")
+                      for p in changed
+                  )
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"acquisition={str(acquisition).lower()}", file=output)
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install qualification requirements
+        run: |
+          python -m pip install -r config/requirements-qualification.txt
+          python -m pip check
+      - name: Run selected host regression checks
+        run: python am.py qualify "$RUNNER_TEMP/host-qualification" --timeout 180
+      - name: Preserve host evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: host-qualification-${{ github.sha }}
+          retention-days: 14
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/host-qualification/**/*.log
+            ${{ runner.temp }}/host-qualification/qualification.json
   qualification:
+    if: github.event_name == 'workflow_dispatch'
     name: Host, Blender and full bakes
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -84,6 +173,9 @@ jobs:
             ${{ runner.temp }}/qualification/**/negative-control.json
             ${{ runner.temp }}/qualification/**/cad-report.json
   acquisition:
+    needs: host
+    # Run independently of host test failures; manual dispatch always includes it.
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.host.outputs.acquisition != 'false') }}
     name: Live core source acquisition
     runs-on: ubuntu-24.04
     timeout-minutes: 25

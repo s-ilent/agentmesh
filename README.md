@@ -85,7 +85,7 @@ for the selected regression suite. Historical evidence is not fresh qualificatio
 
 1. Reproducible fresh-clone provisioning and complete qualification requirements.
 2. Diagnose and fix curved/CAD bake coverage failures without weakening coverage checks.
-3. Establish clean-checkout push CI for host, Blender and full bake regressions.
+3. Maintain clean-checkout host checks and on-demand Blender/full bake qualification.
 4. Simplify capability discovery, document test coverage and improve readability.
 5. Resume specialist expansion only after the core workflow is reliable.
 
@@ -137,4 +137,4 @@ The [SolveSpace host binding](docs/SOLVESPACE.md) provides original constraint s
 
 Generate chart-owned permission masks from the original bake with `python am.py chart-mask ORIGINAL_BUILD approved.png --chart ID` or `--part NAME`. See [atlas masks](docs/RUNTIME_COMPARE.md#generate-an-approved-mask-directly-from-the-original-atlas).
 
-Routine host, Blender and full-bake CI, plus live core source acquisition: see [continuous qualification](docs/CI.md).
+Automatic host checks, change-scoped live source acquisition and on-demand Blender/full-bake qualification: see [continuous qualification](docs/CI.md).
