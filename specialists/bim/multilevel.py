@@ -310,36 +310,13 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
         for i in range(count):
             top=base+(i+1)*riser
             stair_rect(s["name"]+" tread finish",(x+i*going,y,x+(i+1)*going,y+width),top-.025,top,"Inset","stair")
-        # Slim balustrade posts outside clear stair width.
-        for side in (y-.035,y+width+.035):
-            for i in range(0,count,3):
-                xx=x+(i+.5)*going; zz=base+(i+1)*riser
-                stair_rect(s["name"]+" post",(xx-.025,side-.025,xx+.025,side+.025),zz,zz+.95,"Frame","guard")
-            # Glass infill sits outboard of the clear walking width, with
-            # a sloped top and bottom. Posts and cap are independent parts.
-            A=x+going*.5;C=x+run-going*.5
-            side_solid(s["name"]+" sloped balustrade",[(A,base+riser+.16),(C,base+rise+.16),(C,base+rise+.91),(A,base+riser+.91)],side-.012,side+.012,"Glass","guard")
-            start=np.array([A,side,base+riser+.97]);end=np.array([C,side,base+rise+.97])
-            d=end-start
-            mesh=tm.creation.box(extents=[np.linalg.norm(d),.055,.055])
-            matrix=tm.geometry.align_vectors([1,0,0],d)
-            matrix[:3,3]=(start+end)/2
-            mesh.apply_transform(world@matrix)
-            B.add(identity(s["name"]+" handrail"),"IfcBuildingElementProxy",None,0,0,z,"guard","Frame",meshes=[mesh])
-    def guard(name,edge,top):
-        e=LineString(edge)
-        add(name+" curb",e.buffer(.055,cap_style="flat"),top,top+.12,"Concrete","guard")
-        add(name+" glass guard",e.buffer(.018,cap_style="flat"),top+.12,top+1.1,"Glass","guard")
-        add(name+" cap",e.buffer(.035,cap_style="flat"),top+1.1,top+1.14,"Frame","guard")
     for landing in recipe.get("stair_landings",[]):
         g=Polygon(landing["polygon"])
         top=z+landing["base_offset"]
         add(landing["name"]+" support",g,top-.20,top-.025,"Concrete","stair")
         add(landing["name"]+" finish",g,top-.025,top,"Inset","stair")
-        for edge in landing["guards"]:
-            guard(landing["name"]+" guard",edge,top)
-    for r in recipe.get("guards",[]):
-        guard("Terrace",r,z)
+    from joined_guards import receive as receive_guards
+    receive_guards(B,recipe,z,identity)
 
 def build_multilevel(recipe,out,homemaker):
     out.mkdir(parents=True,exist_ok=True)
@@ -531,6 +508,7 @@ def build_multilevel(recipe,out,homemaker):
     report["room_subdivisions"]=[q for l in levels for q in l.get("subdivision_result",[])]
     report["privacy_screens"]=[q for l in levels for q in l.get("screen_result",[])]
     report["wall_sections"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("wall_section_result",[])]
+    report["joined_guards"]=[q for l in levels for q in l.get("joined_guard_result",[])]
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]

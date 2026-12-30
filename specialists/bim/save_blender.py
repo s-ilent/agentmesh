@@ -31,7 +31,33 @@ for record in records:
         materials[name]=make_finish(name,profiles[name])
     mesh.materials.append(materials[name])
     uv=mesh.uv_layers.new(name="UVMap")
+    profile=record.get("profile_uv")
+    if profile:
+        from mathutils.kdtree import KDTree
+        kd=KDTree(len(profile["vertices"]))
+        for i,v in enumerate(profile["vertices"]):kd.insert(v,i)
+        kd.balance()
+        match=[]
+        for v in mesh.vertices:
+            _,i,d=kd.find(v.co)
+            if d>2e-6:raise ValueError("Profile vertex changed during IFC readback "+obj.name)
+            match.append(i)
+        obj["bim_profile_uv"]=True
+        obj["bim_profile_uv_count"]=0
     for face in mesh.polygons:
+        if profile:
+            ids=[match[mesh.loops[i].vertex_index] for i in face.loop_indices]
+            k=profile["ring_size"];n=len(profile["vertices"])//k
+            rings={i//k for i in ids};cols={i%k for i in ids}
+            if len(rings)>1:
+                for loop,i in zip(face.loop_indices,ids):
+                    u,v=profile["uv"][i]
+                    if profile["closed"] and 0 in rings and n-1 in rings and i//k==0:
+                        u=profile["end_u"][i%k]
+                    if 0 in cols and k-1 in cols and i%k==0:v=profile["perimeter"]
+                    uv.data[loop].uv=(u,v)
+                    obj["bim_profile_uv_count"]+=1
+                continue
         # XY across every horizontal surface, metric wall tangent and Z
         # across every vertical face (including irregular diagonal walls).
         from mathutils import Vector

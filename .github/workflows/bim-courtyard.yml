@@ -10,6 +10,7 @@ on:
       - 'agentmesh/fitout_plan.py'
       - 'agentmesh/partition_plan.py'
       - 'agentmesh/wall_plan.py'
+      - 'agentmesh/curves.py'
       - 'agentmesh/architectural_finish.py'
       - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'

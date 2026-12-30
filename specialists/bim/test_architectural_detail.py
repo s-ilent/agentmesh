@@ -218,6 +218,22 @@ class DetailTest(unittest.TestCase):
         self.assertAlmostEqual(custom[0]["outer"].intersection(custom[1]["outer"]).area,0)
         self.assertTrue(wall.buffer(1e-7).covers(__import__("shapely").geometry.LineString([(4,0),(4,4)])))
         self.assertAlmostEqual(wall.intersection(box(1,3.8,2,4.2)).area,.18)
+    def test_joined_profile_sweep(self):
+        from agentmesh.curves import junction_sweep,connected_paths
+        import trimesh as tm
+        profile=[(-.03,-.02),(.03,-.02),(.03,.02),(-.03,.02)]
+        for path,closed in (([(0,0,0),(2,0,1),(3,0,1),(3,2,1)],False),
+                            ([(0,0,0),(2,0,0),(3,1.4,0),(0,2,0)],True),
+                            ([(0,0,0),(2,0,0),(.35,.55,0)],False)):
+            row=junction_sweep(path,profile,closed=closed)
+            mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+            self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
+            self.assertGreater(mesh.volume,0)
+            self.assertLess(row["max_join_error_m"],1e-7)
+            self.assertLessEqual(row["max_mitre"],2.5)
+            self.assertEqual(len(row["uv"]),len(row["vertices"]))
+        self.assertGreater(row["connectors"],0)
+        self.assertEqual(connected_paths([[(1,0),(2,0)],[(0,0),(1,0)]]),[([(0.,0.),(1.,0.),(2.,0.)],False)])
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

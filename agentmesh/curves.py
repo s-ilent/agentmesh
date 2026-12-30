@@ -126,3 +126,162 @@ def loft_mesh(sections):
     for j in range(m-1):
         for i in range(n):f.append((j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i))
     return r.reshape(-1,3),f
+
+
+def junction_sweep(path,profile,*,up=(0,0,1),closed=False,mitre_limit=2.5,
+                   join="auto",upright=False):
+    """Manufactured profile sweep with common mitre rings and no internal caps.
+
+    The ordinary sweep uses transported perpendicular sections. Project
+    each incident section to the tangent bisector along its own segment:
+    both projections coincide, including a slope-to-level transition.
+    Upright mode uses the horizontal mitre and a vertical section, useful
+    for glazing and skirting. An acute turn can be replaced by a short
+    bevel connector; a folded or too-short segment is rejected.
+
+    Returns triangulated solid geometry and continuous metric profile UV
+    station coordinates. Closed loops require compatible transported frames.
+    Like sweep_mesh, this is not a global collision solver.
+    """
+    from shapely.geometry import Polygon
+    from shapely import constrained_delaunay_triangles
+    import trimesh as tm
+    p=points(path,minimum=3 if closed else 2)
+    q=points(profile,dim=2,minimum=3)
+    region=Polygon(q)
+    if not region.is_valid or region.area<1e-10 or len(np.unique(q,axis=0))!=len(q):
+        raise ValueError("Invalid manufactured profile")
+    if not region.exterior.is_ccw:q=q[::-1];region=Polygon(q)
+    if not math.isfinite(mitre_limit) or mitre_limit<1.5 or join not in ("auto","mitre","bevel"):
+        raise ValueError("Invalid junction policy")
+    radius=max(np.linalg.norm(q,axis=1))
+    # The chamfer is part of the same swept solid, not a separate box
+    # overlapping two rails. Trim both incident segments before lofting.
+    result=[];connectors=0
+    for i,x in enumerate(p):
+        if not closed and i in (0,len(p)-1):result.append(x);continue
+        prev=p[(i-1)%len(p)];nxt=p[(i+1)%len(p)]
+        a=x-prev;b=nxt-x
+        if upright:
+            ta=unit(a[:2]);tb=unit(b[:2])
+        else:ta=unit(a);tb=unit(b)
+        cosine=float(np.clip(ta@tb,-1,1))
+        if cosine<-1+1e-8:raise ValueError("Reversing profile path")
+        ratio=math.sqrt(2/(1+cosine))
+        if ratio>mitre_limit or (join=="bevel" and cosine<1-1e-8):
+            if join=="mitre":raise ValueError("Mitre exceeds limit")
+            setback=max(radius*2.5,radius*math.sqrt(max(0,(1-cosine)/(1+cosine)))*1.15)
+            if setback>min(np.linalg.norm(a),np.linalg.norm(b))*.36:
+                raise ValueError("Insufficient length for bevel connector")
+            result.extend((x-unit(a)*setback,x+unit(b)*setback));connectors+=1
+        else:result.append(x)
+    p=np.asarray(result);n=len(p);k=len(q)
+    path2=np.r_[p,p[:1]] if closed else p
+    t=unit(np.diff(path2,axis=0))
+    if upright:
+        tangents=unit(t[:,:2]);normals=np.c_[-tangents[:,1],tangents[:,0],np.zeros(len(t))]
+        binormals=np.tile([0.,0.,1.],(len(t),1))
+    else:
+        # Reuse the existing parallel-transport frame convention, here
+        # on true segment tangents instead of averaged vertex tangents.
+        ref=np.asarray(up,float)
+        first=unit(np.cross(ref,t[0]))
+        def transport(a,b,v):
+            cross=np.cross(a,b);sn=np.linalg.norm(cross);cs=float(np.clip(a@b,-1,1))
+            if cs<-1+1e-9:raise ValueError("Reversing profile segment")
+            if sn>1e-12:
+                axis=cross/sn
+                v=v*cs+np.cross(axis,v)*sn+axis*(axis@v)*(1-cs)
+            return unit(v-b*(v@b))
+        normals=[first]
+        for a,b in zip(t,t[1:]):normals.append(transport(a,b,normals[-1]))
+        if closed and np.linalg.norm(transport(t[-1],t[0],normals[-1])-first)>1e-6:
+            raise ValueError("Closed path has nonzero section twist")
+        normals=np.asarray(normals);binormals=np.cross(t,normals)
+    rings=[];ratios=[];max_error=0.
+    for i,x in enumerate(p):
+        incoming=(i-1)%len(t);outgoing=i%len(t)
+        if not closed and i==0:
+            rings.append(x+q[:,0,None]*normals[0]+q[:,1,None]*binormals[0]);continue
+        if not closed and i==n-1:
+            rings.append(x+q[:,0,None]*normals[-1]+q[:,1,None]*binormals[-1]);continue
+        if upright:
+            a,b=tangents[incoming],tangents[outgoing]
+            bis=unit(a+b);ratio=1/float(a@bis)
+            lateral=np.r_[-bis[1],bis[0],0.]*ratio
+            ring=x+q[:,0,None]*lateral+q[:,1,None]*np.array([0.,0.,1.])
+        else:
+            a,b=t[incoming],t[outgoing];bis=unit(a+b);ratio=1/float(a@bis)
+            def projected(j):
+                v=q[:,0,None]*normals[j]+q[:,1,None]*binormals[j]
+                return v-(v@bis)[:,None]*t[j]/float(t[j]@bis)
+            left,right=projected(incoming),projected(outgoing)
+            error=float(np.max(np.linalg.norm(left-right,axis=1)))
+            max_error=max(max_error,error)
+            if error>1e-7:raise ValueError("Mitre projections disagree")
+            ring=x+(left+right)*.5
+        if ratio>mitre_limit+1e-7:raise ValueError("Connector mitre exceeds limit")
+        ratios.append(ratio);rings.append(ring)
+    rings=np.asarray(rings)
+    for j,axis in enumerate(t):
+        delta=rings[(j+1)%n]-rings[j]
+        direction=np.r_[tangents[j],0.] if upright else axis
+        if np.min(delta@direction)<=1e-6:
+            raise ValueError("Profile rings fold or consume segment")
+    # Reuse the existing ruled loft's face ordering. Triangulate its caps
+    # using the same constrained planar triangulator as profiles.extrude.
+    if closed:
+        faces=[(j*k+i,j*k+(i+1)%k,((j+1)%n)*k+(i+1)%k,((j+1)%n)*k+i)
+               for j in range(n) for i in range(k)]
+        verts=rings.reshape(-1,3)
+    else:
+        verts,polys=loft_mesh(rings);faces=polys[2:]
+    triangles=[]
+    for x,y,z,v in faces:triangles.extend(((x,y,z),(x,z,v)))
+    if not closed:
+        index={tuple(v):i for i,v in enumerate(q)}
+        for tri in constrained_delaunay_triangles(region).geoms:
+            xyz=list(tri.exterior.coords)[:3]
+            ids=[index[tuple(v)] for v in xyz]
+            if not tri.exterior.is_ccw:ids=ids[::-1]
+            triangles.append(tuple(reversed(ids)))
+            triangles.append(tuple((n-1)*k+i for i in ids))
+    mesh=tm.Trimesh(verts,triangles,process=False)
+    if not mesh.is_watertight or not mesh.is_winding_consistent or mesh.volume<=1e-10:
+        raise ValueError("Invalid joined profile solid")
+    longitudinal=np.r_[np.zeros((1,k)),np.cumsum(np.linalg.norm(np.diff(rings,axis=0),axis=2),axis=0)]
+    around=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(np.r_[q,q[:1]],axis=0),axis=1))]
+    uv=np.stack((longitudinal,np.tile(around[:-1],(n,1))),axis=-1)
+    end=longitudinal[-1]+(np.linalg.norm(rings[0]-rings[-1],axis=1) if closed else 0.)
+    return dict(vertices=mesh.vertices.tolist(),faces=mesh.faces.tolist(),path=p.tolist(),
+                uv=uv.reshape(-1,2).tolist(),ring_size=k,closed=closed,
+                end_u=end.tolist(),perimeter=float(around[-1]),
+                junctions=len(ratios),connectors=connectors,max_mitre=max(ratios,default=1.),
+                max_join_error_m=max_error)
+
+
+def connected_paths(edges,*,digits=7):
+    """Deterministic path/loop extraction from unbranched topology edges."""
+    graph={};links=set()
+    for edge in edges:
+        a,b=(tuple(round(float(v),digits) for v in p) for p in edge)
+        if a==b:raise ValueError("Zero length profile edge")
+        key=tuple(sorted((a,b)))
+        if key in links:continue
+        links.add(key)
+        graph.setdefault(a,set()).add(b);graph.setdefault(b,set()).add(a)
+    if any(len(v)>2 for v in graph.values()):raise ValueError("Branched profile requires explicit junction")
+    paths=[]
+    while links:
+        active={p for e in links for p in e}
+        ends=sorted(p for p in active if sum(tuple(sorted((p,q))) in links for q in graph[p])==1)
+        start=ends[0] if ends else min(active)
+        path=[start];p=start;closed=False
+        while True:
+            choices=sorted(q for q in graph[p] if tuple(sorted((p,q))) in links)
+            if not choices:break
+            q=choices[0];links.remove(tuple(sorted((p,q))))
+            if q==start:closed=True;break
+            path.append(q);p=q
+        paths.append((path,closed))
+    return paths

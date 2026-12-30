@@ -1,0 +1,161 @@
+"""Continuous, manufactured glazed guards using the shared junction sweep."""
+import math
+import numpy as np
+import trimesh as tm
+from shapely.geometry import Polygon
+from agentmesh.curves import junction_sweep,connected_paths
+from agentmesh.architectural_detail import StairFrame
+from build import prism
+
+# Chamfered external corners and an actual open central glazing slot.
+CHANNEL=[(-.032,-.030),(.032,-.030),(.035,-.027),(.035,.027),
+         (.032,.030),(.018,.030),(.018,.004),(-.018,.004),
+         (-.018,.030),(-.032,.030),(-.035,.027),(-.035,-.027)]
+CAP=[(x,-y) for x,y in reversed(CHANNEL)]
+def rect(w,h):return [(-w/2,0),(w/2,0),(w/2,h),(-w/2,h)]
+
+def schedule(path,closed,*,post_half=.035,pitch=1.20):
+    """One post centred on every physical junction, additional bay posts.
+
+    A short connector between two close bends receives one joined post
+    rather than two overlapping stiles and a sliver of glass.
+    """
+    p=np.asarray(path,float)
+    if closed:p=np.r_[p,p[:1]]
+    distances=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
+    total=distances[-1]
+    centers=list(distances[:-1] if closed else distances)
+    for a,b in zip(distances,distances[1:]):
+        n=max(1,math.ceil((b-a)/pitch))
+        centers.extend(a+(b-a)*i/n for i in range(1,n))
+    if closed:
+        centers=sorted(set(centers))
+        # Start the cyclic partition at the leading face of the first post.
+        start=-post_half;end=total-post_half
+        spans=[(x-post_half,x+post_half) for x in centers]
+    else:
+        start=0.;end=total
+        spans=[(max(0.,x-post_half),min(total,x+post_half)) for x in sorted(set(centers))]
+    merged=[]
+    for a,b in spans:
+        if merged and a-merged[-1][1]<.075:merged[-1]=(merged[-1][0],max(b,merged[-1][1]))
+        else:merged.append((a,b))
+    if closed and len(merged)>1 and end-merged[-1][1]<.075:
+        merged[0]=(merged[-1][0]-total,merged[0][1]);merged.pop()
+        start=merged[0][0];end=start+total
+    def at(x):
+        if closed:x=x%total
+        i=min(len(p)-2,max(0,int(np.searchsorted(distances,x,side="right")-1)))
+        return p[i]+(p[i+1]-p[i])*((x-distances[i])/(distances[i+1]-distances[i]))
+    def section(a,b):
+        stations=[a,b]
+        for x in distances[1:-1]:
+            for off in ((-total,0,total) if closed else (0,)):
+                if a+1e-7<x+off<b-1e-7:stations.append(x+off)
+        if closed:
+            for x in (0.,total):
+                if a+1e-7<x<b-1e-7:stations.append(x)
+        return [at(x).tolist() for x in sorted(set(stations))]
+    parts=[];cursor=start
+    for a,b in merged:
+        if a-cursor>.004:parts.append(("glass",section(cursor+.0015,a-.0015)))
+        parts.append(("post",section(a,b)));cursor=b
+    if end-cursor>.004:parts.append(("glass",section(cursor+.0015,end-.0015)))
+    return parts
+
+def receive(B,recipe,z,identity):
+    results=recipe["joined_guard_result"]=[];reviews=recipe["rail_reviews"]=[]
+    def emit(name,path,profile,role,*,closed=False,upright=False):
+        data=junction_sweep(path,profile,closed=closed,upright=upright,mitre_limit=2.5)
+        mesh=tm.Trimesh(data["vertices"],data["faces"],process=False)
+        obj=B.add(identity(name),"IfcMember" if role=="Frame" else "IfcBuildingElementProxy",
+                  None,0,0,z,"profile_guard",role,meshes=[mesh])
+        B.products[obj.GlobalId]["profile_uv"]={k:data[k] for k in
+                         ("vertices","uv","ring_size","closed","end_u","perimeter")}
+        return data
+    def shifted(path,delta):return [[x,y,Z+delta] for x,y,Z in path]
+    def guard(name,path,*,closed=False,bottom=.23,top=1.10,curb=False,feet=()):
+        # A single common path defines the cap, bottom channel and infill.
+        # Rail profiles are true perpendicular sections; glass and posts
+        # are upright. Their ends sit in the open slot, with gasket clearance.
+        lower=emit(name+" bottom channel",shifted(path,bottom),CHANNEL,"Frame",closed=closed)
+        rail=emit(name+" top channel",shifted(path,top),CAP,"Frame",closed=closed)
+        # Use the resolved connector path for every component.
+        route=shifted(lower["path"],-bottom)
+        if np.max(np.abs(np.asarray(rail["path"])-np.asarray(shifted(route,top))))>1e-7:
+            raise ValueError("Guard channels disagree on connectors")
+        posts=0;panels=0
+        for role,segment in schedule(route,closed):
+            inset=.018
+            emit(name+(" shared post" if role=="post" else " glazing"),
+                 shifted(segment,bottom+inset),rect(.028 if role=="post" else .018,top-bottom-2*inset),
+                 "Frame" if role=="post" else "Glass",upright=True)
+            if role=="post":posts+=1
+            else:panels+=1
+        if curb:
+            emit(name+" joined curb",route,rect(.11,bottom-.030),"Concrete",closed=closed,upright=True)
+        for i,(x,y,floor,center,dx,dy,slope) in enumerate(feet):
+            # Exact sloped bearing face below the channel; foot is centred
+            # on a tread rather than spanning the riser.
+            n=(-dy,dx);points=[(x+dx*u+n[0]*v,y+dy*u+n[1]*v)
+                               for u,v in ((-.022,-.02),(.022,-.02),(.022,.02),(-.022,.02))]
+            mesh=prism(Polygon(points),0,1)
+            under=center+bottom-.030*math.sqrt(1+slope*slope)
+            mesh.vertices=[(X,Y,floor+(under+slope*((X-x)*dx+(Y-y)*dy)-floor)*f)
+                           for X,Y,f in mesh.vertices]
+            if not mesh.is_watertight or mesh.volume<=0:raise ValueError("Invalid guard support")
+            B.add(identity(name+" support"),"IfcMember",None,0,0,z,"profile_guard","Frame",meshes=[mesh])
+        results.append(dict(name=name,closed=closed,path=route,posts=posts,panels=panels,
+                            supports=len(feet),junctions=lower["junctions"],connectors=lower["connectors"],
+                            max_mitre=lower["max_mitre"],max_join_error_m=lower["max_join_error_m"]))
+    stairs=recipe.get("stairs",[])
+    # Switchback flights share their authored intermediate landing. They
+    # are paired by the original layout and base offset, not visual proximity.
+    i=0
+    while i<len(stairs):
+        s=stairs[i];frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
+        run=s["run"];width=s["width"];rise=s["rise"];count=s["steps"]
+        going=run/count;step=rise/count;slope=rise/run;base=z+s.get("base_offset",0.)
+        def xyz(x,y,Z):return [*frame.xy(x,y),Z]
+        def feet_for(flight,side):
+            f=StairFrame(tuple(flight["origin"]),flight.get("heading_deg",0))
+            run=flight["run"];rise=flight["rise"];count=flight["steps"];base=z+flight.get("base_offset",0.)
+            dx,dy=f.axes
+            return [(*f.xy((j+.5)*run/count,side),base+(j+1)*rise/count,
+                     base+(j+.5)*rise/count,dx,dy,rise/run)
+                    for j in sorted(set([*range(0,count,3),count-1]))]
+        if s.get("layout")=="switchback" and i+1<len(stairs):
+            second=stairs[i+1];gap=s.get("gap",.24);total=2*width+gap
+            depth=s.get("landing_depth",width+.20);landing_z=base+rise
+            start=going*.5;end=run+depth-.055
+            for label,y,Y,xcorner in (("outer",.045,total-.045,end),
+                                      ("inner",width-.045,width+gap+.045,run+.12)):
+                path=[xyz(start,y,base+start*slope),xyz(run,y,landing_z),
+                      xyz(xcorner,y,landing_z),xyz(xcorner,Y,landing_z),
+                      xyz(run,Y,landing_z),xyz(start,Y,base+2*rise-start*slope)]
+                feet=feet_for(s,y)+feet_for(second,total-Y)
+                dx,dy=frame.axes
+                for v in (y,Y):
+                    feet.append((*frame.xy(xcorner,v),landing_z,landing_z,dx,dy,0.))
+                guard(s["name"].rsplit(" flight ",1)[0]+" "+label+" guard",path,feet=feet)
+            reviews.extend([
+                dict(name="rail-plan-corner",eye=xyz(run+.64,.80,landing_z+1.48),
+                     target=xyz(end,.045,landing_z+.72),lens=38),
+                dict(name="rail-slope-transition",eye=xyz(run+.72,.76,landing_z+1.42),
+                     target=xyz(run,.045,landing_z+.72),lens=42),
+                dict(name="rail-inner-junction",eye=xyz(run+depth-.35,total*.5,landing_z+1.45),
+                     target=xyz(run+.10,width+gap*.5,landing_z+.72),lens=40)])
+            i+=2
+        else:
+            start=going*.5
+            for side in (.045,width-.045):
+                path=[xyz(start,side,base+start*slope),xyz(run,side,base+rise),
+                      xyz(run+.16,side,base+rise)]
+                guard(s["name"]+" flight guard",path,feet=feet_for(s,side))
+            reviews.append(dict(name="rail-slope-transition",
+                                eye=xyz(run+.70,width*.60,base+rise+1.45),
+                                target=xyz(run,.045,base+rise+.72),lens=38))
+            i+=1
+    for i,(path,closed) in enumerate(connected_paths(recipe.get("guards",[]))):
+        guard("Upper guard run "+str(i+1),[[x,y,z] for x,y in path],
+              closed=closed,bottom=.12,top=1.11,curb=True)

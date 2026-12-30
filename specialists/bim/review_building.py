@@ -168,6 +168,7 @@ for o in scene.objects:
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
 report["native_service_samples"]=sum(len(l.get("service_samples",[])) for l in levels)
+report["native_profile_uv_loops"]=sum(o.get("bim_profile_uv_count",0) for o in scene.objects if o.type=="MESH")
 report["native_wall_face_samples"]=sum(len(l.get("wall_face_samples",[])) for l in levels)
 report["native_partition_glass_samples"]=sum(len(l.get("partition_glass_samples",[])) for l in levels)
 report["native_screen_samples"]=sum(len(l.get("screen_samples",[])) for l in levels)
@@ -220,6 +221,9 @@ if stairs:
 else:
     render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
 render("terrace",(19,8,5.20),(8,9,4.7),24)
+for l in levels:
+    for view in l.get("rail_reviews",[]):
+        render(view["name"],view["eye"],view["target"],view["lens"])
 for l in levels:
     for assembly in l.get("structural_assemblies_result",[]):
         if assembly["type"]=="canopy":
