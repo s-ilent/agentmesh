@@ -59,8 +59,8 @@ class Building:
         self.products={}
         self.space_ids={}
         self.materials={}
-    def add(self,name,cls,g,z0,z1,level,kind,mat=None, container=True):
-        meshes=[prism(p,z0,z1) for p in pieces(g)]
+    def add(self,name,cls,g,z0,z1,level,kind,mat=None, container=True, meshes=None):
+        if meshes is None:meshes=[prism(p,z0,z1) for p in pieces(g)]
         if not meshes:return None
         f=self.file
         obj=root.create_entity(f,ifc_class=cls,name=name)

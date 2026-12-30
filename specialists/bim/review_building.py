@@ -1,0 +1,89 @@
+"""Review actual native scene and validate walkable paths by mesh ray casts."""
+import bpy,json,sys,math
+from pathlib import Path
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+out=Path(sys.argv[sys.argv.index("--")+1])
+bpy.ops.wm.open_mainfile(filepath=str(out/"building.blend"))
+scene=bpy.context.scene
+levels=json.loads((out/"resolved_recipe.json").read_text())
+report=json.loads((out/"validation.json").read_text())
+# Build native BVHs, excluding transparent door/window panes only where
+# actual apertures are meant to remain open (glass remains an obstacle).
+verts=[];faces=[]
+for o in scene.objects:
+    if o.type!="MESH":continue
+    offset=len(verts)
+    verts.extend([o.matrix_world@v.co for v in o.data.vertices])
+    faces.extend([tuple(offset+i for i in f.vertices) for f in o.data.polygons])
+tree=BVHTree.FromPolygons(verts,faces,all_triangles=True)
+checks=[]
+def free(origin,direction,length,label):
+    hit=tree.ray_cast(Vector(origin),Vector(direction),length)
+    if hit[0] is not None:raise ValueError(f"{label} obstruction {tuple(hit[0])}")
+    checks.append(label)
+for l in levels:
+    z=l["elevation"];t=l["wall_thickness"]
+    for a in l["apertures"]:
+        if a["assembly"]!="door":continue
+        (x,y),(X,Y)=a["segment"];v=Vector((X-x,Y-y,0)).normalized()
+        normal=Vector((-v.y,v.x,0))
+        for f in (.16,.5,.84):
+            for height in (.15,1.1,2.0):
+                p=Vector((x+(X-x)*f,y+(Y-y)*f,z+height))-normal*(t/2+.07)
+                free(p,normal,t+.14,a["name"])
+    for s in l.get("stairs",[]):
+        x,y=s["origin"];going=s["run"]/s["steps"];riser=s["rise"]/s["steps"]
+        for i in range(s["steps"]):
+            for f in (.2,.5,.8):
+                p=Vector((x+(i+.5)*going,y+f*s["width"],z+(i+1)*riser+.015))
+                hit=tree.ray_cast(p,Vector((0,0,-1)),.03)
+                if hit[0] is None:raise ValueError("missing stair tread "+str(tuple(p)))
+                free(p,(0,0,1),2.05,"stair headroom")
+        # actual upper landing support
+        p=Vector((x+s["run"]+.55,y+s["width"]*.5,z+s["rise"]+.02))
+        if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:raise ValueError("missing landing")
+        free(p,(0,0,1),2.05,"landing headroom")
+# Verify all native horizontal finish UV coordinates against world XY.
+uv_checks=0
+for o in scene.objects:
+    if o.type!="MESH" or o.get("bim_material") not in ("Floor","Inset"):continue
+    for f in o.data.polygons:
+        if abs(f.normal.z)<.9:continue
+        for i in f.loop_indices:
+            v=o.data.vertices[o.data.loops[i].vertex_index].co
+            uv=o.data.uv_layers.active.data[i].uv
+            if max(abs(uv[0]-v.x),abs(uv[1]-v.y))>2e-6:raise ValueError("Tile phase "+o.name)
+            uv_checks+=1
+report["native_clearance_samples"]=len(checks)
+report["native_finish_uv_samples"]=uv_checks
+(out/"validation.json").write_text(json.dumps(report,indent=2))
+# Architectural review cameras. Actual scene, not a proxy model.
+scene.render.engine="CYCLES"
+scene.cycles.device="CPU"
+scene.cycles.samples=20
+scene.cycles.use_denoising=True
+scene.render.resolution_x=960;scene.render.resolution_y=640;scene.render.resolution_percentage=100
+scene.render.image_settings.file_format="JPEG";scene.render.image_settings.quality=88
+scene.world=bpy.data.worlds.new("Daylight")
+scene.world.use_nodes=True
+bg=scene.world.node_tree.nodes.get("Background")
+bg.inputs["Color"].default_value=(.55,.67,.85,1);bg.inputs["Strength"].default_value=.65
+bpy.ops.object.light_add(type="SUN",location=(3,-4,10))
+sun=bpy.context.object;sun.rotation_euler=(.38,-.5,-.4);sun.data.energy=2.0;sun.data.angle=.12
+# Ground plane outside enclosure.
+bpy.ops.mesh.primitive_plane_add(size=200,location=(10,8,-.31))
+ground=bpy.context.object;ground.name="Review ground"
+mat=bpy.data.materials.new("Review site");mat.diffuse_color=(.21,.26,.20,1);mat.use_nodes=True
+mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=mat.diffuse_color
+ground.data.materials.append(mat)
+def render(name,eye,target,lens):
+    bpy.ops.object.camera_add(location=eye)
+    cam=bpy.context.object;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.data.lens=lens;scene.camera=cam
+    scene.render.filepath=str(out/(name+".jpg"))
+    bpy.ops.render.render(write_still=True)
+render("exterior",(34,-25,19),(10,8,3),43)
+render("courtyard",(8,8,1.65),(17,13,3.5),20)
+render("interior",(13.5,2.5,1.65),(3.5,2.4,2),24)
+print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)

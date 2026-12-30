@@ -8,7 +8,7 @@ import json, math, sys
 from pathlib import Path
 import numpy as np
 import shapely as sh
-from shapely.geometry import Polygon, LineString, box
+from shapely.geometry import Polygon, LineString, Point, box
 from shapely.affinity import affine_transform
 from build import Building, build, union, checked, pieces, cross_section
 import trimesh as tm
@@ -58,7 +58,15 @@ def aperture_layout(level):
     # overlap a requested entrance. The original builder validates ownership.
     for a in level.get("apertures",[]):
         e=LineString(a["segment"])
-        apertures=[b for b in apertures if not e.buffer(.05).intersects(LineString(b["segment"]))]
+        replacements=[]
+        for b in apertures:
+            line=LineString(b["segment"])
+            if not e.buffer(.05).intersects(line):
+                replacements.append(b);continue
+            if b["assembly"]=="glass":
+                for seg in lines(line.difference(e.buffer(.35,cap_style="square"))):
+                    if seg.length>1:replacements.append(dict(b,name=b["name"]+f"-{len(replacements)}",segment=list(seg.coords)))
+        apertures=replacements
         apertures.append(dict(a,assembly=a.get("assembly","door" if a.get("sill",0)==0 else "glass")))
     return apertures
 
@@ -83,9 +91,19 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             # Face-mounted jambs preserve the authored clear walkable span.
             for role,r in jamb_frame((0,length),lo,hi,w):
                 framed(a["name"]+" "+role,r,t+.035,"Frame")
-            # Door shown fully open, leaf perpendicular to aperture, held
-            # outside its clear span on the owning room side.
-            # Door openings are clear; optional actual leaf is a separate fitout.
+            # Fixed open leaf on the room side; no collision with clear span.
+            sign=1 if cells[a["rooms"][0]].covers(Point(x-v*.4,y+u*.4)) else -1
+            d=t/2+.06
+            end=d+min(length*.7,.95)
+            def leaf(n,l,r,b,T,mat):
+                g=affine_transform(box(-.10,l,-.055,r),[u,-v,v,u,x,y])
+                if sign<0:g=affine_transform(box(-.10,-r,-.055,-l),[u,-v,v,u,x,y])
+                add(a["name"]+" "+n,g,b,T,mat)
+            leaf("open leaf stile",d,d+.05,lo+.04,hi-.04,"Frame")
+            leaf("open leaf stile",end-.05,end,lo+.04,hi-.04,"Frame")
+            leaf("open leaf bottom",d+.05,end-.05,lo+.04,lo+.16,"Frame")
+            leaf("open leaf top",d+.05,end-.05,hi-.10,hi-.04,"Frame")
+            leaf("open leaf glazing",d+.05,end-.05,lo+.16,hi-.10,"Glass")
         else:
             n=max(1,math.ceil(length/1.65))
             div=[length*i/n for i in range(n+1)]
@@ -107,7 +125,25 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
         # bays and subtract the vertical circulation void, including landing.
         x,y,X,Y=clear.bounds
         r=(x+.06,y+.06,X-.06,Y-.06)
-        if not clear.covers(box(*r)):continue
+        if not clear.covers(box(*r)):
+            # Largest safe axis-aligned rectangle inside the irregular cell.
+            xs=sorted({x+.06,X-.06,*[v[0] for v in clear.exterior.coords]})
+            ys=sorted({y+.06,Y-.06,*[v[1] for v in clear.exterior.coords]})
+            candidates=[(a+.06,b+.06,c-.06,d-.06) for a in xs for c in xs if c-a>1
+                        for b in ys for d in ys if d-b>1]
+            candidates=[q for q in candidates if clear.covers(box(*q))]
+            if not candidates:continue
+            r=max(candidates,key=lambda q:box(*q).area)
+        # Reserve an exposed service strip. No duct penetrates the backing.
+        if r[3]-r[1]>2:
+            duct=(r[0]+.25,r[1]+.12,r[2]-.25,r[1]+.42)
+            # Avoid stair ceiling voids.
+            if not any(box(*duct).intersects(Polygon(hole)) for hole in recipe.get("ceiling_voids",[])):
+                rect(n+" exposed supply duct",duct,z+h-.28,z+h-.06,"Duct")
+                for i in range(1,max(2,int((duct[2]-duct[0])/2))):
+                    xx=duct[0]+(duct[2]-duct[0])*i/max(2,int((duct[2]-duct[0])/2))
+                    rect(n+" duct collar",(xx-.015,duct[1]-.01,xx+.015,duct[3]+.01),z+h-.29,z+h-.28,"Frame")
+            r=(r[0],r[1]+.58,r[2],r[3])
         regions=[r]
         for hole in recipe.get("ceiling_voids",[]):
             regions=[s for q in regions for s in subtract_rect(q,Polygon(hole).bounds)]
@@ -122,8 +158,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
                 cx,cy,cz=bay["center"]
                 if not bay["service"]:
                     rect(n+" recessed luminaire",(cx-.30,cy-.05,cx+.30,cy+.05),cz-.012,cz,"Light")
-            # Shallow service duct over grille, hidden in the ceiling zone;
-            # use the backing void below panel only, do not invade structure.
+
     # Stair components are authored once by the lower level, with the opening
     # derived from their run and upper landing in build_multilevel.
     for s in recipe.get("stairs",[]):
@@ -139,6 +174,14 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             for i in range(0,count,3):
                 xx=x+(i+.5)*going; zz=z+(i+1)*riser
                 rect(s["name"]+" post",(xx-.025,side-.025,xx+.025,side+.025),zz,zz+.95,"Frame","guard")
+            start=np.array([x+going*.5,side,z+riser+.97]);end=np.array([x+run-going*.5,side,z+rise+.97])
+            d=end-start
+            mesh=tm.creation.box(extents=[np.linalg.norm(d),.055,.055])
+            matrix=tm.geometry.align_vectors([1,0,0],d)
+            matrix[:3,3]=(start+end)/2
+            mesh.apply_transform(matrix)
+            serial+=1
+            B.add(f"{s['name']} handrail {serial:04}","IfcBuildingElementProxy",None,0,0,z,"guard","Frame",meshes=[mesh])
     for r in recipe.get("guards",[]):
         e=LineString(r)
         # Closed low curb and glass guarding on exposed slab boundary.

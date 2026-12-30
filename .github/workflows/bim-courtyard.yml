@@ -1,0 +1,51 @@
+name: Multi-level BIM courtyard review
+on:
+  push:
+    paths:
+      - 'specialists/bim/**'
+      - 'agentmesh/architectural_detail.py'
+      - '.github/workflows/bim-courtyard.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  courtyard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r specialists/bim/requirements.txt
+      - name: Provision pinned Homemaker
+        run: python am.py specialists setup bim bim-upstream --fetch
+      - uses: actions/cache@v4
+        with:
+          path: blender-4.5.17-linux-x64
+          key: blender-official-linux-x64-4.5.17
+      - name: Obtain Blender
+        run: |
+          if [ ! -x blender-4.5.17-linux-x64/blender ]; then
+            curl -fsSLO https://download.blender.org/release/Blender4.5/blender-4.5.17.sha256
+            curl -fsSLO https://download.blender.org/release/Blender4.5/blender-4.5.17-linux-x64.tar.xz
+            grep 'blender-4.5.17-linux-x64.tar.xz' blender-4.5.17.sha256 | sha256sum -c -
+            tar xf blender-4.5.17-linux-x64.tar.xz
+          fi
+      - name: Build existing single-storey regression
+        run: python am.py bim specialists/bim/examples/two_rooms.json single-output --homemaker bim-upstream/homemaker-addon
+      - name: Build actual multi-level building
+        run: python am.py bim specialists/bim/examples/courtyard.json courtyard-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
+      - name: Audit native mesh and render
+        run: "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- courtyard-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: courtyard-building
+          path: |
+            courtyard-output/building.blend
+            courtyard-output/building.ifc
+            courtyard-output/validation.json
+            courtyard-output/topology.json
+            courtyard-output/resolved_recipe.json
+            courtyard-output/*.jpg
