@@ -57,7 +57,6 @@ def prepare(recipe,levels,polygons,floor_void,ceiling_void):
             # An interstorey crossing has a constant square sleeve section.
             lo,hi=sorted((a[2],b[2]))
             for j in range(1,len(zs)):
-                if not lo<tops[j-1] and hi>zs[j]:continue
                 if lo>=tops[j-1] or hi<=zs[j]:continue
                 if lo>tops[j-1]-.10 or hi<zs[j]+.10:
                     raise ValueError(name+": riser terminates in slab")
@@ -168,9 +167,8 @@ def receive(B,recipe,indoor,z,h,overhead):
             if not any(p.buffer(-recipe["wall_thickness"]/2-.06).covers(g) for p in indoor.values()):continue
             if g.intersection(union([overhead,voids])).area>1e-7:continue
             if any(g.intersects(q) and not q.buffer(-.06).covers(g) for q in zones):continue
-            if any(min(datum,hi)-max(lo-.025,l)>1e-7 and
-                   (bar.intersection(p).area>1e-7 if l<lo else False or
-                    any(rod.intersection(p).area>1e-7 for rod in rods))
+            if any((min(lo,hi)-max(lo-.025,l)>1e-7 and bar.intersection(p).area>1e-7) or
+                   (min(datum,hi)-max(lo,l)>1e-7 and any(rod.intersection(p).area>1e-7 for rod in rods))
                    for _,p,l,hi in occupied):continue
             supports+=1
             emit(edge["name"]+f" network hanger {supports}","IfcMember",bar,lo-.025,lo,"ServiceSupport","service")

@@ -154,7 +154,7 @@ class DetailTest(unittest.TestCase):
         result=solve(spec,[3.5,4])
         self.assertEqual(result["junctions"],1)
         self.assertEqual(result["risers"],1)
-        row=next(q for q in result["sections"] if q["lo"]<3<q["hi"])
+        row=next(q for q in result["sections"] if q["lo"]<3.01<q["hi"])
         self.assertTrue(row["inner"].covers(Point(2,0)))
         self.assertFalse(row["shell"].covers(Point(2,0)))
         self.assertTrue(row["inner"].covers(Point(2,1)))
