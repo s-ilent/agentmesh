@@ -1,0 +1,29 @@
+import math,unittest
+from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame
+
+class DetailTest(unittest.TestCase):
+    def test_balanced_grid_and_aperture(self):
+        grid=list(clipping_grid((0,0,4.17,2.84),(.6,.6),reveal=.004,openings=((1.2,0,2.3,2.1),)))
+        self.assertTrue(grid)
+        for a,b,c,d in grid:
+            self.assertGreater(c,a);self.assertGreater(d,b)
+            self.assertTrue(c<=1.2 or a>=2.3 or b>=2.1)
+        self.assertEqual(fit_courses(0,.48,.15),(0.,.16,.32,.48))
+        self.assertAlmostEqual(fitted_tile_coordinate(.48,0,.48,.15),3)
+    def test_bays(self):
+        p,b=ceiling_bays((0,0,8.59,2.18),5.10,count=(6,1),services=((1,0),(4,0)))
+        self.assertEqual(len(b),6)
+        self.assertEqual(sum(x['service'] for x in b),2)
+        self.assertTrue(all(0<=q.bounds[0]<q.bounds[3]<=8.59+1e-8 and
+                            0<=q.bounds[1]<q.bounds[4]<=2.18+1e-8 and
+                            4.9-1e-8<=q.bounds[2]<q.bounds[5]<=5.10+1e-8 for q in p))
+        self.assertTrue(all(q.bounds[5]==5.10 for q in p if q.role=='beam'))
+        # Positive-volume overlaps are prohibited, including beam junctions.
+        for i,a in enumerate(p):
+            for c in p[:i]:
+                self.assertFalse(all(min(a.bounds[k+3],c.bounds[k+3])-max(a.bounds[k],c.bounds[k])>1e-8 for k in range(3)),(a,c))
+    def test_frames_keep_clear(self):
+        for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
+            self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)
+
+if __name__=='__main__':unittest.main()

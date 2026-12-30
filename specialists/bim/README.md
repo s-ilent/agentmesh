@@ -68,3 +68,37 @@ open terraces. Multi-storey stairwells, sloping roofs, curved walls, glazed
 door/window assemblies, automatic fitout migration and runtime collision
 are not implemented. The report qualifies the shell, not the complete
 furnished scene. Output belongs in the consuming project, not this repo.
+
+## Architectural finish-detail layouts
+
+After the IFC foundation has resolved clear bounds and opening ownership, use
+`agentmesh.architectural_detail` to schedule nonstructural finishes. This is a
+small, dependency-free metric adapter for the existing construction and trim
+APIs, not a new room-layout/boolean/BIM stack.
+
+- `fit_courses` and `clipping_grid` balance panel/ceramic courses over the
+  actual opening-free span, preserve a reveal, and cut around explicit voids.
+  Apply the resulting rectangles with the existing construction box/profile
+  APIs; sweep skirting over the clipped continuous wall chains with the
+  project's trim/profile tools. `fitted_tile_coordinate` gives integer tile
+  count at real corners, including repeated texture atlases.
+- `ceiling_bays` schedules boxed longitudinal rails, butt-ended cross rails,
+  shallow acoustic/infill panels, closed reveal backing, and optional recessed
+  metal service grilles. It accepts a real covered rectangle and a measured
+  support underside datum. Each bay reports its mounting centre. Reuse existing
+  qualified fixture receivers on these centres; keep service bays clear of
+  lights. A vent grille is integrated architectural detail, not a separately
+  qualified HVAC prop or a physical airflow design.
+- `jamb_frame` schedules clear-span exterior jambs/head, optional sill or
+  threshold, and explicit glazing mullions. No accidental mullions in doors.
+
+Each Piece provides `bounds`, `center`, `size` and a material/role key. The
+consumer keeps separate finish collections, real material assets and lighting;
+never replace structural slabs, IFC openings, or circulation with these parts.
+For an irregular footprint, partition the resolved supported area into explicit
+nonoverlapping rectangles first. Arbitrary curved walls, HVAC engineering,
+structural sizing, and full-world placement validation are outside this recipe.
+
+Run `python -m unittest discover -s specialists/bim -p test_architectural_detail.py`
+for the focused panel/beam/frame layout regression. Geometry rendering and
+fixture qualification belong in the consuming project.

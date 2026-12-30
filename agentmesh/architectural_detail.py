@@ -1,0 +1,135 @@
+"""Metric finish-layout recipes on explicit clear BIM spans.
+
+These are non-structural detail schedules, not a replacement spatial model.
+The calling project retains its existing wall/slab ownership, material and
+fixture tools. Coordinates are metres, Z-up; boxes have disjoint butt joints.
+"""
+from dataclasses import dataclass
+from math import ceil, isfinite
+
+@dataclass(frozen=True)
+class Piece:
+    name: str
+    bounds: tuple
+    role: str
+    @property
+    def center(self):
+        return tuple((self.bounds[i]+self.bounds[i+3])/2 for i in range(3))
+    @property
+    def size(self):
+        return tuple(self.bounds[i+3]-self.bounds[i] for i in range(3))
+
+def piece(name, bounds, role):
+    if len(bounds)!=6 or not all(isfinite(x) for x in bounds) or any(bounds[i+3]<=bounds[i] for i in range(3)):
+        raise ValueError(f'{name}: invalid metric box {bounds}')
+    return Piece(name,tuple(bounds),role)
+
+def fit_courses(start,end,pitch,*,count=None):
+    """Balance nominal pitch across the actual span, with no thin end cuts."""
+    if not all(isfinite(x) for x in (start,end,pitch)) or end<=start or pitch<=0:
+        raise ValueError('Invalid span or nominal pitch')
+    n=max(1,round((end-start)/pitch)) if count is None else count
+    if isinstance(n,bool) or not isinstance(n,int) or n<=0:
+        raise ValueError('Positive integral course count required')
+    return tuple(start+(end-start)*i/n for i in range(n+1))
+
+def clipping_grid(rect,pitch,*,reveal=0.,openings=()):
+    """Planar panel schedule; split true apertures, nothing spans their void.
+
+    rect and openings: (u0,v0,u1,v1). Use with metric UVs or panel solids.
+    Skirting follows the same clipped wall runs via the consuming trim sweep.
+    """
+    x,y,X,Y=rect;u=fit_courses(x,X,pitch[0]);v=fit_courses(y,Y,pitch[1])
+    if reveal<0 or reveal>=min(u[1]-u[0],v[1]-v[0]):raise ValueError('Invalid panel reveal')
+    for a,b in zip(u,u[1:]):
+        for c,d in zip(v,v[1:]):
+            parts=[(a+reveal/2,c+reveal/2,b-reveal/2,d-reveal/2)]
+            for q in openings:
+                next_parts=[]
+                for r in parts:next_parts.extend(subtract_rect(r,q))
+                parts=next_parts
+            yield from parts
+
+def subtract_rect(rect,cut):
+    a,b,c,d=rect; e,f,g,h=cut
+    l,r=max(a,e),min(c,g); t,u=max(b,f),min(d,h)
+    if r<=l or u<=t:return [rect]
+    return [q for q in [(a,b,l,d),(r,b,c,d),(l,b,r,t),(l,u,r,d)]
+            if q[2]-q[0]>1e-8 and q[3]-q[1]>1e-8]
+
+def jamb_frame(span,sill,head,width,*,head_height=None,threshold=False,mullions=()):
+    """Face rectangles outside a declared clear opening, disjoint butt joints.
+
+    Mullions are explicit glazing divisions (never silently added to doors).
+    """
+    a,b=span
+    head_height=width if head_height is None else head_height
+    if b<=a or head<=sill or width<=0 or head_height<=0:raise ValueError('Invalid opening')
+    out=[('jamb',(a-width,sill,a,head)),('jamb',(b,sill,b+width,head)),
+         ('head',(a-width,head,b+width,head+head_height))]
+    if threshold:out.append(('threshold',(a-width,sill-width,b+width,sill)))
+    for x in sorted(mullions):
+        if not a<x-width/2<x+width/2<b:raise ValueError('Mullion outside clear glazing')
+        out.append(('mullion',(x-width/2,sill,x+width/2,head)))
+    return out
+
+def ceiling_bays(rect, top, *, pitch=(1.5,1.4), count=None, beam_width=.14,
+                 depth=.20,recess=.075,reveal=.008,panel_depth=.025,
+                 services=()):
+    """Shallow clad ceiling bays below a real soffit, not an open coffer grid.
+
+    rect is the actual covered XY rectangle. top is support undersurface.
+    The paired fascia/cross rails meet with disjoint ends. Infill panels sit
+    behind the lower beam datum by recess. Selected service bays receive a
+    closed shallow recess, framed grille and slats; no hidden open void.
+    Fixture placement is a separate existing receiver at each Bay center
+    and mounting plane. Do not put a light in a service bay.
+    """
+    x,y,X,Y=rect
+    n,m=count or (None,None)
+    us=fit_courses(x,X,pitch[0],count=n);vs=fit_courses(y,Y,pitch[1],count=m)
+    if not (0<recess<depth and 0<panel_depth<=depth-recess and 0<reveal<beam_width/3):
+        raise ValueError('Invalid shallow ceiling section')
+    if min(us[1]-us[0],vs[1]-vs[0])<=2*beam_width:raise ValueError('Beam consumes bay')
+    bottom=top-depth; inset=bottom+recess
+    services=set(map(tuple,services));out=[];bays=[]
+    def slab(name,r,lo,hi,role):
+        out.append(piece(name,(r[0],r[1],lo,r[2],r[3],hi),role))
+    rails=[(x,x+beam_width)]+[(u-beam_width/2,u+beam_width/2) for u in us[1:-1]]+[(X-beam_width,X)]
+    cross=[(y,y+beam_width)]+[(v-beam_width/2,v+beam_width/2) for v in vs[1:-1]]+[(Y-beam_width,Y)]
+    for a,b in rails:slab('clad longitudinal rail',(a,y,b,Y),bottom,top,'beam')
+    for j,(a,b) in enumerate(zip(rails,rails[1:])):
+        for c,d in cross:slab('butt-ended transverse rail',(a[1],c,b[0],d),bottom,top,'beam')
+        for k,(c,d) in enumerate(zip(cross,cross[1:])):
+            # Backing closes the entire bay including reveals, with butt joints
+            # at beam sides (no overlapping hidden volumes or coplanar faces).
+            slab('reveal backing',(a[1],c[1],b[0],d[0]),inset+panel_depth,top,'backing')
+            region=(a[1]+reveal,c[1]+reveal,b[0]-reveal,d[0]-reveal)
+            l,t,r,u=region;cx=(l+r)/2;cy=(t+u)/2
+            service=(j,k) in services
+            bays.append({'index':(j,k),'rect':region,'center':(cx,cy,inset),'service':service})
+            if not service:
+                slab('acoustic infill',region,inset,inset+panel_depth,'panel');continue
+            w=min(.54,(r-l)*.70);h=min(.30,(u-t)*.65)
+            aperture=(cx-w/2,cy-h/2,cx+w/2,cy+h/2)
+            for q in subtract_rect(region,aperture):
+                slab('service surround',q,inset,inset+panel_depth,'panel')
+            border=min(.018,w/8,h/8);A,B,C,D=aperture
+            # Frame lies against panel; blade recess is shallow with back plate.
+            for q in ((A,B,A+border,D),(C-border,B,C,D),
+                      (A+border,B,C-border,B+border),(A+border,D-border,C-border,D)):
+                slab('vent perimeter',q,inset-.004,inset+panel_depth,'metal')
+            slab('vent recessed back plate',(A+border,B+border,C-border,D-border),
+                 inset+panel_depth-.004,inset+panel_depth,'backing')
+            rows=max(3,round((h-2*border)/.032));step=(h-2*border)/rows
+            for i in range(rows):
+                yy=B+border+(i+.5)*step
+                slab('vent blade',(A+border,yy-step*.25,C-border,yy+step*.25),
+                     inset+.008,inset+.014,'metal')
+    if services!={b['index'] for b in bays if b['service']}:raise ValueError('Service bay outside ceiling')
+    return out,bays
+
+def fitted_tile_coordinate(value,start,end,pitch,phase=0):
+    """Use whole courses to meet real wall/column corners on a grout line."""
+    courses=fit_courses(start,end,pitch)
+    return phase+(value-start)/(end-start)*(len(courses)-1)
