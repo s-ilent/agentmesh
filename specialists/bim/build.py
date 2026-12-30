@@ -1,5 +1,5 @@
 """Build a shared-boundary architectural foundation from a metric cell recipe."""
-import argparse, json, subprocess, sys
+import argparse, json, subprocess, sys, uuid
 from pathlib import Path
 import numpy as np
 import shapely as sh
@@ -57,6 +57,8 @@ class Building:
             aggregate.assign_object(f,products=[s],relating_object=b)
             self.storeys[z]=s
         self.products={}
+        self.name=name
+        self.identities={}
         self.space_ids={}
         self.materials={}
     def add(self,name,cls,g,z0,z1,level,kind,mat=None, container=True, meshes=None):
@@ -64,6 +66,9 @@ class Building:
         if not meshes:return None
         f=self.file
         obj=root.create_entity(f,ifc_class=cls,name=name)
+        key=f"{level:g}/{cls}/{name}"
+        self.identities[key]=self.identities.get(key,0)+1
+        obj.GlobalId=ifcopenshell.guid.compress(uuid.uuid5(uuid.NAMESPACE_URL,"agentmesh/bim/"+self.name+"/"+key+"/"+str(self.identities[key])).hex)
         joined=tm.util.concatenate(meshes)
         rep=geometry.add_mesh_representation(f,self.body,
                 vertices=[joined.vertices.tolist()],

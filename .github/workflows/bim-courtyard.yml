@@ -36,6 +36,8 @@ jobs:
         run: python am.py bim specialists/bim/examples/two_rooms.json single-output --homemaker bim-upstream/homemaker-addon
       - name: Build actual multi-level building
         run: python am.py bim specialists/bim/examples/courtyard.json courtyard-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
+      - name: Audit actual prismatic mesh intersections
+        run: python specialists/bim/audit_assembly.py courtyard-output
       - name: Audit native mesh and render
         run: |
           "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- courtyard-output
@@ -47,6 +49,7 @@ jobs:
             courtyard-output/building.blend
             courtyard-output/building.ifc
             courtyard-output/validation.json
+            courtyard-output/intersections.json
             courtyard-output/topology.json
             courtyard-output/resolved_recipe.json
             courtyard-output/*.jpg

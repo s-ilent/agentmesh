@@ -14,8 +14,9 @@ colors={"Concrete":(.50,.52,.53,1),"Floor":(.54,.51,.43,1),
         "Inset":(.16,.24,.25,1),"Frame":(.055,.075,.085,1),
         "Glass":(.80,.94,.97,1),"CeilingBeam":(.26,.31,.33,1),
         "Duct":(.47,.50,.54,1),"Light":(.95,.91,.78,1)}
+multilevel="levels" in json.loads((out/"validation.json").read_text())
 for record in records:
-    role=record["kind"] if "levels" not in json.loads((out/"validation.json").read_text()) else f"{record['level']:g} m | {record['kind']}"
+    role=record["kind"] if not multilevel else f"{record['level']:g} m | {record['kind']}"
     if role not in collections:
         col=bpy.data.collections.new(role.title());scene.collection.children.link(col);collections[role]=col
     mesh=bpy.data.meshes.new(record["name"])

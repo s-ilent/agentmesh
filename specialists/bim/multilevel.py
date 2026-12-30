@@ -72,11 +72,12 @@ def aperture_layout(level):
 
 def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
     t=recipe["wall_thickness"]
-    serial=0
+    counts={}
+    def identity(name):
+        counts[name]=counts.get(name,0)+1
+        return f'{name} {counts[name]:03}'
     def add(name,g,lo,hi,mat,kind="detail"):
-        nonlocal serial
-        serial+=1
-        return B.add(f"{name} {serial:04}", "IfcBuildingElementProxy",g,lo,hi,z,kind,mat)
+        return B.add(identity(name), "IfcBuildingElementProxy",g,lo,hi,z,kind,mat)
     def rect(name,r,lo,hi,mat,kind="detail"):
         return add(name,box(*r),lo,hi,mat,kind)
     for a in recipe["apertures"]:
@@ -180,8 +181,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             matrix=tm.geometry.align_vectors([1,0,0],d)
             matrix[:3,3]=(start+end)/2
             mesh.apply_transform(matrix)
-            serial+=1
-            B.add(f"{s['name']} handrail {serial:04}","IfcBuildingElementProxy",None,0,0,z,"guard","Frame",meshes=[mesh])
+            B.add(identity(s["name"]+" handrail"),"IfcBuildingElementProxy",None,0,0,z,"guard","Frame",meshes=[mesh])
     for r in recipe.get("guards",[]):
         e=LineString(r)
         # Closed low curb and glass guarding on exposed slab boundary.
@@ -238,8 +238,8 @@ def build_multilevel(recipe,out,homemaker):
                 if r.get("outdoor"):
                     for e in lines(polygons[i][r["name"]].boundary.intersection(footprint.boundary)):
                         # Shorten end points so cap joins don't clash.
-                        if e.length>.3:
-                            l.setdefault("guards",[]).append([list(e.interpolate(.06).coords[0]),list(e.interpolate(e.length-.06).coords[0])])
+                        if e.length>.5:
+                            l.setdefault("guards",[]).append([list(e.interpolate(.18).coords[0]),list(e.interpolate(e.length-.18).coords[0])])
         omit=Polygon()
         if i+1<len(levels):
             up=levels[i+1];p=polygons[i+1]
