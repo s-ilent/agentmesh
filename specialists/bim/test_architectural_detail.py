@@ -1,5 +1,5 @@
 import math,unittest
-from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame
+from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame,switchback_layout,glazing_grid
 
 class DetailTest(unittest.TestCase):
     def test_balanced_grid_and_aperture(self):
@@ -32,6 +32,23 @@ class DetailTest(unittest.TestCase):
         self.assertAlmostEqual(math.dist(a,b),5.6)
         self.assertAlmostEqual(math.dist(a,c),1.5)
         self.assertAlmostEqual(sum((v-u)*(w-u) for u,v,w in zip(a,b,c)),0)
+    def test_switchback_and_glazing(self):
+        plan=switchback_layout(StairFrame((2,3),90),2.8,1.45,3.55,gap=.28)
+        lower,upper=plan["flights"]
+        self.assertEqual(lower["steps"],10)
+        self.assertAlmostEqual(upper["rise"]+upper["base_offset"],3.55)
+        self.assertAlmostEqual(upper["origin"][0],2-3.18)
+        self.assertAlmostEqual(upper["origin"][1],5.8)
+        self.assertEqual(upper["heading_deg"],270)
+        grid=glazing_grid(4.5,.27,2.91,.055,1.25,transoms=[.7],opaque_base=True)
+        self.assertEqual(sum(role=="spandrel" for role,_ in grid),4)
+        self.assertEqual(sum(role=="pane" for role,_ in grid),4)
+        for i,(_,a) in enumerate(grid):
+            for _,b in grid[:i]:
+                self.assertFalse(min(a[2],b[2])-max(a[0],b[0])>1e-8 and
+                                 min(a[3],b[3])-max(a[1],b[1])>1e-8)
+        with self.assertRaises(ValueError):
+            switchback_layout(StairFrame((0,0)),1.5,1.45,3.55)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

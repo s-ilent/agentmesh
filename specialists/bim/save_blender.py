@@ -11,7 +11,7 @@ collections={}
 materials={}
 colors={"Concrete":(.50,.52,.53,1),"Floor":(.54,.51,.43,1),
         "Ceiling":(.78,.78,.74,1),"Wall":(.79,.75,.68,1),
-        "Inset":(.16,.24,.25,1),"Frame":(.055,.075,.085,1),
+        "Inset":(.16,.24,.25,1),"Frame":(.055,.075,.085,1),"Spandrel":(.21,.32,.35,1),
         "Glass":(.80,.94,.97,1),"CeilingBeam":(.26,.31,.33,1),
         "Duct":(.47,.50,.54,1),"Light":(.95,.91,.78,1)}
 multilevel="levels" in json.loads((out/"validation.json").read_text())

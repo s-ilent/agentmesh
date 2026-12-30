@@ -37,16 +37,23 @@ for l in levels:
     for s in l.get("stairs",[]):
         frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
         going=s["run"]/s["steps"];riser=s["rise"]/s["steps"]
+        base=z+s.get("base_offset",0.)
         for i in range(s["steps"]):
             for f in (.2,.5,.8):
-                p=Vector((*frame.xy((i+.5)*going,f*s["width"]),z+(i+1)*riser+.015))
+                p=Vector((*frame.xy((i+.5)*going,f*s["width"]),base+(i+1)*riser+.015))
                 hit=tree.ray_cast(p,Vector((0,0,-1)),.03)
                 if hit[0] is None:raise ValueError("missing stair tread "+str(tuple(p)))
                 free(p,(0,0,1),2.05,"stair headroom")
         # actual upper landing support
-        p=Vector((*frame.xy(s["run"]+.55,s["width"]*.5),z+s["rise"]+.02))
+        p=Vector((*frame.xy(s["run"]+.55,s["width"]*.5),base+s["rise"]+.02))
         if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:raise ValueError("missing landing")
         free(p,(0,0,1),2.05,"landing headroom")
+    for landing in l.get("stair_landings",[]):
+        for xy in landing["samples"]:
+            p=Vector((*xy,z+landing["base_offset"]+.02))
+            if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
+                raise ValueError("missing intermediate landing "+str(tuple(p)))
+            free(p,(0,0,1),2.05,landing["name"]+" turn headroom")
 # Verify all native horizontal finish UV coordinates against world XY.
 uv_checks=0
 for o in scene.objects:
@@ -90,7 +97,19 @@ def render(name,eye,target,lens):
 render("exterior",(34,-25,19),(10,8,3),43)
 render("courtyard",(8,8,1.65),(17,13,3.5),20)
 render("interior",(13.5,3.65,1.65),(3.5,2.1,2),22)
-render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
+stairs=[s for l in levels for s in l.get("stairs",[])]
+if stairs:
+    s=stairs[0];frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
+    base=s["from"]+s.get("base_offset",0.)
+    render("stair",(*frame.xy(-1.05,s["width"]*.5),base+1.55),
+           (*frame.xy(s["run"]*.8,s["width"]*.5),base+s["rise"]*.85+1.1),20)
+    if s.get("layout")=="switchback":
+        upper=stairs[1];frame=StairFrame(tuple(upper["origin"]),upper["heading_deg"])
+        top=upper["from"]+upper["base_offset"]+upper["rise"]
+        render("switchback",(*frame.xy(upper["run"]+1.,upper["width"]*.5),top+1.55),
+               (*frame.xy(upper["run"]*.2,upper["width"]*.5),top-.85),22)
+else:
+    render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
 render("terrace",(19,8,5.20),(8,9,4.7),24)
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 

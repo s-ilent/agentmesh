@@ -1,0 +1,299 @@
+{
+  "name": "Courtyard glass pavilion - switchback and transom facade",
+  "clear_height": 3.25,
+  "wall_thickness": 0.24,
+  "wall_finish": 0.015,
+  "floor_finish": 0.035,
+  "slab_depth": 0.28,
+  "ceiling_finish": 0.02,
+  "roof_depth": 0.3,
+  "levels": [
+    {
+      "elevation": 0,
+      "rooms": [
+        {
+          "name": "South gallery",
+          "vertices": [
+            [
+              1,
+              0
+            ],
+            [
+              20,
+              0
+            ],
+            [
+              20,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "name": "West hall",
+          "vertices": [
+            [
+              0,
+              5
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              0,
+              11
+            ]
+          ]
+        },
+        {
+          "name": "North gallery",
+          "vertices": [
+            [
+              0,
+              11
+            ],
+            [
+              20,
+              11
+            ],
+            [
+              20,
+              15
+            ],
+            [
+              19,
+              16
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        {
+          "name": "East hall",
+          "vertices": [
+            [
+              13,
+              5
+            ],
+            [
+              20,
+              5
+            ],
+            [
+              20,
+              11
+            ],
+            [
+              13,
+              11
+            ]
+          ]
+        },
+        {
+          "name": "Courtyard",
+          "outdoor": true,
+          "vertices": [
+            [
+              7,
+              5
+            ],
+            [
+              13,
+              5
+            ],
+            [
+              13,
+              11
+            ],
+            [
+              7,
+              11
+            ]
+          ]
+        }
+      ],
+      "apertures": [
+        {
+          "name": "Main entrance",
+          "rooms": [
+            "South gallery",
+            "exterior"
+          ],
+          "segment": [
+            [
+              10,
+              0
+            ],
+            [
+              12,
+              0
+            ]
+          ],
+          "head": 2.4
+        }
+      ],
+      "floor_insets": [
+        [
+          [
+            8.4,
+            1.2
+          ],
+          [
+            12,
+            1.2
+          ],
+          [
+            12,
+            4.2
+          ],
+          [
+            8.4,
+            4.2
+          ]
+        ]
+      ]
+    },
+    {
+      "elevation": 3.55,
+      "rooms": [
+        {
+          "name": "South upper",
+          "vertices": [
+            [
+              1,
+              0
+            ],
+            [
+              20,
+              0
+            ],
+            [
+              20,
+              5
+            ],
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "name": "West upper",
+          "vertices": [
+            [
+              0,
+              5
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              0,
+              11
+            ]
+          ]
+        },
+        {
+          "name": "North upper",
+          "vertices": [
+            [
+              0,
+              11
+            ],
+            [
+              20,
+              11
+            ],
+            [
+              20,
+              15
+            ],
+            [
+              19,
+              16
+            ],
+            [
+              0,
+              16
+            ]
+          ]
+        },
+        {
+          "name": "East terrace",
+          "outdoor": true,
+          "vertices": [
+            [
+              13,
+              5
+            ],
+            [
+              20,
+              5
+            ],
+            [
+              20,
+              11
+            ],
+            [
+              13,
+              11
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "stairs": [
+    {
+      "name": "Main stair",
+      "from": 0,
+      "to": 3.55,
+      "rooms": [
+        "South gallery",
+        "South upper"
+      ],
+      "origin": [
+        2.4,
+        0.82
+      ],
+      "width": 1.45,
+      "run": 2.8,
+      "layout": "switchback",
+      "gap": 0.28,
+      "landing_depth": 1.65
+    }
+  ],
+  "glazed_partitions": true,
+  "facade": {
+    "window_sill": 0.27,
+    "head_clearance": 0.34,
+    "mullion_pitch": 1.25,
+    "transoms": [
+      0.7
+    ],
+    "opaque_base": true
+  }
+}

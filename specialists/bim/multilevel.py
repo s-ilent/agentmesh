@@ -13,7 +13,7 @@ from shapely.affinity import affine_transform
 from build import Building, build, union, checked, pieces, cross_section, prism
 import trimesh as tm
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-from agentmesh.architectural_detail import ceiling_bays,jamb_frame,subtract_rect,StairFrame
+from agentmesh.architectural_detail import ceiling_bays,jamb_frame,subtract_rect,StairFrame,switchback_layout,glazing_grid
 
 def lines(g):
     for p in sh.get_parts(g):
@@ -26,9 +26,10 @@ def facade_dimensions(level):
     style=dict(window_sill=.32, head_clearance=.40, mullion_pitch=1.65,
                frame_width=.055, glass_depth=.025, frame_depth=.10)
     overrides=level.get("facade",{})
-    if set(overrides)-set(style):
-        raise ValueError("Unknown facade dimensions: "+str(sorted(set(overrides)-set(style))))
-    style.update(overrides)
+    special={"transoms","opaque_base"}
+    if set(overrides)-set(style)-special:
+        raise ValueError("Unknown facade dimensions: "+str(sorted(set(overrides)-set(style)-special)))
+    style.update({k:v for k,v in overrides.items() if k not in special})
     if not all(math.isfinite(v) and v>0 for v in style.values()):
         raise ValueError("Facade dimensions must be positive finite metres")
     f=style["frame_width"]
@@ -37,6 +38,10 @@ def facade_dimensions(level):
             or style["glass_depth"]>style["frame_depth"]
             or style["frame_depth"]>level["wall_thickness"]):
         raise ValueError("Facade section does not fit wall or glazing")
+    style["transoms"]=overrides.get("transoms",[])
+    style["opaque_base"]=overrides.get("opaque_base",False)
+    if not isinstance(style["transoms"],(tuple,list)) or not isinstance(style["opaque_base"],bool):
+        raise ValueError("Facade transoms must be a list and opaque_base a boolean")
     return style
 
 def aperture_layout(level):
@@ -136,16 +141,11 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             pull=affine_transform(box(-.125,l,-.10,r),[u,-v,v,u,x,y])
             add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
-            n=max(1,math.ceil(length/style["mullion_pitch"]))
-            if length/n<=2*w+.05 or hi-lo<=2*w+.05:
-                raise ValueError(a["name"]+": glazing too small for selected frame")
-            div=[length*i/n for i in range(n+1)]
-            for role,r in jamb_frame((w,length-w),lo+w,hi-w,w,threshold=True,mullions=div[1:-1]):
-                framed(a["name"]+" "+role,r,style["frame_depth"],"Frame")
-            for i,(l,R) in enumerate(zip(div,div[1:])):
-                L=l+(w if i==0 else w/2)
-                U=R-(w if i==n-1 else w/2)
-                framed(a["name"]+" pane",(L,lo+w,U,hi-w),style["glass_depth"],"Glass")
+            for role,r in glazing_grid(length,lo,hi,w,style["mullion_pitch"],
+                                       transoms=style["transoms"],opaque_base=style["opaque_base"]):
+                mat={"pane":"Glass","spandrel":"Spandrel"}.get(role,"Frame")
+                depth=style["glass_depth"] if role in ("pane","spandrel") else style["frame_depth"]
+                framed(a["name"]+" "+role,r,depth,mat)
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
@@ -214,6 +214,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
         x,y=0.,0.
         width=s["width"]; run=s["run"]; rise=s["rise"]; count=s["steps"]
         going=run/count; riser=rise/count
+        base=z+s.get("base_offset",0.)
         c,si=frame.axes
         ox,oy=frame.origin
         world=np.array([[c,-si,0,ox],[si,c,0,oy],[0,0,1,0],[0,0,0,1]],dtype=float)
@@ -227,37 +228,45 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             matrix=np.array([[1,0,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]],dtype=float)
             mesh.apply_transform(world@matrix)
             B.add(identity(name),"IfcBuildingElementProxy",None,0,0,z,kind,mat,meshes=[mesh])
-        section=[(x,z)]
+        section=[(x,base)]
         for i in range(count):
-            top=z+(i+1)*riser-.025
+            top=base+(i+1)*riser-.025
             section.extend([(x+i*going,top),(x+(i+1)*going,top)])
-        section.extend([(x+run,z+rise-.34),(x+2*going,z)])
+        section.extend([(x+run,base+rise-.34),(x+2*going,base)])
         side_solid(s["name"]+" stepped waist",section,y,y+width,"Concrete","stair")
         for i in range(count):
-            top=z+(i+1)*riser
+            top=base+(i+1)*riser
             stair_rect(s["name"]+" tread finish",(x+i*going,y,x+(i+1)*going,y+width),top-.025,top,"Inset","stair")
         # Slim balustrade posts outside clear stair width.
         for side in (y-.035,y+width+.035):
             for i in range(0,count,3):
-                xx=x+(i+.5)*going; zz=z+(i+1)*riser
+                xx=x+(i+.5)*going; zz=base+(i+1)*riser
                 stair_rect(s["name"]+" post",(xx-.025,side-.025,xx+.025,side+.025),zz,zz+.95,"Frame","guard")
             # Glass infill sits outboard of the clear walking width, with
             # a sloped top and bottom. Posts and cap are independent parts.
             A=x+going*.5;C=x+run-going*.5
-            side_solid(s["name"]+" sloped balustrade",[(A,z+riser+.16),(C,z+rise+.16),(C,z+rise+.91),(A,z+riser+.91)],side-.012,side+.012,"Glass","guard")
-            start=np.array([A,side,z+riser+.97]);end=np.array([C,side,z+rise+.97])
+            side_solid(s["name"]+" sloped balustrade",[(A,base+riser+.16),(C,base+rise+.16),(C,base+rise+.91),(A,base+riser+.91)],side-.012,side+.012,"Glass","guard")
+            start=np.array([A,side,base+riser+.97]);end=np.array([C,side,base+rise+.97])
             d=end-start
             mesh=tm.creation.box(extents=[np.linalg.norm(d),.055,.055])
             matrix=tm.geometry.align_vectors([1,0,0],d)
             matrix[:3,3]=(start+end)/2
             mesh.apply_transform(world@matrix)
             B.add(identity(s["name"]+" handrail"),"IfcBuildingElementProxy",None,0,0,z,"guard","Frame",meshes=[mesh])
+    def guard(name,edge,top):
+        e=LineString(edge)
+        add(name+" curb",e.buffer(.055,cap_style="flat"),top,top+.12,"Concrete","guard")
+        add(name+" glass guard",e.buffer(.018,cap_style="flat"),top+.12,top+1.1,"Glass","guard")
+        add(name+" cap",e.buffer(.035,cap_style="flat"),top+1.1,top+1.14,"Frame","guard")
+    for landing in recipe.get("stair_landings",[]):
+        g=Polygon(landing["polygon"])
+        top=z+landing["base_offset"]
+        add(landing["name"]+" support",g,top-.20,top-.025,"Concrete","stair")
+        add(landing["name"]+" finish",g,top-.025,top,"Inset","stair")
+        for edge in landing["guards"]:
+            guard(landing["name"]+" guard",edge,top)
     for r in recipe.get("guards",[]):
-        e=LineString(r)
-        # Closed low curb and glass guarding on exposed slab boundary.
-        add("Terrace curb",e.buffer(.055,cap_style="flat"),z,z+.12,"Concrete","guard")
-        add("Terrace glass guard",e.buffer(.018,cap_style="flat"),z+.12,z+1.1,"Glass","guard")
-        add("Terrace cap",e.buffer(.035,cap_style="flat"),z+1.1,z+1.14,"Frame","guard")
+        guard("Terrace",r,z)
 
 def build_multilevel(recipe,out,homemaker):
     out.mkdir(parents=True,exist_ok=True)
@@ -287,14 +296,37 @@ def build_multilevel(recipe,out,homemaker):
         i=zs.index(s["from"]);j=zs.index(s["to"])
         if j!=i+1:raise ValueError("Stairs must connect adjacent elevations")
         s["rise"]=zs[j]-zs[i]
-        s["steps"]=math.ceil(s["rise"]/.18)
-        if s["run"]/s["steps"]<.25 or s["width"]<1.1:raise ValueError("Stair tread/width insufficient")
         frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
         run=s["run"];width=s["width"]
+        if not all(math.isfinite(v) for v in (run,width,s["rise"])) or min(run,width,s["rise"])<=0:
+            raise ValueError("Invalid stair dimensions")
         def footprint(rect):
             return sh.set_precision(affine_transform(box(*rect),frame.affine),1e-7)
-        hole=footprint((-.10,-.09,run,width+.09))
-        clearance=footprint((-.15,-.12,run+1.1,width+.12))
+        def edges(local):
+            return [[frame.xy(*a),frame.xy(*b)] for a,b in local]
+        kind=s.get("layout","straight")
+        if kind=="switchback":
+            plan=switchback_layout(frame,run,width,s["rise"],
+                                   gap=s.get("gap",.24),landing_depth=s.get("landing_depth"))
+            hole=footprint(plan["hole"])
+            clearance=footprint(plan["clearance"])
+            flights=[dict(s,**flight,name=s["name"]+f" flight {n+1}") for n,flight in enumerate(plan["flights"])]
+            landing=dict(name=s["name"]+" intermediate landing",
+                         polygon=list(footprint(plan["landing"]).exterior.coords),
+                         base_offset=s["rise"]/2,guards=edges(plan["landing_guards"]),
+                         samples=[frame.xy(*p) for p in plan["turn_samples"]])
+            guards=edges(plan["upper_guards"])
+        elif kind=="straight":
+            s["steps"]=math.ceil(s["rise"]/.18)
+            if run/s["steps"]<.25 or width<1.1:raise ValueError("Stair tread/width insufficient")
+            hole=footprint((-.10,-.09,run,width+.09))
+            clearance=footprint((-.15,-.12,run+1.1,width+.12))
+            flights=[s];landing=None
+            guards=edges([((-.1,-.09),(run,-.09)),
+                          ((-.1,width+.09),(run,width+.09)),
+                          ((-.1,-.09),(-.1,width+.09))])
+        else:
+            raise ValueError("Unknown stair layout: "+str(kind))
         for k in (i,j):
             p=polygons[k][s["rooms"][k-i]].buffer(-levels[k]["wall_thickness"]/2)
             if not p.covers(clearance):
@@ -302,11 +334,9 @@ def build_multilevel(recipe,out,homemaker):
         if hole.intersection(floor_void[j]).area>1e-7 or hole.intersection(ceiling_void[i]).area>1e-7:
             raise ValueError(s["name"]+": stair opening overlaps another flight")
         floor_void[j]=union([floor_void[j],hole]);ceiling_void[i]=union([ceiling_void[i],hole])
-        levels[i].setdefault("stairs",[]).append(s)
-        levels[j].setdefault("guards",[]).extend([
-            [frame.xy(-.1,-.09),frame.xy(run,-.09)],
-            [frame.xy(-.1,width+.09),frame.xy(run,width+.09)],
-            [frame.xy(-.1,-.09),frame.xy(-.1,width+.09)]])
+        levels[i].setdefault("stairs",[]).extend(flights)
+        if landing:levels[i].setdefault("stair_landings",[]).append(landing)
+        levels[j].setdefault("guards",[]).extend(guards)
     records=[];reports=[];topologies=[]
     for i,l in enumerate(levels):
         l["apertures"]=aperture_layout(l)

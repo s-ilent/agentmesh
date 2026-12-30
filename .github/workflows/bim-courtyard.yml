@@ -46,6 +46,11 @@ jobs:
       - name: Review oblique variant
         run: |
           "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- oblique-output
+      - name: Build switchback stair and transom facade
+        run: python am.py bim specialists/bim/examples/courtyard_switchback.json switchback-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
+      - name: Review switchback variant
+        run: |
+          "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- switchback-output
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -73,3 +78,16 @@ jobs:
             oblique-output/intersections.json
             oblique-output/resolved_recipe.json
             oblique-output/*.jpg
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: courtyard-switchback
+          path: |
+            switchback-output/building.blend
+            switchback-output/building-review.blend
+            switchback-output/building.ifc
+            switchback-output/validation.json
+            switchback-output/intersections.json
+            switchback-output/resolved_recipe.json
+            switchback-output/*.jpg

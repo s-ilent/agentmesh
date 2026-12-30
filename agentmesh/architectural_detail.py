@@ -163,3 +163,65 @@ class StairFrame:
         c,s=self.axes
         x,y=self.origin
         return (x+c*u-s*v,y+s*u+c*v)
+
+
+def switchback_layout(frame, run, width, rise, *, gap=.24, landing_depth=None):
+    """Resolve two opposed flights, turning platform and upper slab opening.
+
+    Run is the horizontal travel of EACH flight. Both flights have equal
+    risers; the intermediate platform is one half-storey above the base.
+    Rectangles and edge pairs are in the supplied frame's local XY.
+    """
+    landing_depth=width+.20 if landing_depth is None else landing_depth
+    if not all(isfinite(v) for v in (run,width,rise,gap,landing_depth)):
+        raise ValueError("Nonfinite switchback dimension")
+    count=ceil(rise/.36)
+    if rise<=0 or width<1.1 or gap<.18 or landing_depth<width+.12 or count<3 or run/count<.25:
+        raise ValueError("Switchback tread, width, gap or landing insufficient")
+    total=2*width+gap
+    return dict(
+        flights=[
+            dict(origin=frame.origin,heading_deg=frame.heading_deg,run=run,width=width,
+                 steps=count,rise=rise/2,base_offset=0.),
+            dict(origin=frame.xy(run,total),heading_deg=frame.heading_deg+180,
+                 run=run,width=width,steps=count,rise=rise/2,base_offset=rise/2)],
+        landing=(run,-.09,run+landing_depth,total+.09),
+        hole=(0.,-.09,run+landing_depth,total+.09),
+        clearance=(-1.15,-.18,run+landing_depth+.18,total+.18),
+        landing_guards=[((run+.08,-.045),(run+landing_depth-.045,-.045)),
+                        ((run+landing_depth-.045,-.045),(run+landing_depth-.045,total+.045)),
+                        ((run+landing_depth-.045,total+.045),(run+.08,total+.045))],
+        upper_guards=[((0.,-.09),(run+landing_depth,-.09)),
+                      ((run+landing_depth,-.09),(run+landing_depth,total+.09)),
+                      ((run+landing_depth,total+.09),(0.,total+.09)),
+                      ((0.,-.09),(0.,width+gap-.09))],
+        turn_samples=[(run+landing_depth/2,total*i/8) for i in range(1,8)])
+
+
+def glazing_grid(length,sill,head,width,pitch,*,transoms=(),opaque_base=False):
+    """Butt-jointed frame and panel rectangles in the aperture's own plane.
+
+    Transoms are distances above the sill, not world elevations. Opaque base
+    substitutes an infill panel below the first transom without changing the
+    structural opening. No overlapping frame intersections or hidden panes.
+    """
+    if not all(isfinite(v) for v in (length,sill,head,width,pitch,*transoms)) or min(length,width,pitch)<=0:
+        raise ValueError("Invalid glazing dimensions")
+    n=max(1,ceil(length/pitch))
+    div=[length*i/n for i in range(n+1)]
+    cuts=[sill+v for v in transoms]
+    if cuts!=sorted(set(cuts)) or (opaque_base and not cuts):
+        raise ValueError("Ordered unique transoms required for opaque base")
+    rows=[sill+width]+[v for c in cuts for v in (c-width/2,c+width/2)]+[head-width]
+    if length/n<=2*width+.05 or any(b-a<.05 for a,b in zip(rows[::2],rows[1::2])):
+        raise ValueError("Glazing panel too small")
+    out=jamb_frame((width,length-width),sill+width,head-width,width,
+                   threshold=True,mullions=div[1:-1])
+    for i,(a,b) in enumerate(zip(div,div[1:])):
+        left=a+(width if i==0 else width/2)
+        right=b-(width if i==n-1 else width/2)
+        for c in cuts:
+            out.append(("transom",(left,c-width/2,right,c+width/2)))
+        for j,(lo,hi) in enumerate(zip(rows[::2],rows[1::2])):
+            out.append(("spandrel" if opaque_base and j==0 else "pane",(left,lo,right,hi)))
+    return out

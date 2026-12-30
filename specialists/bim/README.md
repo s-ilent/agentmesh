@@ -67,7 +67,7 @@ separate, and validate furniture clearance in the finished scene.
 **Scope:** single-storey mode handles flat prism cells, constant thickness,
 planar slabs, explicitly declared apertures and open terraces. Multi-storey
 mode additionally supports straight stair flights, landings, glazing,
-partitions and guards. Sloping roofs, curved walls, switchback stairs,
+partitions and guards. Sloping roofs, curved walls,
 automatic fitout migration and runtime collision are not implemented.
 The report qualifies generated architecture, not a complete furnished scene.
 Output belongs in the consuming project, not this repo.
@@ -165,3 +165,26 @@ structural sizing, and full-world placement validation are outside this recipe.
 Run `python -m unittest discover -s specialists/bim -p test_architectural_detail.py`
 for the focused panel/beam/frame layout regression. Geometry rendering and
 fixture qualification belong in the consuming project.
+
+
+### Switchback stair and transom facade
+
+Set `layout: "switchback"` on a stair. The same origin and heading describe
+the first uphill flight; `run` is the travel of **each** flight, not the
+combined stair length. The receiver creates opposed flights with equal
+riser heights, a full-width intermediate turning platform, a shared slab
+opening, and edge guards leaving the upper exit open. Optional `gap`
+(default .24 m) separates the flights; `landing_depth` defaults to the
+clear width plus .20 m. Both room footprints must contain the whole stair
+and its approach. The actual native reviewer checks support and headroom
+along each flight and across the intermediate turn. The existing straight
+stair recipe is unchanged.
+
+Facade profiles can specify ordered `transoms` (metric heights above the
+glazing sill) and `opaque_base: true` to replace the lowest row with opaque
+spandrel panels. Mullions, transoms and pane edges are butt-joined using the
+same reusable `glazing_grid` detail API; glazing does not change the
+structural wall void.
+
+Build `examples/courtyard_switchback.json` using the courtyard command.
+The dedicated review workflow exercises all three building recipes.
