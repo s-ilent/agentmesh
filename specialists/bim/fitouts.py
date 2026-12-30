@@ -71,7 +71,7 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
             nonlocal count
             if hi-lo<.0001:return
             if meshes is not None:
-                B.add(name+" "+label,cls,None,0,0,z,"fitout",role,meshes=meshes);count+=1;return
+                B.add(name+" "+label,cls,None,0,0,z,"fitout_curved",role,meshes=meshes);count+=1;return
             for i,p in enumerate(pieces(g)):
                 B.add(name+" "+label+(f" piece {i+1}" if i else ""),cls,p,z+lo,z+hi,z,"fitout",role);count+=1
         def block(part,role,cls="IfcFurniture"):
@@ -140,14 +140,31 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
                 emit("mixer stem",world(box(cx-.015,tap_y-.015,cx+.015,tap_y+.015)),height+.018,height+.17,"CabinetHardware","IfcSanitaryTerminal")
                 emit("mixer spout",world(box(cx-.014,tap_y+.015,cx+.014,cy-.035)),height+.145,height+.17,"CabinetHardware","IfcSanitaryTerminal")
                 probe("counter",width*.15,depth*.5,height+.12,height,"Countertop")
+                # A clear vertical drain path distinguishes a real bowl
+                # from a surface depression with a blocked drain.
+                x,y=xy(cx,cy)
+                probes.append(dict(name=name+" open basin drain",origin=[x,y,z+height+.03],
+                                   direction=[0,0,-1],distance=bh+.06,expected=None,check_floor=False))
+                q0,zz0,w0,_=profile[3];q1,zz1,w1,_=profile[4]
+                probe("inner bowl",cx+(w0+w1)/4,cy,height+.05,
+                      height+(zz0+zz1)/2,"SanitaryCeramic")
             else:
                 for part in parts:block(part,colors[part.role])
                 probe("worktop",width*.5,depth*.5,height+.12,height,"Countertop")
         # Native floor/clearance sample at the standing location.
         p=front.representative_point()
         probes.append(dict(name=name+" standing access",origin=[p.x,p.y,z+.02],direction=[0,0,1],distance=min(2.05,h-.12),expected=None))
+        # Prefer an oblique review from a point in clear room space, with
+        # enough distance to show the unit instead of cropping its front.
+        target=xy(width*.5,depth*.35)
+        camera=xy(width*.5,depth+.065+aisle*.92)
+        for u,v in ((width*1.10,depth+1.65),(-width*.10,depth+1.65),
+                    (width*.95,depth+1.10),(width*.10,depth+1.10)):
+            pt=Point(*xy(u,v))
+            if clear.buffer(-.16).covers(pt) and not forbidden.buffer(.08).covers(pt) and not any(q.buffer(.08).covers(pt) for q in occupied):
+                camera=(pt.x,pt.y);break
         reports.append(dict(name=name,type=kind,room=room,components=count,
                             footprint=mapping(footprint),access=mapping(front),
-                            camera_eye=[*xy(width*.50,depth+.065+aisle*.92),z+1.52],
-                            camera_target=[*xy(width*.50,depth*.35),z+bottom+height*.62]))
+                            camera_eye=[*camera,z+1.52],
+                            camera_target=[*target,z+bottom+height*.54]))
     return union(trim)

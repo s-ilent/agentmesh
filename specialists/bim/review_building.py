@@ -44,7 +44,7 @@ for l in levels:
     for sample in l.get("fitout_samples",[]):
         origin=Vector(sample["origin"])
         if sample["expected"] is None:
-            if tree.ray_cast(origin,Vector((0,0,-1)),.04)[0] is None:
+            if sample.get("check_floor",True) and tree.ray_cast(origin,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError(sample["name"]+": unsupported standing access")
             free(origin,Vector(sample["direction"]),sample["distance"],sample["name"])
         else:
