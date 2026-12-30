@@ -1,6 +1,6 @@
 import math,unittest
 from agentmesh.architectural_finish import resolve_profiles
-from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame,switchback_layout,glazing_grid
+from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame,switchback_layout,glazing_grid,facade_surround,pilaster_courses
 
 class DetailTest(unittest.TestCase):
     def test_balanced_grid_and_aperture(self):
@@ -57,6 +57,21 @@ class DetailTest(unittest.TestCase):
         self.assertEqual(p["Cladding"]["tile"]["joint_m"],.005)
         for invalid in ({"Floor":{"tile":{"joint_m":.9}}},{"Wall":{"color":[2,0,0]}},{"Glass":{"feature_m":.01}},{"Typo":{}}):
             with self.assertRaises(ValueError):resolve_profiles(invalid)
+    def test_facade_profiles(self):
+        parts=facade_surround(2.5,.27,2.91,.09,.10,.20)
+        self.assertEqual(len(parts),4)
+        self.assertAlmostEqual(next(p for p in parts if p.name=="sill ledge").size[1],.20)
+        self.assertTrue(all(p.bounds[1]==0 for p in parts))
+        self.assertTrue(all(p.bounds[3]<=0 or p.bounds[0]>=2.5 or
+                            p.bounds[5]<=.27 or p.bounds[2]>=2.91 for p in parts))
+        for i,a in enumerate(parts):
+            for b in parts[:i]:
+                self.assertFalse(all(min(a.bounds[k+3],b.bounds[k+3])-max(a.bounds[k],b.bounds[k])>1e-8 for k in range(3)))
+        pier=pilaster_courses(.20,.13,.13,3.12)
+        self.assertEqual(len(pier),3)
+        self.assertAlmostEqual(pier[0].bounds[5],pier[1].bounds[2])
+        self.assertAlmostEqual(pier[1].bounds[5],pier[2].bounds[2])
+        with self.assertRaises(ValueError):facade_surround(2,.3,2.7,.09,.2,.1)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

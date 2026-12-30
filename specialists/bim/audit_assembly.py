@@ -8,7 +8,43 @@ from pathlib import Path
 from collections import Counter
 import numpy as np
 import trimesh as tm
-from build import cross_section
+from build import cross_section, union, pieces
+
+def facade_attachment(records):
+    """Actual IFC section attachment checks, per connected facade piece.
+
+    Sample each distinct prismatic height interval. Every connected section
+    must meet a wall face along a positive-length contact, rather than float
+    in front of a window. The regular intersection audit remains independent.
+    """
+    walls={}
+    for row in records:
+        if "Wall core" in row["name"] or "Wall finish" in row["name"]:
+            walls.setdefault(row["level"],[]).append(
+                tm.Trimesh(row["vertices"],row["faces"],process=False))
+    samples={}
+    failures=[]
+    checked=0
+    for row in records:
+        if row["kind"]!="facade":continue
+        mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+        zs=sorted(set(round(float(v),7) for v in mesh.vertices[:,2]))
+        for lo,hi in zip(zs,zs[1:]):
+            if hi-lo<1e-6:continue
+            z=(lo+hi)/2
+            key=(row["level"],round(z,7))
+            if key not in samples:
+                samples[key]=union(cross_section(m,z) for m in walls.get(row["level"],[]))
+            backing=samples[key]
+            section=cross_section(mesh,z)
+            for p in pieces(section):
+                checked+=1
+                contact=p.intersection(backing.buffer(.00005)).area
+                if contact<5e-7:
+                    point=p.representative_point()
+                    failures.append(dict(component=row["name"],guid=row["guid"],
+                                         point=[point.x,point.y,z],contact_m2=contact))
+    return dict(checked_sections=checked,unsupported=failures)
 
 def audit(records):
     active=[]

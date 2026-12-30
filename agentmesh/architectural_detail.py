@@ -225,3 +225,40 @@ def glazing_grid(length,sill,head,width,pitch,*,transoms=(),opaque_base=False):
         for j,(lo,hi) in enumerate(zip(rows[::2],rows[1::2])):
             out.append(("spandrel" if opaque_base and j==0 else "pane",(left,lo,right,hi)))
     return out
+
+
+def facade_surround(length,sill,head,width,projection,sill_projection):
+    """Window surround schedule in (along wall, outward depth, height).
+
+    All members start at the outside wall face (depth zero); the sill
+    projects farther than the jambs. Butt joints do not overlap the glazing
+    or each other. Transform into the resolved wall frame in the receiver.
+    """
+    if not all(isfinite(v) for v in (length,sill,head,width,projection,sill_projection)):
+        raise ValueError("Nonfinite facade surround dimensions")
+    if min(length,width,projection)>0 and head>sill and sill_projection>=projection:
+        out=[]
+        for role,(u,z,U,Z) in jamb_frame((0,length),sill,head,width,threshold=True):
+            depth=sill_projection if role=="threshold" else projection
+            out.append(piece("sill ledge" if role=="threshold" else "surround "+role,
+                             (u,0,z,U,depth,Z),"trim"))
+        return out
+    raise ValueError("Invalid facade surround dimensions")
+
+
+def pilaster_courses(width,projection,bottom,top,*,end_height=.14,flare=.045):
+    """Three butt-jointed projecting blocks: plinth, shaft and capital.
+
+    Local x is along the wall, y projects outside it, z is elevation.
+    Decorative pilasters are not structural columns or engineered supports.
+    """
+    if not all(isfinite(v) for v in (width,projection,bottom,top,end_height,flare)):
+        raise ValueError("Nonfinite pilaster dimensions")
+    if min(width,projection,end_height,flare)<=0 or top-bottom<=2*end_height:
+        raise ValueError("Invalid pilaster section")
+    a=width/2
+    return [
+        piece("base",(-a-flare,0,bottom,a+flare,projection+flare,bottom+end_height),"pier"),
+        piece("shaft",(-a,0,bottom+end_height,a,projection,top-end_height),"pier"),
+        piece("capital",(-a-flare,0,top-end_height,a+flare,projection+flare,top),"pier"),
+    ]

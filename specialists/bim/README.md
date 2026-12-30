@@ -231,3 +231,45 @@ Door leaves now resolve a clear side and hinge against the actual stair
 floor void, guard footprint, other apertures and already placed leaves.
 The resolved recipe records the selected room and hinge; if neither side
 nor hinge fits, generation fails rather than hiding the collision.
+
+
+### Projecting facade details
+
+Enable `facade_articulation: true` (or an object of metric overrides) on a
+multi-storey recipe. The default receiver adds physical window jambs,
+heads and sill ledges on exterior/courtyard glazing; joined lower and upper
+bands; and base/shaft/capital pilasters on solid exposed wall runs.
+Interior partitions are not decorated. The wall face is derived from the
+resolved indoor union and wall backing, including chamfered corners.
+The reusable dependency-free schedules are `facade_surround()` and
+`pilaster_courses()` in `agentmesh.architectural_detail`.
+
+Example:
+
+```json
+"facade_articulation": {
+  "surround_width": 0.09,
+  "surround_projection": 0.10,
+  "sill_projection": 0.20,
+  "band_height": 0.13,
+  "band_projection": 0.16,
+  "pilaster_width": 0.18,
+  "pilaster_projection": 0.12,
+  "pilaster_pitch": 2.8,
+  "pilaster_flare": 0.035
+}
+```
+
+Use material roles `FacadeTrim`, `FacadeBand`, and `FacadePier` in the
+existing material profile registry. Geometry is kept in its own facade
+collection per storey, with the same IFC/metric UV receiver. Bands clip
+around real openings and joins, and pilasters are omitted where a complete
+assembly cannot fit. The resolved recipe lists generated and omitted
+details. The actual evaluated mesh is checked for positive-area wall-face
+attachment at prismatic section heights, independently of the normal
+intersection audit. A failed attachment is a build failure.
+
+Build `examples/courtyard_articulated.json` with the existing command. The
+CI matrix renders this fourth example without altering the other recipes.
+The pilasters are decorative wall-attached elements, not load-bearing
+freestanding columns. These rules do not certify structural design.

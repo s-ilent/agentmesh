@@ -173,6 +173,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
                 mat={"pane":"Glass","spandrel":"Spandrel"}.get(role,"Frame")
                 depth=style["glass_depth"] if role in ("pane","spandrel") else style["frame_depth"]
                 framed(a["name"]+" "+role,r,depth,mat)
+    from facade_geometry import articulate
+    articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add)
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
@@ -399,14 +401,16 @@ def build_multilevel(recipe,out,homemaker):
             "solids":len(records),"triangles":sum(len(r["faces"]) for r in records)}
     # The intersection audit is part of a normal multi-level build, not an
     # optional CI-only diagnostic. Persist the evidence even on failure.
-    from audit_assembly import audit
+    from audit_assembly import audit, facade_attachment
     intersections=audit(records)
+    attachment=facade_attachment(records)
+    report["facade_attachment"]=attachment
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]
-    if intersections["counts"].get("unexpected",0):
+    if intersections["counts"].get("unexpected",0) or attachment["unsupported"]:
         report["status"]="failed"
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
     if report["status"]!="passed":
-        raise ValueError("Unexpected assembly intersections; see intersections.json")
+        raise ValueError("Assembly intersection or facade attachment failure; see validation.json and intersections.json")

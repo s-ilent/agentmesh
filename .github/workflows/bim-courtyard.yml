@@ -24,6 +24,8 @@ jobs:
             artifact: courtyard-oblique
           - recipe: courtyard_switchback
             artifact: courtyard-switchback
+          - recipe: courtyard_articulated
+            artifact: courtyard-articulated
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4
