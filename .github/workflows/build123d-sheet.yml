@@ -1,0 +1,42 @@
+name: Native sheet metal and flat pattern
+on:
+  push:
+    paths:
+      - '.github/workflows/build123d-sheet.yml'
+      - 'tools/build123d_runtime.py'
+      - 'examples/build123d_sheet.py'
+      - 'examples/audit_build123d_sheet.py'
+      - 'tools/setup_backends.py'
+      - 'agentmesh/workspace.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  surface:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Provision selected pinned sources
+        run: |
+          python am.py sources collect acquisition.zip build123d --profile selected --fetch
+          python am.py setup acquisition.zip workspace --specialist-only --extra-toolkit build123d
+      - name: Install isolated upstream CAD toolkit
+        run: python am.py --workspace workspace build123d install --fetch
+      - name: Fold hem and unfold sheet using native operations
+        run: python am.py --workspace workspace build123d exec examples/build123d_sheet.py sheet-output
+      - name: Independently audit exported tessellation
+        run: |
+          python -m pip install -r config/requirements-host.txt networkx==3.6.1 ezdxf==1.4.3
+          python examples/audit_build123d_sheet.py sheet-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build123d-sheet-output
+          path: |
+            sheet-output/
+            workspace/runtime/build123d/receipt.json
