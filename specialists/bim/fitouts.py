@@ -97,7 +97,6 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
                 raise ValueError(name+": invalid toilet dimensions")
             # Rounded pedestal, open ceramic bowl, separate seat and cistern.
             # Bowl cross-sections taper to a smaller inner bottom.
-            from shapely.geometry import Point
             def rounded(x,y,X,Y,radius):
                 return box(x+radius,y+radius,X-radius,Y-radius).buffer(radius,quad_segs=8)
             cx=width/2;cy=depth*.64;top=.425;bottom_bowl=.24
