@@ -240,7 +240,7 @@ for l in levels:
                ((a[0]+b[0])/2,11,a[2]),23)
 for l in levels:
     for fitout in l.get("fitout_result",[]):
-        render("fitout-"+fitout["name"].lower().replace(" ","-"),fitout["camera_eye"],fitout["camera_target"],20)
+        render("fitout-"+fitout["name"].lower().replace(" / ","-").replace(" ","-"),fitout["camera_eye"],fitout["camera_target"],20)
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 
 # Preserve the clean game-environment scene; also provide a ready-to-render

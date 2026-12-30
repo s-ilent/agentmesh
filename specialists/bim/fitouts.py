@@ -5,7 +5,7 @@ import trimesh as tm
 from shapely.geometry import box,Polygon,Point,LineString,mapping
 from shapely.affinity import affine_transform
 from agentmesh.architectural_detail import StairFrame
-from agentmesh.fitout_plan import casework,panel_courses,basin_profile
+from agentmesh.fitout_plan import casework,panel_courses,basin_profile,furniture_parts
 from build import union,pieces
 
 GRID=1e-7
@@ -29,7 +29,9 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
         names.add(name)
         common={"name","kind","room","origin","heading_deg","width","height","access"}
         extra={"casework":{"depth","bays","shelves","board","plinth","front","worktop"},
-               "vanity":{"depth","bays","board","plinth","front","worktop","basin_width","basin_depth","bowl_depth"},
+               "vanity":{"depth","bays","board","plinth","front","worktop","basin_width","basin_depth","bowl_depth","mirror","light"},
+               "kitchen":{"depth","bays","board","plinth","front","worktop","shelves","cooktop","backsplash","light"},
+               "toilet":{"depth"},"table":{"depth"},"bench":{"depth"},
                "panelling":{"pitch","joint","thickness","bottom"},
                "display":{"depth","bays","shelves","board","plinth","worktop"}}
         if kind not in extra or set(spec)-common-extra[kind]:
@@ -41,7 +43,9 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
         if not all(math.isfinite(v) for v in (width,height)) or not .25<=width<=8 or not .25<=height<=h-.12:
             raise ValueError(name+": fitout height or width outside room")
         bottom=spec.get("bottom",.12) if kind=="panelling" else 0.
-        if not math.isfinite(bottom) or bottom<0 or bottom+height>h-.10:
+        extra_height=(spec.get("mirror",0)+.06 if kind=="vanity" and spec.get("mirror") else
+                      spec.get("backsplash",0)+.05 if kind=="kitchen" and spec.get("backsplash") else 0)
+        if not math.isfinite(bottom+extra_height) or bottom<0 or bottom+height+extra_height>h-.10:
             raise ValueError(name+": invalid fitout bottom")
         depth=spec.get("thickness",.025) if kind=="panelling" else spec.get("depth",.55)
         footprint=world(box(0,0,width,depth)) if kind=="panelling" else world(box(-.012,-.012,width+.012,depth+.060))
@@ -84,10 +88,57 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
         if kind=="panelling":
             for part in panel_courses(width,height,spec.get("pitch",.45),joint=spec.get("joint",.006),thickness=depth):
                 block(part,"InteriorPanel","IfcCovering")
+        elif kind in ("table","bench"):
+            for part in furniture_parts(kind,width,depth,height):
+                block(part,"CabinetWood" if part.role=="top" else "CabinetHardware")
+            probe("top",width*.5,depth*.5,height+.12,height,"CabinetWood")
+        elif kind=="toilet":
+            if not .38<=width<=.55 or not .65<=depth<=.85 or not .73<=height<=.92:
+                raise ValueError(name+": invalid toilet dimensions")
+            # Rounded pedestal, open ceramic bowl, separate seat and cistern.
+            # Bowl cross-sections taper to a smaller inner bottom.
+            from shapely.geometry import Point
+            def rounded(x,y,X,Y,radius):
+                return box(x+radius,y+radius,X-radius,Y-radius).buffer(radius,quad_segs=8)
+            cx=width/2;cy=depth*.64;top=.425;bottom_bowl=.24
+            pedestal=rounded(width*.23,depth*.30,width*.77,depth*.87,.055)
+            emit("pedestal",world(pedestal),0,bottom_bowl,"SanitaryCeramic","IfcSanitaryTerminal")
+            n=32;verts=[];faces=[]
+            def ring(rx,ry,zz):
+                for k in range(n):
+                    a=2*math.pi*k/n
+                    verts.append((*xy(cx+rx*math.cos(a),cy+ry*math.sin(a)),z+zz))
+            # Closed solid bowl wall with a floor and a continuous rim.
+            for rx,ry,zz in ((width*.13,depth*.11,bottom_bowl),(width*.31,depth*.21,.30),
+                             (width*.48,depth*.30,top),(width*.40,depth*.25,top),
+                             (width*.25,depth*.16,.31),(width*.10,depth*.08,.277),
+                             (width*.10,depth*.08,bottom_bowl)):
+                ring(rx,ry,zz)
+            rings=len(verts)//n
+            for i in range(rings):
+                for k in range(n):
+                    a=i*n+k;b=i*n+(k+1)%n;c=((i+1)%rings)*n+(k+1)%n;d=((i+1)%rings)*n+k
+                    faces.extend([(a,b,c),(a,c,d)])
+            mesh=tm.Trimesh(verts,faces,process=False)
+            if mesh.volume<0:mesh.invert()
+            if not mesh.is_watertight or not mesh.is_winding_consistent or mesh.volume<=0:
+                raise ValueError(name+": invalid toilet bowl")
+            emit("bowl",None,bottom_bowl,top,"SanitaryCeramic","IfcSanitaryTerminal",meshes=[mesh])
+            from shapely.affinity import scale
+            outer=scale(Point(cx,cy).buffer(1,quad_segs=8),width*.475,depth*.295)
+            inner=scale(Point(cx,cy).buffer(1,quad_segs=8),width*.39,depth*.24)
+            emit("seat",world(diff(outer,inner)),top,top+.025,"SanitarySeat","IfcSanitaryTerminal")
+            tank=rounded(.025,.015,width-.025,depth*.285,.035)
+            emit("cistern support",world(tank),0,top,"SanitaryCeramic","IfcSanitaryTerminal")
+            emit("cistern",world(tank),top,height-.025,"SanitaryCeramic","IfcSanitaryTerminal")
+            emit("cistern lid",world(tank),height-.025,height,"SanitaryCeramic","IfcSanitaryTerminal")
+            emit("flush button",world(Point(cx,depth*.14).buffer(.027,quad_segs=8)),height,height+.008,"CabinetHardware","IfcSanitaryTerminal")
+            probe("seat",cx+width*.43,cy,top+.10,top+.025,"SanitarySeat")
         else:
             options={k:spec[k] for k in ("bays","shelves","board","plinth","front","worktop") if k in spec}
             if kind=="vanity":options.update(shelves=0);options.setdefault("front","doors")
             if kind=="display":options["front"]="open"
+            if kind=="kitchen":options.setdefault("front","doors")
             parts=casework(width,depth,height,**options)
             colors={"kick":"CabinetKick","carcass":"CabinetWood","back":"CabinetBack","front":"CabinetFront",
                     "hardware":"CabinetHardware","top":"Countertop"}
@@ -148,9 +199,39 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
                 q0,zz0,w0,_=profile[3];q1,zz1,w1,_=profile[4]
                 probe("inner bowl",cx+(w0+w1)/4,cy,height+.05,
                       height+(zz0+zz1)/2,"SanitaryCeramic")
+                mirror=spec.get("mirror",0)
+                if mirror:
+                    if not .35<=mirror<=1.20 or depth<.45:raise ValueError(name+": invalid vanity mirror")
+                    # Mirror assembly stands on the countertop; rear panel
+                    # and glazing share faces, not overlapping volumes.
+                    emit("mirror backing",world(box(.04,.003,width-.04,.031)),height,height+mirror,"CabinetWood")
+                    emit("mirror glass",world(box(.075,.031,width-.075,.037)),height+.035,height+mirror-.035,"Mirror")
+                    if spec.get("light",False):
+                        emit("mirror light housing",world(box(.08,.003,width-.08,.048)),height+mirror,height+mirror+.045,"CabinetHardware")
+                        emit("mirror light diffuser",world(box(.10,.048,width-.10,.056)),height+mirror+.008,height+mirror+.037,"Light")
             else:
                 for part in parts:block(part,colors[part.role])
-                probe("worktop",width*.5,depth*.5,height+.12,height,"Countertop")
+                probe("worktop",width*.15,depth*.5,height+.12,height,"Countertop")
+                if kind=="kitchen":
+                    splash=spec.get("backsplash",0)
+                    if splash:
+                        if not .15<=splash<=.65:raise ValueError(name+": invalid backsplash")
+                        # Physically joined upstand on the counter rear edge.
+                        emit("backsplash",world(box(0,0,width,.026)),height,height+splash,"WetTile")
+                        if spec.get("light",False):
+                            emit("task light housing",world(box(.08,0,width-.08,.060)),height+splash,height+splash+.035,"CabinetHardware")
+                            emit("task light diffuser",world(box(.10,.026,width-.10,.060)),height+splash-.012,height+splash,"Light")
+                    if spec.get("cooktop",False):
+                        if width<1.55 or depth<.5:raise ValueError(name+": cooktop requires wider counter")
+                        center=width*.72;d=depth*.51
+                        hob=box(center-.30,d-.225,center+.30,d+.225)
+                        emit("cooktop glass",world(hob),height,height+.012,"Cooktop")
+                        for i,dx in enumerate((-.15,.15)):
+                            for j,dy in enumerate((-.105,.105)):
+                                outer=Point(center+dx,d+dy).buffer(.081,quad_segs=12)
+                                inner=Point(center+dx,d+dy).buffer(.077,quad_segs=12)
+                                emit(f"hob ring {i+1}-{j+1}",world(diff(outer,inner)),height+.012,height+.013,"CabinetHardware")
+                        probe("cooktop",center,d,height+.10,height+.012,"Cooktop")
         # Native floor/clearance sample at the standing location.
         p=front.representative_point()
         probes.append(dict(name=name+" standing access",origin=[p.x,p.y,z+.02],direction=[0,0,1],distance=min(2.05,h-.12),expected=None))

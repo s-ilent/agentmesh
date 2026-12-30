@@ -555,3 +555,24 @@ Drawer fronts and doors are fixed visual geometry (not animated or fully
 mechanical hardware); the basin and mixer are architectural models, not
 plumbed or engineered equipment. Shelves are recessed within the built-in
 carcass, not excavated into structural walls.
+
+
+### Room-local fitout suites
+
+A level can specify `room_suites`, each with a name, owning room,
+world XY origin, optional heading, and a list of `fixtures` using
+suite-local origins and relative headings. The compiler expands them
+into the same fitout receiver and preserves all clearance checks.
+An optional local `wet_floor` polygon replaces the existing floor
+finish within its exact boundary (no raised overlapping plane).
+It is rejected if it crosses another inset, void or room boundary.
+
+New fixture kinds are `kitchen` (fitted casework, optional cooktop,
+backsplash and task light), `toilet` (ceramic shell, open bowl,
+separate seat, cistern and flush button), `table` and `bench`.
+Vanities support optional `mirror` height in metres and `light`.
+Materials include wet-area tiles, metallic mirror surface, cooktop
+glass and seat finish. Lights are emissive surfaces. The example
+`courtyard_room_suites.json` demonstrates a tea kitchen, wash area
+and seating group. It does not imply a private enclosed washroom,
+plumbing connections, appliance internals or code compliance.

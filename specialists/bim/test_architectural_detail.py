@@ -174,6 +174,15 @@ class DetailTest(unittest.TestCase):
         self.assertAlmostEqual(p[-1][2],.41)
         self.assertEqual(p[0][2],.045)
         with self.assertRaises(ValueError):casework(.45,.55,1,bays=4)
+    def test_room_furniture(self):
+        from agentmesh.fitout_plan import furniture_parts
+        for kind,w,d,h in (("table",1.8,.82,.74),("bench",1.8,.42,.46)):
+            parts=furniture_parts(kind,w,d,h)
+            self.assertEqual(len(parts),9)
+            for i,a in enumerate(parts):
+                for b in parts[:i]:
+                    self.assertFalse(all(min(a.bounds[k+3],b.bounds[k+3])-max(a.bounds[k],b.bounds[k])>1e-8 for k in range(3)),(a.name,b.name))
+        with self.assertRaises(ValueError):furniture_parts("table",1.8,.82,.4)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

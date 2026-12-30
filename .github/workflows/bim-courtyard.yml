@@ -46,6 +46,8 @@ jobs:
             artifact: courtyard-network
           - recipe: courtyard_fitouts
             artifact: courtyard-fitouts
+          - recipe: courtyard_room_suites
+            artifact: courtyard-room-suites
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

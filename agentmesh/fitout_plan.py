@@ -75,3 +75,24 @@ def basin_profile(width,depth,bowl_depth,*,rim=.035,steps=8):
     return [(i/steps,-bowl_depth*(1-i/steps),
              .045+(width-2*rim-.045)*(i/steps)**.65,
              .045+(depth-2*rim-.045)*(i/steps)**.65) for i in range(steps+1)]
+
+
+def furniture_parts(kind,width,depth,height):
+    """Independent seat/table top, legs and apron; no solid-block proxies."""
+    if kind not in ("table","bench") or not all(math.isfinite(x) for x in (width,depth,height)):
+        raise ValueError("Invalid furniture")
+    if not .60<=width<=3.2 or not .34<=depth<=1.25 or not (
+            .40<=height<=.52 if kind=="bench" else .68<=height<=.90):
+        raise ValueError("Furniture dimensions outside supported range")
+    top=.045 if kind=="bench" else .035
+    leg=.055;inset=.065
+    parts=[Part("seat" if kind=="bench" else "tabletop","top",(0,0,height-top,width,depth,height))]
+    for i,x in enumerate((inset,width-inset-leg)):
+        for j,y in enumerate((inset,depth-inset-leg)):
+            parts.append(Part(f"leg {i+1}-{j+1}","leg",(x,y,0,x+leg,y+leg,height-top)))
+    lo=height-top-.075;hi=height-top
+    for i,y in enumerate((inset,depth-inset-leg)):
+        parts.append(Part(f"long apron {i+1}","leg",(inset+leg,y,lo,width-inset-leg,y+leg,hi)))
+    for i,x in enumerate((inset,width-inset-leg)):
+        parts.append(Part(f"end apron {i+1}","leg",(x,inset+leg,lo,x+leg,depth-inset-leg,hi)))
+    return parts

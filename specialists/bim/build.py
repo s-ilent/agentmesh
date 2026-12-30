@@ -228,6 +228,12 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         patch=Polygon(r).intersection(floor)
         inset=union([inset,patch])
     field=floor.difference(inset)
+    from room_suites import prepare as prepare_suites
+    for name,patch in prepare_suites(recipe,indoor):
+        if patch.difference(field).area>1e-7:
+            raise ValueError(name+": wet tile finish crosses existing inset or unsupported floor")
+        B.add("Floor finish wet tile "+name,"IfcCovering",patch,z-ff,z,z,"finish","WetTile")
+        field=sh.difference(field,patch,grid_size=1e-7)
     if recipe.get("outdoor_paving",False):
         paving=sh.intersection(field,union(cells[k] for k in cells if k not in indoor),grid_size=1e-7)
         B.add("Floor finish paving","IfcCovering",paving,z-ff,z,z,"finish","Paving")
