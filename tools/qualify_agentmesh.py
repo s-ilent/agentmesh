@@ -14,7 +14,7 @@ for _dir in (_ROOT, _ROOT / "tools", _ROOT / "tests"):
 import argparse,json,os,shutil,subprocess,sys,time
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-HOST=["test_acquisition.py","test_source_tar_pins.py","test_stamp_materials.py","test_stamp_orm.py","test_chart_mask.py","test_runtime_compare.py","test_collect_sources.py","test_workspace.py","test_extend_workspace.py","test_probe_toolkits.py","test_orm.py","test_qualification_runner.py","test_polyhedral_roofs.py","test_orthogonal_collision.py","test_collision_deform.py",
+HOST=["test_acquisition.py","test_command_catalogue.py","test_source_tar_pins.py","test_stamp_materials.py","test_stamp_orm.py","test_chart_mask.py","test_runtime_compare.py","test_collect_sources.py","test_workspace.py","test_extend_workspace.py","test_probe_toolkits.py","test_orm.py","test_qualification_runner.py","test_polyhedral_roofs.py","test_orthogonal_collision.py","test_collision_deform.py",
       "test_cad_spatial_profiles.py","test_softgoods_roof_trim.py","test_multiview_tiles.py","test_topology_texture.py","test_surface_registration.py","test_surfacing.py","test_patch_deform.py","test_registration.py","test_nonrigid.py","test_pose_fit.py","test_corrective.py","test_modules.py","test_components.py","test_visual_compare.py","test_photo_review.py","test_photo_search.py"]
 BLENDER=["test_construction_api.py","test_model_authoring.py","test_mesh_inspect.py","test_mesh_patterns.py",
          "test_softgoods_blender.py","test_correspondence_fitting.py","test_cloth_drape.py","test_surface_editing.py","test_subdivision.py","test_patch_deform_blender.py","test_normal_audit.py","test_refine.py","test_recess_detail.py","test_rounded_refine.py","test_belt_detail.py"]

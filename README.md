@@ -6,16 +6,14 @@ General-purpose collection of modelling toolkits for agents. Use established ups
 tools, headless Blender 4.5 LTS, native/Python adapters and complementary geometry
 operations. AgentMesh's job is to make tools discoverable, provisioned and composable.
 
-Start with [AGENT QUICKSTART](AGENT_QUICKSTART.md), [capability status](docs/CAPABILITY_STATUS.md)
-and [model authoring](docs/MODEL_AUTHORING.md).
+Start with [AGENT QUICKSTART](AGENT_QUICKSTART.md) and the [command catalogue](docs/COMMANDS.md). See [model authoring](docs/MODEL_AUTHORING.md) for construction contracts.
 
 ## Toolkit catalogue
 
 Use [the specialist toolkit catalogue](docs/TOOLKITS.md) and
 [capability status](docs/CAPABILITY_STATUS.md) to select an appropriate upstream
 tool. Those guides distinguish tested operations from source-only availability.
-The [agent quickstart](AGENT_QUICKSTART.md) covers practical refinement and
-production workflows. The [packed geometric AO guide](docs/PACKED_AO.md)
+The short [agent quickstart](AGENT_QUICKSTART.md) points to the relevant task guides; see [detailed agent reference](docs/AGENT_REFERENCE.md) for selection examples. The [packed geometric AO guide](docs/PACKED_AO.md)
 documents the optional grouped AO bake.
 
 Source packages track the Git commit rather than a manually maintained release
