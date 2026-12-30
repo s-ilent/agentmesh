@@ -45,9 +45,9 @@ def receive(B,recipe,indoor,z,h,overhead):
             B.add(name+(f" piece {i+1}" if i else ""),cls,p,lo,hi,z,kind,mat)
             count+=1
         return count
-    def reserve(name,g,lo,hi,margin=.02):
+    def reserve(name,g,lo,hi,margin=.02,join=None):
         for other,p,l,u in occupied:
-            if min(hi,u)-max(lo,l)>-margin and g.buffer(margin).intersection(p).area>1e-7:
+            if other!=join and min(hi,u)-max(lo,l)>-margin and g.buffer(margin).intersection(p).area>1e-7:
                 raise ValueError(name+": clearance conflicts with "+other)
         occupied.append((name,g,lo,hi))
     def probe(name,xy,origin,target,role):
@@ -151,9 +151,9 @@ def receive(B,recipe,indoor,z,h,overhead):
             length=.24;end=local_rect(station,(0,-width/2,length,width/2))
             if not indoor[spec["room"]].buffer(-t/2-.06).covers(end.buffer(clearance)) or end.intersection(forbidden).area>1e-7:
                 raise ValueError(name+": terminal outside clear room")
-            reserve(name+" terminal",end,lo,hi,.0)
+            reserve(name+" terminal",end,lo,hi,clearance,join=name)
             reserved.append(end.buffer(clearance))
-            edge=diff(end,local_rect(station,(wall,-width/2+wall,length-wall,width/2-wall)))
+            edge=diff(end,local_rect(station,(0,-width/2+wall,length-wall,width/2-wall)))
             count+=emit(name+" terminal rim","IfcAirTerminal",edge,lo,hi,"Duct")
             count+=emit(name+" terminal cap","IfcAirTerminal",diff(end,edge),hi-wall,hi,"Duct")
             grille=union(local_rect(station,(q,-width/2+wall,q+.012,width/2-wall))

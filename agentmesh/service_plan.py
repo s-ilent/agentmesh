@@ -66,9 +66,9 @@ def pipe_mesh(points,radius,wall,z,sides=16):
                 if j==0:quad(d,c,b,a)
                 else:quad(a,b,c,d)
     for k in range(sides):
-        quad(index(0,0,k),index(0,0,k+1),index(0,1,k+1),index(0,1,k))
+        quad(index(0,0,k),index(0,1,k),index(0,1,k+1),index(0,0,k+1))
         i=len(pts)-1
-        quad(index(i,0,k+1),index(i,0,k),index(i,1,k),index(i,1,k+1))
+        quad(index(i,0,k+1),index(i,1,k+1),index(i,1,k),index(i,0,k))
     return vertices,faces
 
 def stations(points,pitch,margin=.18):
