@@ -159,4 +159,6 @@ def receive(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support,
         coping=solid("Roof parapet coping","IfcCovering",base,datum+height-cap,datum+height,"ParapetCap")
         require(coping,body,datum+height-cap,lower=shaft)
         generated.append(dict(name="Roof parapet",type="parapet",components=3))
+    from roof_geometry import receive_roofs
+    receive_roofs(B,recipe,roof_support,z,h,contact,generated)
     return union(overhead)

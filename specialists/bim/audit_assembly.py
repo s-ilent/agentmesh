@@ -104,6 +104,7 @@ def audit(records):
             # Include every distinct breakpoint in the shared Z interval.
             zs=sorted({round(float(z),7) for z in np.r_[m.vertices[:,2],n.vertices[:,2],lo[2],hi[2]]
                        if lo[2]-1e-7<=z<=hi[2]+1e-7})
+            nonprismatic=a["kind"]=="pitched_roof" or c["kind"]=="pitched_roof"
             for low,high in zip(zs,zs[1:]):
                 if high-low<1e-6:continue
                 z=(low+high)/2
@@ -111,25 +112,31 @@ def audit(records):
                     key=(r["guid"],round(z,7))
                     if key not in samples:samples[key]=cross_section(mesh,z)
                     return samples[key]
-                counts["tested_sections"]+=1
-                intersection=cut(a,m).intersection(cut(c,n))
-                area=intersection.area
-                if area<1e-6:continue
-                # Door frame overlays intentionally seat on wall skins.
-                def frame(r):
-                    return r["material"]=="Frame" and any(x in r["name"] for x in (" jamb "," head "))
-                def wall(r):
-                    return "Wall core" in r["name"] or "Wall finish" in r["name"]
-                allowed=(frame(a) and wall(c)) or (frame(c) and wall(a))
-                allowed=allowed or (a["kind"]==c["kind"]=="guard")
-                # Glass guard at the stair landing connects to the continuous
-                # railing. Log contacts rather than certify guard fabrication.
-                p=intersection.representative_point()
-                item={"a":a["name"],"b":c["name"],"z_m":z,"area_m2":area,
-                      "point":[p.x,p.y,z],"intentional":bool(allowed)}
-                counts["intended" if allowed else "unexpected"]+=1
-                overlaps.append(item)
-    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; door frame seating and guard joints explicitly permitted; sloped stair body and guard components excluded"}
+                # Sloped roofs are sampled at three positions in each
+                # breakpoint interval; unlike prismatic parts this is not
+                # exhaustive continuous intersection certification.
+                for fraction in ((.15,.5,.85) if nonprismatic else (.5,)):
+                    z=low+(high-low)*fraction
+                    if nonprismatic:counts["sloped_roof_sections"]+=1
+                    counts["tested_sections"]+=1
+                    intersection=cut(a,m).intersection(cut(c,n))
+                    area=intersection.area
+                    if area<1e-6:continue
+                    # Door frame overlays intentionally seat on wall skins.
+                    def frame(r):
+                        return r["material"]=="Frame" and any(x in r["name"] for x in (" jamb "," head "))
+                    def wall(r):
+                        return "Wall core" in r["name"] or "Wall finish" in r["name"]
+                    allowed=(frame(a) and wall(c)) or (frame(c) and wall(a))
+                    allowed=allowed or (a["kind"]==c["kind"]=="guard")
+                    # Glass guard at the stair landing connects to the continuous
+                    # railing. Log contacts rather than certify guard fabrication.
+                    p=intersection.representative_point()
+                    item={"a":a["name"],"b":c["name"],"z_m":z,"area_m2":area,
+                          "point":[p.x,p.y,z],"intentional":bool(allowed)}
+                    counts["intended" if allowed else "unexpected"]+=1
+                    overlaps.append(item)
+    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; pitched roof pairs sampled at three heights per interval; door frame seating and guard joints explicitly permitted; sloped stair body and guard components excluded"}
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)

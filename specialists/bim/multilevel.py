@@ -303,7 +303,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
 def build_multilevel(recipe,out,homemaker):
     out.mkdir(parents=True,exist_ok=True)
     if any(out.iterdir()):raise ValueError("Use an empty output directory")
-    defaults={k:v for k,v in recipe.items() if k not in ("levels","stairs")}
+    defaults={k:v for k,v in recipe.items() if k not in ("levels","stairs","atria")}
     levels=[dict(defaults,**l) for l in recipe["levels"]]
     levels.sort(key=lambda l:l["elevation"])
     if len(levels)<2:raise ValueError("Provide multiple levels")
@@ -314,6 +314,12 @@ def build_multilevel(recipe,out,homemaker):
     floor_void=[Polygon() for _ in levels]
     ceiling_void=[Polygon() for _ in levels]
     relationships=[]
+    atrium_relationships=[]
+    for l in levels:
+        l["atrium_floor_voids"]=[]
+        l["atrium_ceiling_voids"]=[]
+        l["atrium_space_extensions"]=[]
+        l["atrium_clearance_samples"]=[]
     for i in range(len(levels)-1):
         lower,upper=levels[i:i+2]
         expected=lower["clear_height"]+lower["ceiling_finish"]+upper["slab_depth"]
@@ -323,6 +329,65 @@ def build_multilevel(recipe,out,homemaker):
             for m,q in polygons[i+1].items():
                 if p.intersection(q).area>1e-6:
                     relationships.append(dict(lower=n,upper=m,area_m2=p.intersection(q).area,elevation=zs[i+1]))
+    # An atrium is a deliberate vertical void wholly inside corresponding
+    # resolved cells. Keep a walkable perimeter at the upper storey, retain
+    # walls and the upper roof, and share the same opening receivers as stairs.
+    names=set()
+    for spec in recipe.get("atria",[]):
+        name=spec["name"]
+        if name in names or not name or set(spec)-{"name","from","to","rooms","vertices","perimeter_width"}:
+            raise ValueError("Invalid or duplicate atrium")
+        names.add(name)
+        i=zs.index(spec["from"]);j=zs.index(spec["to"])
+        if j!=i+1:raise ValueError(name+": atrium must connect adjacent storeys")
+        raw=Polygon(spec["vertices"])
+        if not raw.is_valid or raw.is_empty or raw.area<2 or raw.interiors:
+            raise ValueError(name+": invalid atrium opening")
+        hole=sh.set_precision(raw,1e-7)
+        perimeter=spec.get("perimeter_width",1.1)
+        if not math.isfinite(perimeter) or perimeter<1.0:
+            raise ValueError(name+": insufficient upper perimeter")
+        for k in (i,j):
+            owner=spec["rooms"][k-i]
+            if not any(r["name"]==owner and not r.get("outdoor",False) for r in levels[k]["rooms"]):
+                raise ValueError(name+": atrium must join indoor cells")
+            room=polygons[k][owner].buffer(-levels[k]["wall_thickness"]/2,join_style="mitre")
+            # Retain a usable walkway around the entire opening, not just
+            # sufficient area somewhere in the upper cell.
+            margin=perimeter+.06 if k==j else .15
+            if not room.covers(hole.buffer(margin,join_style="mitre")):
+                raise ValueError(name+": atrium exceeds room or perimeter clearance")
+        if hole.intersection(floor_void[j]).area>1e-7 or hole.intersection(ceiling_void[i]).area>1e-7:
+            raise ValueError(name+": overlapping atrium")
+        floor_void[j]=union([floor_void[j],hole]);ceiling_void[i]=union([ceiling_void[i],hole])
+        vertices=list(hole.exterior.coords)
+        levels[i]["atrium_ceiling_voids"].append(dict(name=name,room=spec["rooms"][0],vertices=vertices))
+        levels[j]["atrium_floor_voids"].append(dict(name=name,room=spec["rooms"][1],vertices=vertices))
+        # Nominal cell topology remains closed for Homemaker. IFC room space
+        # is split above the void, and an explicit air-space bridges the
+        # floor/ceiling layer between levels.
+        levels[i]["atrium_space_extensions"].append(dict(name=name,vertices=vertices,
+             bottom=zs[i]+levels[i]["clear_height"],top=zs[j]))
+        for edge in lines(hole.boundary):
+            if edge.length>.10:
+                levels[j].setdefault("guards",[]).append(list(edge.coords))
+        # Sample points across the aperture, strictly inside its edge.
+        x,y,X,Y=hole.bounds
+        interior=hole.buffer(-.18)
+        samples=[]
+        for fx in (.2,.5,.8):
+            for fy in (.2,.5,.8):
+                p=Point(x+(X-x)*fx,y+(Y-y)*fy)
+                if interior.covers(p):samples.append(list(p.coords[0]))
+        if not samples:
+            p=interior.representative_point()
+            if p.is_empty:raise ValueError(name+": atrium has no clear interior")
+            samples=[list(p.coords[0])]
+        levels[i]["atrium_clearance_samples"].append(dict(name=name,xy=samples,
+            clear_to=zs[j]+levels[j]["clear_height"]-.25))
+        atrium_relationships.append(dict(name=name,lower=spec["rooms"][0],upper=spec["rooms"][1],
+            from_elevation=zs[i],to_elevation=zs[j],area_m2=hole.area,
+            clear_height_m=zs[j]+levels[j]["clear_height"]-zs[i],vertices=vertices))
     for s0 in recipe.get("stairs",[]):
         s=dict(s0)
         i=zs.index(s["from"]);j=zs.index(s["to"])
@@ -400,10 +465,11 @@ def build_multilevel(recipe,out,homemaker):
     from agentmesh.architectural_finish import resolve_profiles
     (out/"material_profiles.json").write_text(json.dumps(resolve_profiles(recipe.get("material_profiles",{})),indent=2))
     (out/"meshes.json").write_text(json.dumps(records))
-    (out/"topology.json").write_text(json.dumps({"levels":topologies,"vertical_relationships":relationships},indent=2))
+    (out/"topology.json").write_text(json.dumps({"levels":topologies,"vertical_relationships":relationships,"atria":atrium_relationships},indent=2))
     (out/"resolved_recipe.json").write_text(json.dumps(levels,indent=2))
     report={"status":"passed","levels":reports,"vertical_relationships":relationships,
-            "solids":len(records),"triangles":sum(len(r["faces"]) for r in records)}
+            "solids":len(records),"triangles":sum(len(r["faces"]) for r in records),
+            "atria":atrium_relationships}
     # The intersection audit is part of a normal multi-level build, not an
     # optional CI-only diagnostic. Persist the evidence even on failure.
     from audit_assembly import audit, facade_attachment, assembly_contacts

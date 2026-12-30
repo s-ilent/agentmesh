@@ -321,3 +321,38 @@ the approach apron and clearance beneath the canopy. See
 `examples/courtyard_canopy.json` for the fifth qualification recipe.
 These geometric checks do not validate load capacity, structural
 connections, waterproofing, building codes or accessibility compliance.
+
+
+### Double-height atria and raised pitched roofs
+
+The optional top-level `atria` list declares real double-height openings
+between adjacent indoor cells. Each entry has `name`, `from`, `to`,
+`rooms` (lower, upper), an XY polygon `vertices`, and optional
+`perimeter_width` (default 1.10 m). The receiver removes the lower
+ceiling and upper floor layers, reserves a clear upper walkway,
+adds edge guards and checks the opening against stair voids.
+Nominal Homemaker cells remain closed for topology resolution; IFC
+space geometry splits the upper room into the occupied room and
+explicit atrium air volume, plus an interstorey air volume. The vertical
+relationship is also recorded in topology and validation JSON.
+Native review verifies the clear vertical view through the opening.
+
+Storeys may independently override `clear_height` subject to the
+existing pitch/layer join constraint. The atrium example uses a
+3.25 m lower clear height and 3.55 m upper clear height.
+
+An exposed top storey can declare `pitched_roofs`, each with a named
+rectangular footprint (`center`, `length`, `width`, `heading_deg`),
+`pitch_deg`, `eave_height`, `skin_depth` and `wall_width`.
+The roof shell is generated as two closed sloped solids and two
+perimeter gable closure solids. The rectangular footprint must be
+fully supported by the actual deck. The flat ceiling/deck remains,
+so this is a raised attic roof, not yet an exposed sloped interior
+ceiling or an arbitrary-polygon hip/valley solver. Parapet and gable
+assemblies are mutually exclusive on this receiver.
+Actual mesh section checks sample sloped roof pairs at three heights
+per interval; native rays verify the roof elevations, and the closure
+base is checked against deck support. This is not structural or
+weatherproofing certification.
+
+Build `examples/courtyard_atrium.json` for the sixth example.

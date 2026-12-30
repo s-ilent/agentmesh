@@ -312,3 +312,25 @@ def canopy_layout(length, *, width_margin=.80, depth=2.8, setback=.30,
     return dict(parts=parts,apron=(x0-.10,0,x1+.10,depth+.15),
                 approach_samples=[(length*f,v) for f in (.2,.5,.8)
                                   for v in (setback/2,(setback+depth)/2,depth-.1)])
+
+
+def gable_roof_section(width, pitch_deg, eave_height, skin_depth):
+    """Closed gable datum over a rectangular deck; ridge on local v=0.
+
+    Heights are vertical metres above the retained roof deck. This is an
+    architectural roof shell schedule, not a rafter/load or drainage design.
+    """
+    from math import tan
+    if not all(isfinite(v) for v in (width,pitch_deg,eave_height,skin_depth)):
+        raise ValueError("Nonfinite roof section")
+    if width<1.0 or not 5<=pitch_deg<=60 or not .10<=eave_height<=2.5 or not .025<=skin_depth<=.40:
+        raise ValueError("Invalid gable roof section")
+    slope=tan(radians(pitch_deg))
+    return dict(half_width=width/2,slope=slope,eave_height=eave_height,
+                skin_depth=skin_depth,ridge_height=eave_height+width/2*slope)
+
+
+def gable_height(section,v):
+    if abs(v)>section["half_width"]+1e-6:
+        raise ValueError("Roof coordinate outside section")
+    return section["eave_height"]+max(0,section["half_width"]-abs(v))*section["slope"]

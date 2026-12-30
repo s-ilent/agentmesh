@@ -34,6 +34,18 @@ for l in levels:
             for height in (.15,1.1,2.0):
                 p=Vector((x+(X-x)*f,y+(Y-y)*f,z+height))-normal*(t/2+.07)
                 free(p,normal,t+.14,a["name"])
+    for atrium in l.get("atrium_clearance_samples",[]):
+        for xy in atrium["xy"]:
+            p=Vector((*xy,z+.02))
+            if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
+                raise ValueError("missing atrium floor "+str(tuple(p)))
+            free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in l.get("pitched_roof_samples",[]):
+        p=Vector((*sample["xy"],sample["top"]+.25))
+        hit=tree.ray_cast(p,Vector((0,0,-1)),.5)[0]
+        if hit is None or abs(hit.z-sample["top"])>2e-5:
+            raise ValueError(sample["name"]+": roof surface height mismatch")
+        checks.append(sample["name"]+" roof surface")
     for xy in l.get("canopy_approach_samples",[]):
         p=Vector((*xy,z+.02))
         if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
@@ -121,6 +133,18 @@ for l in levels:
         if assembly["type"]=="canopy":
             render("entrance",(*assembly["camera_eye"],l["elevation"]+2.1),
                    (*assembly["camera_target"],l["elevation"]+1.6),25)
+            break
+for l in levels:
+    for atrium in l.get("atrium_clearance_samples",[]):
+        xy=atrium["xy"][len(atrium["xy"])//2]
+        render("atrium",(xy[0]-4.0,xy[1]-.5,l["elevation"]+1.65),
+               (xy[0],xy[1],l["elevation"]+4.4),23)
+        break
+    for assembly in l.get("structural_assemblies_result",[]):
+        if assembly["type"]=="gable_roof":
+            x,y=assembly["camera_target"]
+            render("roof",(x+12,y-17,assembly["ridge_elevation"]+8),
+                   (x,y,assembly["ridge_elevation"]-.6),36)
             break
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 

@@ -199,7 +199,15 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     roof_omit=Polygon() if roof_omit is None else roof_omit
     floor_support=allfloor.difference(floor_void)
     roof_support=allroof.difference(roof_omit).difference(ceiling_void)
-    for k,p in cells.items():B.add(k,"IfcSpace",p,z,z+h,z,"space")
+    for k,p in cells.items():
+        voids=[v for v in recipe.get("atrium_floor_voids",[]) if v["room"]==k]
+        clear_space=p.difference(union(Polygon(v["vertices"]) for v in voids))
+        B.add(k,"IfcSpace",clear_space,z,z+h,z,"space")
+        for v in voids:
+            B.add(v["name"]+" upper air volume","IfcSpace",Polygon(v["vertices"]),z,z+h,z,"space")
+    for v in recipe.get("atrium_space_extensions",[]):
+        B.add(v["name"]+" interstorey air volume","IfcSpace",Polygon(v["vertices"]),
+              v["bottom"],v["top"],z,"space")
     # Finish layer cannot fill wall, except at floor-level openings.
     floor=allfloor.difference(wall).union(union(g.intersection(wall) for _,g,l,u in cuts if l==0))
     floor=floor.difference(floor_void)

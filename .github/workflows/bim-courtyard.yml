@@ -28,6 +28,8 @@ jobs:
             artifact: courtyard-articulated
           - recipe: courtyard_canopy
             artifact: courtyard-canopy
+          - recipe: courtyard_atrium
+            artifact: courtyard-atrium
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

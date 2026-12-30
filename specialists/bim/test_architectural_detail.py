@@ -1,6 +1,6 @@
 import math,unittest
 from agentmesh.architectural_finish import resolve_profiles
-from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame,switchback_layout,glazing_grid,facade_surround,pilaster_courses,post_beam_layout,canopy_layout
+from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame,switchback_layout,glazing_grid,facade_surround,pilaster_courses,post_beam_layout,canopy_layout,gable_roof_section,gable_height
 
 class DetailTest(unittest.TestCase):
     def test_balanced_grid_and_aperture(self):
@@ -85,6 +85,13 @@ class DetailTest(unittest.TestCase):
             self.assertTrue(0<u<2 and 0<v<2.8)
         with self.assertRaises(ValueError):post_beam_layout(3,.3,.24,1.2,3.25)
         with self.assertRaises(ValueError):canopy_layout(2,width_margin=.15)
+    def test_gable_section(self):
+        s=gable_roof_section(4,30,.28,.10)
+        self.assertAlmostEqual(gable_height(s,2),.28)
+        self.assertAlmostEqual(gable_height(s,-1),gable_height(s,1))
+        self.assertAlmostEqual(gable_height(s,0),.28+2*math.tan(math.radians(30)))
+        with self.assertRaises(ValueError):gable_height(s,2.1)
+        with self.assertRaises(ValueError):gable_roof_section(4,0,.28,.10)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)
