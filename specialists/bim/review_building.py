@@ -34,6 +34,11 @@ for l in levels:
             for height in (.15,1.1,2.0):
                 p=Vector((x+(X-x)*f,y+(Y-y)*f,z+height))-normal*(t/2+.07)
                 free(p,normal,t+.14,a["name"])
+    for xy in l.get("canopy_approach_samples",[]):
+        p=Vector((*xy,z+.02))
+        if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
+            raise ValueError("missing canopy approach slab "+str(tuple(p)))
+        free(p,(0,0,1),2.20,"canopy approach headroom")
     for s in l.get("stairs",[]):
         frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
         going=s["run"]/s["steps"];riser=s["rise"]/s["steps"]
@@ -111,6 +116,12 @@ if stairs:
 else:
     render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
 render("terrace",(19,8,5.20),(8,9,4.7),24)
+for l in levels:
+    for assembly in l.get("structural_assemblies_result",[]):
+        if assembly["type"]=="canopy":
+            render("entrance",(*assembly["camera_eye"],l["elevation"]+2.1),
+                   (*assembly["camera_target"],l["elevation"]+1.6),25)
+            break
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 
 # Preserve the clean game-environment scene; also provide a ready-to-render

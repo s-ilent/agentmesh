@@ -262,3 +262,53 @@ def pilaster_courses(width,projection,bottom,top,*,end_height=.14,flare=.045):
         piece("shaft",(-a,0,bottom+end_height,a,projection,top-end_height),"pier"),
         piece("capital",(-a-flare,0,top-end_height,a+flare,projection+flare,top),"pier"),
     ]
+
+
+def post_beam_layout(span, column_size, beam_width, beam_depth, height):
+    """Two posts and a beam in a local frame; span is centre-to-centre.
+
+    Parts butt at the underside of the beam. Base datum is zero.
+    Geometry is a configurable architectural assembly, not structural sizing.
+    """
+    if not all(isfinite(v) for v in (span,column_size,beam_width,beam_depth,height)):
+        raise ValueError("Nonfinite post/beam dimensions")
+    if (column_size<=0 or beam_width<=0 or beam_depth<=0 or
+            span<column_size+.50 or height-beam_depth<2.15):
+        raise ValueError("Insufficient column span or beam headroom")
+    c=column_size/2; w=beam_width/2; top=height-beam_depth
+    return [
+        piece("column A",(-c,-c,0,c,c,top),"column"),
+        piece("column B",(span-c,-c,0,span+c,c,top),"column"),
+        piece("beam",(-c,-w,top,span+c,w,height),"beam"),
+    ]
+
+
+def canopy_layout(length, *, width_margin=.80, depth=2.8, setback=.30,
+                  column_size=.20, height=2.90, beam_depth=.22, roof_depth=.10):
+    """Independent four-post canopy: local +v points outside the wall.
+
+    All parts butt vertically. The approach slab reaches the wall datum,
+    while the overhead structure stands clear of projecting facade details.
+    """
+    values=(length,width_margin,depth,setback,column_size,height,beam_depth,roof_depth)
+    if not all(isfinite(v) for v in values) or min(values)<=0:
+        raise ValueError("Invalid canopy dimensions")
+    underside=height-beam_depth-roof_depth
+    if (width_margin<column_size+.15 or depth-setback<4*column_size or
+            underside<2.25):
+        raise ValueError("Canopy cannot preserve entrance clearance")
+    x0,x1=-width_margin,length+width_margin
+    c=column_size/2
+    xs=(x0+c+.12,x1-c-.12)
+    ys=(setback+c+.12,depth-c-.12)
+    if xs[0]+c>=0 or xs[1]-c<=length:
+        raise ValueError("Canopy posts obstruct doorway span")
+    parts=[]
+    for j,y in enumerate(ys):
+        for i,x in enumerate(xs):
+            parts.append(piece(f"column {j+1}-{i+1}",(x-c,y-c,0,x+c,y+c,underside),"column"))
+        parts.append(piece(f"beam {j+1}",(x0,y-c,underside,x1,y+c,height-roof_depth),"beam"))
+    parts.append(piece("roof",(x0,setback,height-roof_depth,x1,depth,height),"roof"))
+    return dict(parts=parts,apron=(x0-.10,0,x1+.10,depth+.15),
+                approach_samples=[(length*f,v) for f in (.2,.5,.8)
+                                  for v in (setback/2,(setback+depth)/2,depth-.1)])

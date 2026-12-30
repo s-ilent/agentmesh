@@ -9,6 +9,7 @@ from collections import Counter
 import numpy as np
 import trimesh as tm
 from build import cross_section, union, pieces
+from shapely.geometry import shape
 
 def facade_attachment(records):
     """Actual IFC section attachment checks, per connected facade piece.
@@ -45,6 +46,41 @@ def facade_attachment(records):
                     failures.append(dict(component=row["name"],guid=row["guid"],
                                          point=[point.x,point.y,z],contact_m2=contact))
     return dict(checked_sections=checked,unsupported=failures)
+
+def assembly_contacts(records,contacts):
+    """Verify vertical contacts on actual mesh sections just inside each face.
+
+    A declared support patch must be present on BOTH mating solids at the
+    same height. Unlike proximity alone this detects gaps and missing support.
+    """
+    by_guid={r["guid"]:r for r in records}
+    cache={}
+    failed=[]
+    for c in contacts:
+        patch=shape(c["polygon"])
+        z=c["z"]
+        lower=[by_guid[c["lower"]]] if c["lower"] else [
+            r for r in records if r["level"]==c["level"] and
+            r["name"].split(" | ",1)[-1].startswith(c["lower_prefix"])]
+        upper=by_guid[c["upper"]]
+        def cut(row,height):
+            key=(row["guid"],round(height,7))
+            if key not in cache:
+                mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+                cache[key]=cross_section(mesh,height)
+            return cache[key]
+        below=union(cut(r,z-.0001) for r in lower)
+        above=cut(upper,z+.0001)
+        gap=max(patch.difference(below.buffer(1e-6)).area,
+                patch.difference(above.buffer(1e-6)).area)
+        # Boundaries must actually meet the intended datum, not merely
+        # straddle a tiny sample interval from either side.
+        upper_min=min(v[2] for v in upper["vertices"])
+        touching=abs(upper_min-z)<2e-6 and any(
+            abs(max(v[2] for v in row["vertices"])-z)<2e-6 for row in lower)
+        if gap>1e-5 or not touching:
+            failed.append(dict(upper=upper["name"],z=z,missing_area_m2=gap,datum_contact=touching))
+    return dict(checked=len(contacts),failed=failed)
 
 def audit(records):
     active=[]

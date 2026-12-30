@@ -273,3 +273,51 @@ Build `examples/courtyard_articulated.json` with the existing command. The
 CI matrix renders this fourth example without altering the other recipes.
 The pilasters are decorative wall-attached elements, not load-bearing
 freestanding columns. These rules do not certify structural design.
+
+
+### Columns, beams, entrance canopies and roof coping
+
+The optional `column_beams` list on a level places an explicitly authored
+pair of freestanding columns and a spanning beam within a named indoor
+cell. Coordinates are the two column centres, in world XY metres.
+The beam meets the ceiling datum and the coffer receiver clips around
+the entire assembly. The floor and doorway/stair keepouts must fit.
+Example:
+
+```json
+"column_beams": [
+  {"name":"Gallery portal","room":"North gallery",
+   "centers":[[3,13.2],[8,13.2]],
+   "column_size":0.30,"beam_width":0.24,"beam_depth":0.32}
+]
+```
+
+The ground storey may have `entrance_canopies` entries naming an existing
+exterior door aperture. The canopy is independent of the facade, with
+four columns, two beams, a roof slab and an approach apron that joins
+the existing building floor. `setback` must clear projecting facade
+details. No structural wall is removed to fit the canopy.
+
+```json
+"entrance_canopies": [
+  {"name":"Entrance canopy","aperture":"Main entrance",
+   "depth":2.8,"setback":0.30,"height":2.90,
+   "width_margin":0.80,"column_size":0.20,
+   "beam_depth":0.22,"roof_depth":0.10}
+]
+```
+
+`roof_parapet: true` or a dictionary of `width`, `height`, `cap_height`
+and `inset` creates a top-storey parapet with recessed shaft and coping
+on the actual roof slab, including courtyard holes. Lower-level
+setback roofs are not automatically parapeted.
+
+Components are actual IFC columns, beams, slabs, walls and coverings,
+with independent material roles and an Architecture collection in
+Blender. The build audits vertical contact patches using evaluated
+IFC mesh slices on both sides of each joint; absent support or an
+unexpected overlap fails the build. The native review also ray-tests
+the approach apron and clearance beneath the canopy. See
+`examples/courtyard_canopy.json` for the fifth qualification recipe.
+These geometric checks do not validate load capacity, structural
+connections, waterproofing, building codes or accessibility compliance.

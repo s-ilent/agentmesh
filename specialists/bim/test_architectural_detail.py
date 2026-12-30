@@ -1,6 +1,6 @@
 import math,unittest
 from agentmesh.architectural_finish import resolve_profiles
-from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame,switchback_layout,glazing_grid,facade_surround,pilaster_courses
+from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame,switchback_layout,glazing_grid,facade_surround,pilaster_courses,post_beam_layout,canopy_layout
 
 class DetailTest(unittest.TestCase):
     def test_balanced_grid_and_aperture(self):
@@ -72,6 +72,19 @@ class DetailTest(unittest.TestCase):
         self.assertAlmostEqual(pier[0].bounds[5],pier[1].bounds[2])
         self.assertAlmostEqual(pier[1].bounds[5],pier[2].bounds[2])
         with self.assertRaises(ValueError):facade_surround(2,.3,2.7,.09,.2,.1)
+    def test_post_beam_and_canopy(self):
+        p=post_beam_layout(4,.3,.24,.32,3.25)
+        self.assertEqual(len(p),3)
+        self.assertAlmostEqual(p[0].bounds[5],p[-1].bounds[2])
+        c=canopy_layout(2)
+        self.assertEqual(len(c["parts"]),7)
+        for i,a in enumerate(c["parts"]):
+            for b in c["parts"][:i]:
+                self.assertFalse(all(min(a.bounds[k+3],b.bounds[k+3])-max(a.bounds[k],b.bounds[k])>1e-8 for k in range(3)))
+        for u,v in c["approach_samples"]:
+            self.assertTrue(0<u<2 and 0<v<2.8)
+        with self.assertRaises(ValueError):post_beam_layout(3,.3,.24,1.2,3.25)
+        with self.assertRaises(ValueError):canopy_layout(2,width_margin=.15)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

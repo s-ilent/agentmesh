@@ -237,7 +237,7 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
                 B.hole(obj,name,cutter,z+bottom,z+hi,z)
                 volume-=overlap.area*(hi-bottom)
             expected[obj.GlobalId]=volume
-    if decorate:decorate(B,recipe,cells,indoor,wall,cuts,z,h)
+    if decorate:decorate(B,recipe,cells,indoor,wall,cuts,z,h,floor=floor,roof_support=roof_support)
     path=out/"building.ifc";B.file.write(str(path))
     f=ifcopenshell.open(str(path));settings=ifcopenshell.geom.settings();settings.set("use-world-coords",True)
     records=[]

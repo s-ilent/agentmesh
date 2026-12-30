@@ -26,6 +26,8 @@ jobs:
             artifact: courtyard-switchback
           - recipe: courtyard_articulated
             artifact: courtyard-articulated
+          - recipe: courtyard_canopy
+            artifact: courtyard-canopy
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

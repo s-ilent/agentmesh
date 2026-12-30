@@ -95,7 +95,7 @@ def aperture_layout(level):
         apertures.append(dict(a,assembly=a.get("assembly","door" if a.get("sill",0)==0 else "glass")))
     return apertures
 
-def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
+def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     t=recipe["wall_thickness"]
     style=facade_dimensions(recipe)
     counts={}
@@ -175,6 +175,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
                 framed(a["name"]+" "+role,r,depth,mat)
     from facade_geometry import articulate
     articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add)
+    from structural_geometry import receive
+    overhead=receive(B,recipe,cells,indoor,wall,cuts,z,h,floor=floor,roof_support=roof_support,
+                     guard_keepout=guard_keepout,leaf_keepouts=leaf_keepouts)
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
@@ -196,7 +199,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
         x,y,X,Y=covered.bounds
         r=(x,y,X,Y)
         voids=union(Polygon(hole) for hole in recipe.get("ceiling_voids",[]))
-        supported=sh.difference(covered,voids,grid_size=1e-7)
+        supported=sh.difference(covered,union([voids,overhead]),grid_size=1e-7)
         if supported.is_empty:continue
         # Reserve a service strip only when the entire duct fits. A diagonal
         # corner or stair opening must not be spanned by an exposed duct.
@@ -368,6 +371,8 @@ def build_multilevel(recipe,out,homemaker):
         levels[j].setdefault("guards",[]).extend(guards)
     records=[];reports=[];topologies=[]
     for i,l in enumerate(levels):
+        l["is_ground_storey"]=i==0
+        l["is_top_storey"]=i==len(levels)-1
         l["apertures"]=aperture_layout(l)
         l["ceiling_voids"]=[list(p.exterior.coords) for p in pieces(ceiling_void[i])]
         l["floor_voids"]=[list(p.exterior.coords) for p in pieces(floor_void[i])]
@@ -401,16 +406,18 @@ def build_multilevel(recipe,out,homemaker):
             "solids":len(records),"triangles":sum(len(r["faces"]) for r in records)}
     # The intersection audit is part of a normal multi-level build, not an
     # optional CI-only diagnostic. Persist the evidence even on failure.
-    from audit_assembly import audit, facade_attachment
+    from audit_assembly import audit, facade_attachment, assembly_contacts
     intersections=audit(records)
     attachment=facade_attachment(records)
     report["facade_attachment"]=attachment
+    support=assembly_contacts(records,[c for l in levels for c in l.get("assembly_contacts",[])])
+    report["assembly_contacts"]=support
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]
-    if intersections["counts"].get("unexpected",0) or attachment["unsupported"]:
+    if intersections["counts"].get("unexpected",0) or attachment["unsupported"] or support["failed"]:
         report["status"]="failed"
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
     if report["status"]!="passed":
-        raise ValueError("Assembly intersection or facade attachment failure; see validation.json and intersections.json")
+        raise ValueError("Assembly intersection or support/attachment failure; see validation.json and intersections.json")
