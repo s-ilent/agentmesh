@@ -17,7 +17,7 @@ def audit(records):
     samples={}
     # AABB broadphase on evaluated mesh coordinates, not recipe bounds.
     for r in records:
-        if "handrail" in r["name"]:
+        if any(key in r["name"] for key in ("handrail","stepped waist","sloped balustrade")):
             counts["nonprismatic_excluded"]+=1
             continue
         mesh=tm.Trimesh(r["vertices"],r["faces"],process=False)
@@ -57,7 +57,7 @@ def audit(records):
                       "point":[p.x,p.y,z],"intentional":bool(allowed)}
                 counts["intended" if allowed else "unexpected"]+=1
                 overlaps.append(item)
-    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; door frame seating and guard joints explicitly permitted; sloped handrails excluded"}
+    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; door frame seating and guard joints explicitly permitted; sloped stair body and guard components excluded"}
 if __name__=="__main__":
     import sys
     root=Path(sys.argv[1])

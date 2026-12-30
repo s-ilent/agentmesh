@@ -10,7 +10,7 @@ import numpy as np
 import shapely as sh
 from shapely.geometry import Polygon, LineString, Point, box
 from shapely.affinity import affine_transform
-from build import Building, build, union, checked, pieces, cross_section
+from build import Building, build, union, checked, pieces, cross_section, prism
 import trimesh as tm
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from agentmesh.architectural_detail import ceiling_bays,jamb_frame,subtract_rect
@@ -41,7 +41,7 @@ def aperture_layout(level):
             edge=max(edges,key=lambda e:e.length)
             if edge.length>2.2:
                 add(edge,[n,m],0,2.35,1.4,edge.length/2,"door")
-            if m not in indoors:
+            if m not in indoors or level.get("glazed_partitions",False):
                 # Broad glazed bays beside the door, with an uncut pier.
                 for e in edges:
                     margin=max(.45,t*1.5)
@@ -94,7 +94,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
                 framed(a["name"]+" "+role,r,t+.035,"Frame")
             # Fixed open leaf on the room side; no collision with clear span.
             sign=1 if cells[a["rooms"][0]].covers(Point(x-v*.4,y+u*.4)) else -1
-            d=t/2+.06
+            d=t/2+.005
             end=d+min(length*.7,.95)
             def leaf(n,l,r,b,T,mat):
                 g=affine_transform(box(-.10,l,-.055,r),[u,-v,v,u,x,y])
@@ -105,6 +105,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             leaf("open leaf bottom",d+.05,end-.05,lo+.04,lo+.16,"Frame")
             leaf("open leaf top",d+.05,end-.05,hi-.10,hi-.04,"Frame")
             leaf("open leaf glazing",d+.05,end-.05,lo+.16,hi-.10,"Glass")
+            leaf("door pull",end-.12,end-.08,lo+.85,lo+1.08,"Duct")
         else:
             n=max(1,math.ceil(length/1.65))
             div=[length*i/n for i in range(n+1)]
@@ -165,17 +166,32 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
     for s in recipe.get("stairs",[]):
         x,y=s["origin"]; width=s["width"]; run=s["run"]; rise=s["rise"]; count=s["steps"]
         going=run/count; riser=rise/count
-        # Butt-ended riser solids with a thin stepped finish on top.
+        # One closed stepped waist with a sloping soffit. Reuse the prism
+        # triangulator on the XZ section and rotate into world coordinates.
+        def side_solid(name,profile,side0,side1,mat,kind):
+            mesh=prism(sh.orient_polygons(Polygon(profile)),side0,side1)
+            matrix=np.array([[1,0,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]],dtype=float)
+            mesh.apply_transform(matrix)
+            B.add(identity(name),"IfcBuildingElementProxy",None,0,0,z,kind,mat,meshes=[mesh])
+        section=[(x,z)]
+        for i in range(count):
+            top=z+(i+1)*riser-.025
+            section.extend([(x+i*going,top),(x+(i+1)*going,top)])
+        section.extend([(x+run,z+rise-.34),(x+2*going,z)])
+        side_solid(s["name"]+" stepped waist",section,y,y+width,"Concrete","stair")
         for i in range(count):
             top=z+(i+1)*riser
-            rect(s["name"]+" tread",(x+i*going,y,x+(i+1)*going,y+width),z,top-.025,"Concrete","stair")
             rect(s["name"]+" tread finish",(x+i*going,y,x+(i+1)*going,y+width),top-.025,top,"Inset","stair")
         # Slim balustrade posts outside clear stair width.
         for side in (y-.035,y+width+.035):
             for i in range(0,count,3):
                 xx=x+(i+.5)*going; zz=z+(i+1)*riser
                 rect(s["name"]+" post",(xx-.025,side-.025,xx+.025,side+.025),zz,zz+.95,"Frame","guard")
-            start=np.array([x+going*.5,side,z+riser+.97]);end=np.array([x+run-going*.5,side,z+rise+.97])
+            # Glass infill sits outboard of the clear walking width, with
+            # a sloped top and bottom. Posts and cap are independent parts.
+            A=x+going*.5;C=x+run-going*.5
+            side_solid(s["name"]+" sloped balustrade",[(A,z+riser+.16),(C,z+rise+.16),(C,z+rise+.91),(A,z+riser+.91)],side-.012,side+.012,"Glass","guard")
+            start=np.array([A,side,z+riser+.97]);end=np.array([C,side,z+rise+.97])
             d=end-start
             mesh=tm.creation.box(extents=[np.linalg.norm(d),.055,.055])
             matrix=tm.geometry.align_vectors([1,0,0],d)

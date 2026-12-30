@@ -61,14 +61,14 @@ report["native_finish_uv_samples"]=uv_checks
 # Architectural review cameras. Actual scene, not a proxy model.
 scene.render.engine="CYCLES"
 scene.cycles.device="CPU"
-scene.cycles.samples=20
+scene.cycles.samples=16
 scene.cycles.use_denoising=True
 scene.render.resolution_x=960;scene.render.resolution_y=640;scene.render.resolution_percentage=100
 scene.render.image_settings.file_format="JPEG";scene.render.image_settings.quality=88
 scene.world=bpy.data.worlds.new("Daylight")
 scene.world.use_nodes=True
 bg=scene.world.node_tree.nodes.get("Background")
-bg.inputs["Color"].default_value=(.55,.67,.85,1);bg.inputs["Strength"].default_value=.65
+bg.inputs["Color"].default_value=(.55,.67,.85,1);bg.inputs["Strength"].default_value=.85
 bpy.ops.object.light_add(type="SUN",location=(3,-4,10))
 sun=bpy.context.object;sun.rotation_euler=(.38,-.5,-.4);sun.data.energy=2.0;sun.data.angle=.12
 # Ground plane outside enclosure.
@@ -85,5 +85,7 @@ def render(name,eye,target,lens):
     bpy.ops.render.render(write_still=True)
 render("exterior",(34,-25,19),(10,8,3),43)
 render("courtyard",(8,8,1.65),(17,13,3.5),20)
-render("interior",(13.5,2.5,1.65),(3.5,2.4,2),24)
+render("interior",(13.5,3.65,1.65),(3.5,2.1,2),22)
+render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
+render("terrace",(19,8,5.20),(8,9,4.7),24)
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
