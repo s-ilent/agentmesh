@@ -71,7 +71,7 @@ def receive(B,recipe,z,identity):
         obj=B.add(identity(name),"IfcMember" if role=="Frame" else "IfcBuildingElementProxy",
                   None,0,0,z,"profile_guard",role,meshes=[mesh])
         B.products[obj.GlobalId]["profile_uv"]={k:data[k] for k in
-                         ("vertices","uv","ring_size","closed","end_u","perimeter")}
+                         ("vertices","uv","ring_size","closed","end_u","perimeter","contours")}
         return data
     def shifted(path,delta):return [[x,y,Z+delta] for x,y,Z in path]
     def guard(name,path,*,closed=False,bottom=.23,top=1.10,curb=False,feet=()):

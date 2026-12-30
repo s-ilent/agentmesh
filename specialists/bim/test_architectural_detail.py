@@ -233,6 +233,16 @@ class DetailTest(unittest.TestCase):
             self.assertLessEqual(row["max_mitre"],2.5)
             self.assertEqual(len(row["uv"]),len(row["vertices"]))
         self.assertGreater(row["connectors"],0)
+        # Closed hollow duct section, including a horizontal-to-vertical
+        # elbow and a vertical initial tangent. One shell, annular ends.
+        outer=[(-.10,-.10),(.10,-.10),(.10,.10),(-.10,.10)]
+        hole=[(-.08,-.08),(-.08,.08),(.08,.08),(.08,-.08)]
+        row=junction_sweep([(0,0,0),(0,0,2),(2,0,2),(2,2,2)],outer,holes=[hole])
+        mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+        self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
+        self.assertAlmostEqual(mesh.volume,(.2**2-.16**2)*6,places=6)
+        self.assertEqual(mesh.euler_number,0)
+        self.assertEqual(len(row["contours"]),2)
         self.assertEqual(connected_paths([[(1,0),(2,0)],[(0,0),(1,0)]]),[([(0.,0.),(1.,0.),(2.,0.)],False)])
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):

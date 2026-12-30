@@ -128,7 +128,7 @@ def loft_mesh(sections):
     return r.reshape(-1,3),f
 
 
-def junction_sweep(path,profile,*,up=(0,0,1),closed=False,mitre_limit=2.5,
+def junction_sweep(path,profile,*,holes=(),up=(0,0,1),closed=False,mitre_limit=2.5,
                    join="auto",upright=False):
     """Manufactured profile sweep with common mitre rings and no internal caps.
 
@@ -147,14 +147,21 @@ def junction_sweep(path,profile,*,up=(0,0,1),closed=False,mitre_limit=2.5,
     from shapely import constrained_delaunay_triangles
     import trimesh as tm
     p=points(path,minimum=3 if closed else 2)
-    q=points(profile,dim=2,minimum=3)
-    region=Polygon(q)
-    if not region.is_valid or region.area<1e-10 or len(np.unique(q,axis=0))!=len(q):
+    outer=points(profile,dim=2,minimum=3)
+    inner=[points(h,dim=2,minimum=3) for h in holes]
+    region=Polygon(outer,inner)
+    if not region.is_valid or region.area<1e-10:
         raise ValueError("Invalid manufactured profile")
-    if not region.exterior.is_ccw:q=q[::-1];region=Polygon(q)
+    from shapely.geometry.polygon import orient
+    region=orient(region,sign=1.)
+    contours=[np.asarray(r.coords)[:-1] for r in (region.exterior,*region.interiors)]
+    q=np.concatenate(contours)
+    if len(np.unique(q,axis=0))!=len(q):
+        raise ValueError("Duplicate manufactured profile vertex")
+    offsets=np.r_[0,np.cumsum([len(r) for r in contours])].astype(int)
     if not math.isfinite(mitre_limit) or mitre_limit<1.5 or join not in ("auto","mitre","bevel"):
         raise ValueError("Invalid junction policy")
-    radius=max(np.linalg.norm(q,axis=1))
+    radius=max(abs(q[:,0])) if upright else max(np.linalg.norm(q,axis=1))
     # The chamfer is part of the same swept solid, not a separate box
     # overlapping two rails. Trim both incident segments before lofting.
     result=[];connectors=0
@@ -185,6 +192,10 @@ def junction_sweep(path,profile,*,up=(0,0,1),closed=False,mitre_limit=2.5,
         # Reuse the existing parallel-transport frame convention, here
         # on true segment tangents instead of averaged vertex tangents.
         ref=np.asarray(up,float)
+        if ref.shape!=(3,) or not np.isfinite(ref).all() or np.linalg.norm(ref)<1e-12:
+            raise ValueError("Invalid profile up direction")
+        if np.linalg.norm(np.cross(ref,t[0]))<1e-9:
+            ref=np.eye(3)[np.argmin(abs(t[0]))]
         first=unit(np.cross(ref,t[0]))
         def transport(a,b,v):
             cross=np.cross(a,b);sn=np.linalg.norm(cross);cs=float(np.clip(a@b,-1,1))
@@ -230,12 +241,18 @@ def junction_sweep(path,profile,*,up=(0,0,1),closed=False,mitre_limit=2.5,
             raise ValueError("Profile rings fold or consume segment")
     # Reuse the existing ruled loft's face ordering. Triangulate its caps
     # using the same constrained planar triangulator as profiles.extrude.
-    if closed:
-        faces=[(j*k+i,j*k+(i+1)%k,((j+1)%n)*k+(i+1)%k,((j+1)%n)*k+i)
-               for j in range(n) for i in range(k)]
-        verts=rings.reshape(-1,3)
-    else:
-        verts,polys=loft_mesh(rings);faces=polys[2:]
+    verts=rings.reshape(-1,3)
+    faces=[]
+    for a,b in zip(offsets,offsets[1:]):
+        size=b-a
+        if closed:
+            faces.extend((j*k+a+i,j*k+a+(i+1)%size,((j+1)%n)*k+a+(i+1)%size,((j+1)%n)*k+a+i)
+                         for j in range(n) for i in range(size))
+        else:
+            # Reuse loft sides for each contour; oriented holes face into
+            # the lumen, and the annular cap is triangulated only once.
+            _,polys=loft_mesh(rings[:,a:b])
+            faces.extend(tuple(int(v//size*k+a+v%size) for v in face) for face in polys[2:])
     triangles=[]
     for x,y,z,v in faces:triangles.extend(((x,y,z),(x,z,v)))
     if not closed:
@@ -250,12 +267,16 @@ def junction_sweep(path,profile,*,up=(0,0,1),closed=False,mitre_limit=2.5,
     if not mesh.is_watertight or not mesh.is_winding_consistent or mesh.volume<=1e-10:
         raise ValueError("Invalid joined profile solid")
     longitudinal=np.r_[np.zeros((1,k)),np.cumsum(np.linalg.norm(np.diff(rings,axis=0),axis=2),axis=0)]
-    around=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(np.r_[q,q[:1]],axis=0),axis=1))]
-    uv=np.stack((longitudinal,np.tile(around[:-1],(n,1))),axis=-1)
+    contours_uv=[];perimeters=[]
+    for a,b,contour in zip(offsets,offsets[1:],contours):
+        around=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(np.r_[contour,contour[:1]],axis=0),axis=1))]
+        contours_uv.append(around[:-1])
+        perimeters.append(dict(start=int(a),end=int(b),perimeter=float(around[-1])))
+    uv=np.stack((longitudinal,np.tile(np.concatenate(contours_uv),(n,1))),axis=-1)
     end=longitudinal[-1]+(np.linalg.norm(rings[0]-rings[-1],axis=1) if closed else 0.)
     return dict(vertices=mesh.vertices.tolist(),faces=mesh.faces.tolist(),path=p.tolist(),
                 uv=uv.reshape(-1,2).tolist(),ring_size=k,closed=closed,
-                end_u=end.tolist(),perimeter=float(around[-1]),
+                end_u=end.tolist(),perimeter=perimeters[0]["perimeter"],contours=perimeters,
                 junctions=len(ratios),connectors=connectors,max_mitre=max(ratios,default=1.),
                 max_join_error_m=max_error)
 

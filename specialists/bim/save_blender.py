@@ -54,7 +54,10 @@ for record in records:
                     u,v=profile["uv"][i]
                     if profile["closed"] and 0 in rings and n-1 in rings and i//k==0:
                         u=profile["end_u"][i%k]
-                    if 0 in cols and k-1 in cols and i%k==0:v=profile["perimeter"]
+                    for contour in profile.get("contours",[dict(start=0,end=k,perimeter=profile["perimeter"])]):
+                        start,end=contour["start"],contour["end"]
+                        if start in cols and end-1 in cols and i%k==start:
+                            v=contour["perimeter"]
                     uv.data[loop].uv=(u,v)
                     obj["bim_profile_uv_count"]+=1
                 continue
@@ -86,6 +89,31 @@ for record in records:
         raise ValueError("Native scene coordinates changed: "+obj.name)
     if any(list(p.vertices)!=src for p,src in zip(obj.data.polygons,record["faces"])):
         raise ValueError("Native scene topology changed: "+obj.name)
+    profile=record.get("profile_uv")
+    if profile:
+        # Re-evaluate stored sweep coordinates on the reopened IFC-derived
+        # mesh, including the explicitly designated perimeter/loop seams.
+        from mathutils.kdtree import KDTree
+        kd=KDTree(len(profile["vertices"]))
+        for i,v in enumerate(profile["vertices"]):kd.insert(v,i)
+        kd.balance()
+        match=[kd.find(v.co)[1] for v in obj.data.vertices]
+        k=profile["ring_size"];n=len(profile["vertices"])//k;verified=0
+        for face in obj.data.polygons:
+            ids=[match[obj.data.loops[i].vertex_index] for i in face.loop_indices]
+            rings={i//k for i in ids};cols={i%k for i in ids}
+            if len(rings)==1:continue
+            for loop,i in zip(face.loop_indices,ids):
+                u,v=profile["uv"][i]
+                if profile["closed"] and 0 in rings and n-1 in rings and i//k==0:u=profile["end_u"][i%k]
+                for contour in profile.get("contours",[dict(start=0,end=k,perimeter=profile["perimeter"])]):
+                    start,end=contour["start"],contour["end"]
+                    if start in cols and end-1 in cols and i%k==start:v=contour["perimeter"]
+                actual=obj.data.uv_layers.active.data[loop].uv
+                if max(abs(actual[0]-u),abs(actual[1]-v))>2e-6:
+                    raise ValueError("Joined profile UV changed on native reopen "+obj.name)
+                verified+=1
+        if verified!=obj.get("bim_profile_uv_count"):raise ValueError("Incomplete native profile UV verification")
 report=json.loads((out/"validation.json").read_text());report["native_reopen"]="passed"
 report["native_material_roles"]=sorted(materials)
 for role in materials:
