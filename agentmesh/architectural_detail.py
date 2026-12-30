@@ -334,3 +334,29 @@ def gable_height(section,v):
     if abs(v)>section["half_width"]+1e-6:
         raise ValueError("Roof coordinate outside section")
     return section["eave_height"]+max(0,section["half_width"]-abs(v))*section["slope"]
+
+
+def skylight_courses(rect, frame_width, mullion_pitch):
+    """Disjoint frame and glazing rectangles in roof plan coordinates.
+
+    rect is (u0,v0,u1,v1) in horizontal projection, not along-slope
+    distance. The receiver lifts each rectangle to the common roof plane.
+    """
+    x,y,X,Y=rect
+    if not all(isfinite(v) for v in (*rect,frame_width,mullion_pitch)):
+        raise ValueError("Nonfinite skylight dimensions")
+    if min(frame_width,mullion_pitch)<=0 or min(X-x,Y-y)<=2*frame_width+.10:
+        raise ValueError("Skylight opening too small")
+    n=max(1,ceil((X-x)/mullion_pitch))
+    u=[x+(X-x)*i/n for i in range(n+1)]
+    if u[1]-u[0]<=2*frame_width+.05:
+        raise ValueError("Skylight mullion consumes glazing")
+    parts=[("frame",(x,y,X,y+frame_width)),("frame",(x,Y-frame_width,X,Y)),
+           ("frame",(x,y+frame_width,x+frame_width,Y-frame_width)),
+           ("frame",(X-frame_width,y+frame_width,X,Y-frame_width))]
+    for q in u[1:-1]:
+        parts.append(("frame",(q-frame_width/2,y+frame_width,q+frame_width/2,Y-frame_width)))
+    for i,(a,b) in enumerate(zip(u,u[1:])):
+        parts.append(("glass",(a+(frame_width if i==0 else frame_width/2),y+frame_width,
+                               b-(frame_width if i==n-1 else frame_width/2),Y-frame_width)))
+    return parts

@@ -12,12 +12,13 @@ levels=json.loads((out/"resolved_recipe.json").read_text())
 report=json.loads((out/"validation.json").read_text())
 # Build native BVHs, excluding transparent door/window panes only where
 # actual apertures are meant to remain open (glass remains an obstacle).
-verts=[];faces=[]
+verts=[];faces=[];face_materials=[]
 for o in scene.objects:
     if o.type!="MESH":continue
     offset=len(verts)
     verts.extend([o.matrix_world@v.co for v in o.data.vertices])
     faces.extend([tuple(offset+i for i in f.vertices) for f in o.data.polygons])
+    face_materials.extend([o.get("bim_material")]*len(o.data.polygons))
 tree=BVHTree.FromPolygons(verts,faces,all_triangles=True)
 checks=[]
 def free(origin,direction,length,label):
@@ -40,6 +41,18 @@ for l in levels:
             if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError("missing atrium floor "+str(tuple(p)))
             free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in l.get("roof_glazing_samples",[]):
+        hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
+        if hit[0] is None or face_materials[hit[2]]!=sample["expected"]:
+            raise ValueError(sample["name"]+": glazing ray failed")
+        checks.append(sample["name"]+" glazing")
+    for sample in l.get("open_roof_samples",[]):
+        p=Vector((*sample["xy"],sample["origin_z"]))
+        hit=tree.ray_cast(p,Vector((0,0,1)),sample["target_z"]-p.z+.05)
+        if (hit[0] is None or abs(hit[0].z-sample["target_z"])>2e-5 or
+                face_materials[hit[2]]!=sample["expected"]):
+            raise ValueError(sample["name"]+": open roof blocked or missing")
+        checks.append(sample["name"]+" exposed ceiling")
     for sample in l.get("pitched_roof_samples",[]):
         p=Vector((*sample["xy"],sample["top"]+.25))
         hit=tree.ray_cast(p,Vector((0,0,-1)),.5)[0]
@@ -159,6 +172,9 @@ for l in levels:
             x,y=assembly["camera_target"]
             render("roof",(x+12,y-17,assembly["ridge_elevation"]+8),
                    (x,y,assembly["ridge_elevation"]-.6),36)
+            if assembly.get("open_interior"):
+                render("roof-interior",(x-3.5,y-.25,l["elevation"]+1.65),
+                       (x+2,y,assembly["ridge_elevation"]-.45),20)
             break
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 

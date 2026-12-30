@@ -358,3 +358,34 @@ base is checked against deck support. This is not structural or
 weatherproofing certification.
 
 Build `examples/courtyard_atrium.json` for the sixth example.
+
+
+### Exposed daylight roofs
+
+A pitched roof may specify `open_interior: true` and the owning indoor
+`room`. After topology resolution, the deck and ceiling finish are cut
+inside the roof's closure wall, retaining a 35 mm deck bearing lip.
+The existing coffer and service layout consumes the same opening.
+The roof footprint must fit entirely within a clear room; beams
+and other ceiling assemblies must not intersect the new opening.
+Additional IFC air-space solids describe the increased room volume.
+
+Optional `skylights` use local roof-plan rectangles `rect: [u0,v0,u1,v1]`
+in metres, with `frame_width` and `mullion_pitch`. They must lie on one
+slope and clear the ridge and closure. The roof skin is actually cut;
+a disjoint frame and recessed glass panes fill the opening. The rect
+is in horizontal projection, while the rendered UVs remain metric
+on the actual sloped plane.
+
+Optional `clerestories` use `side: "north"|"south"` (local +v/-v eave),
+`span: [u0,u1]`, `sill` and `head` measured above the deck, plus
+`frame_width` and `mullion_pitch`. Sill and head must fit below the
+minimum eave height. The wall closure is split around the opening.
+This creates actual transmissive glass solids, not opaque wall
+textures or overlapping proxy glazing.
+
+The native reviewer casts rays from above the roof and from inside
+the open ceiling, checking the first hit's height and material role.
+Clerestory rays verify glass through the vertical wall opening.
+See `examples/courtyard_daylight.json`. This receiver does not solve
+arbitrary hips, valleys, roof drainage or structural engineering.
