@@ -4,6 +4,7 @@ on:
     paths:
       - 'specialists/bim/**'
       - 'agentmesh/architectural_detail.py'
+      - 'agentmesh/roof_plan.py'
       - 'agentmesh/architectural_finish.py'
       - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'
@@ -32,6 +33,8 @@ jobs:
             artifact: courtyard-atrium
           - recipe: courtyard_daylight
             artifact: courtyard-daylight
+          - recipe: courtyard_compound
+            artifact: courtyard-compound
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

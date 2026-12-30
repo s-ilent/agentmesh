@@ -55,6 +55,8 @@ def deck_openings(recipe,indoor,allroof,existing):
         if cut.intersection(existing).area>1e-7:
             raise ValueError(name+": deck opening overlaps another ceiling void")
         out.append(dict(name=name,room=owner,vertices=list(cut.exterior.coords)))
+    from compound_roof import deck_openings as compound_openings
+    out.extend(compound_openings(recipe,indoor,allroof,existing,prior))
     return out
 
 def receive_roofs(B,recipe,roof_support,z,h,contacts,generated):

@@ -200,7 +200,7 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     floor_support=allfloor.difference(floor_void)
     # Resolve pitched roof deck cuts only after Homemaker room readback.
     # The same hole clips the structural deck, ceiling finish and coffer grid.
-    if recipe.get("pitched_roofs"):
+    if recipe.get("pitched_roofs") or recipe.get("compound_roofs"):
         from roof_geometry import deck_openings
         opening_specs=deck_openings(recipe,indoor,allroof.difference(roof_omit),ceiling_void)
         recipe["roof_deck_openings"]=opening_specs

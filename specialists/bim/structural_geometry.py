@@ -161,4 +161,6 @@ def receive(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support,
         generated.append(dict(name="Roof parapet",type="parapet",components=3))
     from roof_geometry import receive_roofs
     receive_roofs(B,recipe,roof_support,z,h,contact,generated)
+    from compound_roof import receive as receive_compound
+    receive_compound(B,recipe,roof_support,z,h,contact,generated)
     return union(overhead)

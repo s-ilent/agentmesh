@@ -389,3 +389,51 @@ the open ceiling, checking the first hit's height and material role.
 Clerestory rays verify glass through the vertical wall opening.
 See `examples/courtyard_daylight.json`. This receiver does not solve
 arbitrary hips, valleys, roof drainage or structural engineering.
+
+
+### Compound hip roofs
+
+`compound_roofs` accepts one to eight rectangular, oriented hip
+wings per connected roof plan, with a common `eave_height` and
+independent wing `pitch_deg`. The planar arrangement solver in
+`agentmesh.roof_plan` computes the lower envelope of the four
+inward eave planes for each hip, and the upper envelope of the
+overlapping wings. Equal planes merge; the roof is cut into
+non-overlapping facets before mesh generation. The solved plan
+identifies ridges, hips and valleys and checks area coverage and
+height continuity along joins and eaves.
+
+```json
+"compound_roofs": [
+  {
+    "name": "North west roof",
+    "eave_height": 0.28,
+    "skin_depth": 0.10,
+    "wall_width": 0.16,
+    "wings": [
+      {"center":[9.75,13.5],"length":17.3,"width":4.2,"pitch_deg":28},
+      {"center":[3.45,10.05],"length":9.1,"width":5.5,"heading_deg":90,"pitch_deg":28}
+    ]
+  }
+]
+```
+
+Retain the deck for multi-room roofs, or opt into an exposed
+interior by naming one containing clear indoor `room` and setting
+`open_interior: true`. The actual union footprint, rather than
+individual rectangles, drives the closure wall and deck opening.
+Optional `skylights` have `center`, `length`, `width`, optional
+`heading_deg`, `frame_width` and `mullion_pitch`. Each fits
+wholly within one facet, away from the eave, hips and valleys.
+They are physical openings with fitted frame and glass parts.
+
+The resolved recipe records plan facets, plane coefficients and
+seam vertices. IFC mesh sections check the roof solids and
+vertical bearing patches; Blender rays sample both sides of the
+classified seams and verify roof elevations. Separate roof
+facets are closed, butt-jointed IFC elements, with shared
+sloping boundary coordinates; no overlapping whole-wing solids.
+See `examples/courtyard_compound.json`. This is a wing-envelope
+solver, not a general straight-skeleton solution for arbitrary
+polygons, disconnected plans, courtyards within roofs, or
+intersecting gable ends. No drainage or load certification.

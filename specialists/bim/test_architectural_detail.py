@@ -103,6 +103,22 @@ class DetailTest(unittest.TestCase):
                 self.assertFalse(min(a[2],b[2])-max(a[0],b[0])>1e-8 and
                                  min(a[3],b[3])-max(a[1],b[1])>1e-8)
         with self.assertRaises(ValueError):skylight_courses((0,0,.1,1),.065,1)
+    def test_hip_roof_arrangement(self):
+        from agentmesh.roof_plan import resolve_hips, height
+        wing=dict(center=[0,0],length=10,width=4)
+        one=resolve_hips([wing])
+        self.assertEqual(len(one["facets"]),4)
+        self.assertEqual({s["kind"] for s in one["seams"]},{"hip","ridge"})
+        self.assertAlmostEqual(one["footprint"].area,40)
+        cross=resolve_hips([wing,dict(center=[2,0],length=8,width=3,heading_deg=32,pitch_deg=31)])
+        self.assertIn("valley",{s["kind"] for s in cross["seams"]})
+        self.assertLess(cross["max_seam_gap_m"],2e-6)
+        self.assertLess(cross["coverage_error_m2"],1e-5)
+        self.assertLess(cross["overlap_m2"],1e-5)
+        duplicate=resolve_hips([wing,wing])
+        self.assertEqual(len(duplicate["facets"]),4)
+        with self.assertRaises(ValueError):
+            resolve_hips([wing,dict(wing,center=[40,0])])
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

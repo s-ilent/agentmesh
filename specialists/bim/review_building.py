@@ -53,6 +53,12 @@ for l in levels:
                 face_materials[hit[2]]!=sample["expected"]):
             raise ValueError(sample["name"]+": open roof blocked or missing")
         checks.append(sample["name"]+" exposed ceiling")
+    for sample in l.get("roof_seam_samples",[]):
+        p=Vector((*sample["xy"],sample["top"]+.20))
+        hit=tree.ray_cast(p,Vector((0,0,-1)),.45)
+        if hit[0] is None or abs(hit[0].z-sample["top"])>2e-5 or face_materials[hit[2]]!="PitchedRoof":
+            raise ValueError(sample["name"]+": "+sample["kind"]+" seam mismatch")
+        checks.append(sample["name"]+" "+sample["kind"]+" seam")
     for sample in l.get("pitched_roof_samples",[]):
         p=Vector((*sample["xy"],sample["top"]+.25))
         hit=tree.ray_cast(p,Vector((0,0,-1)),.5)[0]
@@ -111,6 +117,7 @@ for o in scene.objects:
                 raise ValueError("Nonmetric roof edge UV "+o.name)
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
+report["native_roof_seam_samples"]=sum(len(l.get("roof_seam_samples",[])) for l in levels)
 (out/"validation.json").write_text(json.dumps(report,indent=2))
 # Architectural review cameras. Actual scene, not a proxy model.
 scene.render.engine="CYCLES"
@@ -168,14 +175,14 @@ for l in levels:
                (xy[0],xy[1],l["elevation"]+4.4),23)
         break
     for assembly in l.get("structural_assemblies_result",[]):
-        if assembly["type"]=="gable_roof":
+        if assembly["type"] in ("gable_roof","compound_roof"):
             x,y=assembly["camera_target"]
-            render("roof",(x+12,y-17,assembly["ridge_elevation"]+8),
+            suffix="" if assembly["type"]=="gable_roof" else "-"+assembly["name"].lower().replace(" ","-")
+            render("roof"+suffix,(x+12,y-17,assembly["ridge_elevation"]+8),
                    (x,y,assembly["ridge_elevation"]-.6),36)
             if assembly.get("open_interior"):
-                render("roof-interior",(x-3.5,y-.25,l["elevation"]+1.65),
+                render("roof-interior"+suffix,(x-3.5,y-.25,l["elevation"]+1.65),
                        (x+2,y,assembly["ridge_elevation"]-.45),20)
-            break
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 
 # Preserve the clean game-environment scene; also provide a ready-to-render
