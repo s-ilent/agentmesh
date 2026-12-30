@@ -59,8 +59,14 @@ def audit(records):
                 overlaps.append(item)
     return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; door frame seating and guard joints explicitly permitted; sloped stair body and guard components excluded"}
 if __name__=="__main__":
-    import sys
-    root=Path(sys.argv[1])
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output",type=Path)
+    parser.add_argument("--strict",action="store_true",help="Exit nonzero on unexpected intersections")
+    args=parser.parse_args()
+    root=args.output
     result=audit(json.loads((root/"meshes.json").read_text()))
     (root/"intersections.json").write_text(json.dumps(result,indent=2))
     print(json.dumps({"intersection_audit":result["counts"],"unexpected_examples":[p for p in result["overlaps"] if not p["intentional"]][:15]},indent=2))
+    if args.strict and result["counts"].get("unexpected",0):
+        raise SystemExit("Unexpected assembly intersections")

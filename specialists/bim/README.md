@@ -1,11 +1,13 @@
 # Architecture / BIM specialist
 
-Author a single-storey architectural foundation from editable metric JSON,
+Author single- or multi-storey architectural foundations from editable metric JSON,
 with shared space boundaries rather than individually placed wall boxes.
 The optional tool uses actual Homemaker/Molior + Topologic closed cells to
 resolve the spatial topology and IfcOpenShell to author and read back IFC4
 geometry. The default residential population rules are intentionally not used.
-No doors, windows, decoration or furniture are invented.
+Single-storey mode does not invent doors, windows, decoration or furniture.
+Multi-storey mode generates reusable glazed bays, open doors and finish
+assemblies from the authored spatial relationships.
 
 ## Setup and build
 
@@ -62,12 +64,56 @@ a generic baseline, not an automatic material conversion from existing
 rooms. Regenerate the foundation from its source, keep bespoke fitouts
 separate, and validate furniture clearance in the finished scene.
 
-**Scope:** this first generic tool handles flat single-storey prism cells,
-constant thickness, planar slabs, explicitly declared apertures and
-open terraces. Multi-storey stairwells, sloping roofs, curved walls, glazed
-door/window assemblies, automatic fitout migration and runtime collision
-are not implemented. The report qualifies the shell, not the complete
-furnished scene. Output belongs in the consuming project, not this repo.
+**Scope:** single-storey mode handles flat prism cells, constant thickness,
+planar slabs, explicitly declared apertures and open terraces. Multi-storey
+mode additionally supports straight stair flights, landings, glazing,
+partitions and guards. Sloping roofs, curved walls, switchback stairs,
+automatic fitout migration and runtime collision are not implemented.
+The report qualifies generated architecture, not a complete furnished scene.
+Output belongs in the consuming project, not this repo.
+
+## Multi-level courtyard example
+
+```sh
+python am.py bim specialists/bim/examples/courtyard.json ./build/courtyard \
+  --homemaker ./bim-upstream/homemaker-addon --blender blender
+blender -b --python-exit-code 1 -P specialists/bim/review_building.py -- ./build/courtyard
+```
+
+The example builds a two-storey glazed pavilion around an open courtyard,
+with chamfered outside corners, a straight stair and landing, upper terrace,
+glazed partitions, tile insets, coffered ceiling panels, exposed ducts and
+grilles. Review generates five JPEGs from the actual native Blender mesh.
+The BIM courtyard GitHub Actions workflow publishes the scene, IFC, reports,
+and renders.
+
+Use the top-level layer dimensions as defaults; each entry in `levels`
+supplies an `elevation` and `rooms` (optionally overriding layer dimensions).
+Adjacent elevations must meet at lower clear height + ceiling finish + upper
+slab depth. Name indoor/outdoor cells; auto apertures follow common edges,
+while explicit `apertures` override automatic bays. A stair declares
+`name`, `from`, `to`, the lower and upper `rooms`, XY `origin`, clear
+`width`, and positive-X `run`. The builder derives the rise, treads,
+slab opening, guard and landing clearance. Use an empty output directory.
+
+From Python with the optional BIM requirements installed, import
+`build_multilevel(recipe, out, homemaker)` from `multilevel.py` (add
+`specialists/bim` to your import path); pass the decoded recipe and
+absolute Path objects for output and the pinned Homemaker checkout.
+For standalone single-storey recipes use `build.build`. The same IFC
+builder and topology bridge are used in both paths.
+
+Multi-storey builds emit `resolved_recipe.json`, vertical footprint
+relationships in `topology.json`, stable component IDs, and
+`intersections.json`. The build fails on unexpected positive-area
+intersections between evaluated prismatic meshes, with IDs and coordinates
+in the report. Door-frame seating and guard joints are classified as intended;
+sloped stair bodies, inclined balustrades and handrails are excluded from the
+prismatic intersection audit. The Blender review separately ray-tests
+doorways, stair treads and headroom, landing support, and floor UV phase.
+These sampled checks are not a full swept-volume or structural-code
+certification. Native review must be run explicitly to generate its checks
+and renders.
 
 ## Architectural finish-detail layouts
 
@@ -95,8 +141,10 @@ APIs, not a new room-layout/boolean/BIM stack.
 Each Piece provides `bounds`, `center`, `size` and a material/role key. The
 consumer keeps separate finish collections, real material assets and lighting;
 never replace structural slabs, IFC openings, or circulation with these parts.
-For an irregular footprint, partition the resolved supported area into explicit
-nonoverlapping rectangles first. Arbitrary curved walls, HVAC engineering,
+For standalone rectangular schedules, partition the resolved supported area
+into explicit nonoverlapping rectangles first. The multi-level receiver
+clips the existing rectangular coffer schedules to the actual inset room
+polygon and stair voids; it omits services that do not fit. Arbitrary curved walls, HVAC engineering,
 structural sizing, and full-world placement validation are outside this recipe.
 
 Run `python -m unittest discover -s specialists/bim -p test_architectural_detail.py`

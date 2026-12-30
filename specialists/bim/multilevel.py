@@ -73,6 +73,7 @@ def aperture_layout(level):
 def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
     t=recipe["wall_thickness"]
     counts={}
+    door_trim_cuts=[]
     def identity(name):
         counts[name]=counts.get(name,0)+1
         return f'{name} {counts[name]:03}'
@@ -87,6 +88,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
         def framed(name,r,depth,mat,offset=0):
             l,b,R,T=r
             g=affine_transform(box(l,offset-depth/2,R,offset+depth/2),[u,-v,v,u,x,y])
+            if a["assembly"]=="door" and b<z+.10 and T>z:
+                door_trim_cuts.append(g)
             return add(name,g,b,T,mat)
         if a["assembly"]=="door":
             # Face-mounted jambs preserve the authored clear walkable span.
@@ -99,6 +102,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             def leaf(n,l,r,b,T,mat):
                 g=affine_transform(box(-.10,l,-.055,r),[u,-v,v,u,x,y])
                 if sign<0:g=affine_transform(box(-.10,-r,-.055,-l),[u,-v,v,u,x,y])
+                if b<z+.10 and T>z:
+                    door_trim_cuts.append(g)
                 add(a["name"]+" "+n,g,b,T,mat)
             leaf("open leaf stile",d,d+.05,lo+.04,hi-.04,"Frame")
             leaf("open leaf stile",end-.05,end,lo+.04,hi-.04,"Frame")
@@ -118,51 +123,62 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
                 L=l+(w if i==0 else w/2)
                 U=R-(w if i==n-1 else w/2)
                 framed(a["name"]+" pane",(L,lo+w,U,hi-w),.025,"Glass")
+    # Clip the trim against the actual generated door-frame/leaf footprints,
+    # not only the nominal aperture. A leaf parked beside the clear opening
+    # can intersect the skirting even though every doorway ray is clear.
+    door_keepout=union(g.buffer(.005,join_style="mitre") for g in door_trim_cuts)
     # Base trims follow the actual resolved clear walls, not cell centre lines.
-    # Clipped wall skins keep openings clear.
     for n,p in indoor.items():
         clear=p.buffer(-t/2,join_style="mitre")
         if clear.is_empty:continue
         trim=clear.difference(clear.buffer(-.035,join_style="mitre"))
         trim=trim.difference(union(g.buffer(.055,join_style="mitre") for _,g,l,_ in cuts if l==0))
+        trim=sh.difference(trim,door_keepout,grid_size=1e-7)
         add(n+" skirting",trim,z,z+.10,"Frame")
-        # Existing layout tool accepts rectangles; derive conservative covered
-        # bays and subtract the vertical circulation void, including landing.
-        x,y,X,Y=clear.bounds
-        r=(x+.06,y+.06,X-.06,Y-.06)
-        if not clear.covers(box(*r)):
-            # Largest safe axis-aligned rectangle inside the irregular cell.
-            xs=sorted({x+.06,X-.06,*[v[0] for v in clear.exterior.coords]})
-            ys=sorted({y+.06,Y-.06,*[v[1] for v in clear.exterior.coords]})
-            candidates=[(a+.06,b+.06,c-.06,d-.06) for a in xs for c in xs if c-a>1
-                        for b in ys for d in ys if d-b>1]
-            candidates=[q for q in candidates if clear.covers(box(*q))]
-            if not candidates:continue
-            r=max(candidates,key=lambda q:box(*q).area)
-        # Reserve an exposed service strip. No duct penetrates the backing.
-        if r[3]-r[1]>2:
-            duct=(r[0]+.25,r[1]+.12,r[2]-.25,r[1]+.42)
-            # Avoid stair ceiling voids.
-            if not any(box(*duct).intersects(Polygon(hole)) for hole in recipe.get("ceiling_voids",[])):
+        # Schedule the existing coffer grid in a stable metric bounding frame,
+        # then clip the actual pieces to the supported polygon. Unlike choosing
+        # only its largest rectangle, this also covers chamfers and L-shaped
+        # wings. Keep the small perimeter reveal and real circulation void.
+        covered=clear.buffer(-.06,join_style="mitre")
+        if covered.is_empty:continue
+        x,y,X,Y=covered.bounds
+        r=(x,y,X,Y)
+        voids=union(Polygon(hole) for hole in recipe.get("ceiling_voids",[]))
+        supported=sh.difference(covered,voids,grid_size=1e-7)
+        if supported.is_empty:continue
+        # Reserve a service strip only when the entire duct fits. A diagonal
+        # corner or stair opening must not be spanned by an exposed duct.
+        if Y-y>2 and X-x>1:
+            duct=(x+.25,y+.12,X-.25,y+.42)
+            if supported.covers(box(*duct)):
                 rect(n+" exposed supply duct",duct,z+h-.28,z+h-.06,"Duct")
                 for i in range(1,max(2,int((duct[2]-duct[0])/2))):
                     xx=duct[0]+(duct[2]-duct[0])*i/max(2,int((duct[2]-duct[0])/2))
                     rect(n+" duct collar",(xx-.015,duct[1]-.01,xx+.015,duct[3]+.01),z+h-.29,z+h-.28,"Frame")
-            r=(r[0],r[1]+.58,r[2],r[3])
+                r=(x,y+.58,X,Y)
+                supported=sh.intersection(supported,box(*r),grid_size=1e-7)
         regions=[r]
         for hole in recipe.get("ceiling_voids",[]):
             regions=[s for q in regions for s in subtract_rect(q,Polygon(hole).bounds)]
-        for ri,q in enumerate(regions):
+        for q in regions:
             if min(q[2]-q[0],q[3]-q[1])<.8:continue
-            detail,bays=ceiling_bays(q,z+h,pitch=(1.6,1.5),services=[(0,0)])
+            cover=sh.intersection(supported,box(*q),grid_size=1e-7)
+            if cover.is_empty:continue
+            detail,bays=ceiling_bays(q,z+h,pitch=(1.6,1.5))
+            # Place a service grille only in a fully supported bay.
+            service=next((b["index"] for b in bays if cover.covers(box(*b["rect"]))),None)
+            if service is not None:
+                detail,bays=ceiling_bays(q,z+h,pitch=(1.6,1.5),services=[service])
             for p in detail:
                 x0,y0,z0,x1,y1,z1=p.bounds
-                rect(n+" "+p.name,(x0,y0,x1,y1),z0,z1,
-                     {"beam":"CeilingBeam","panel":"Ceiling","backing":"Ceiling","metal":"Frame"}[p.role])
+                g=sh.intersection(box(x0,y0,x1,y1),cover,grid_size=1e-7)
+                add(n+" "+p.name,g,z0,z1,
+                    {"beam":"CeilingBeam","panel":"Ceiling","backing":"Ceiling","metal":"Frame"}[p.role])
             for bay in bays:
                 cx,cy,cz=bay["center"]
-                if not bay["service"]:
-                    rect(n+" recessed luminaire",(cx-.30,cy-.05,cx+.30,cy+.05),cz-.012,cz,"Light")
+                light=(cx-.30,cy-.05,cx+.30,cy+.05)
+                if not bay["service"] and cover.covers(box(*light)):
+                    rect(n+" recessed luminaire",light,cz-.012,cz,"Light")
 
     # Stair components are authored once by the lower level, with the opening
     # derived from their run and upper landing in build_multilevel.
@@ -276,5 +292,16 @@ def build_multilevel(recipe,out,homemaker):
     (out/"resolved_recipe.json").write_text(json.dumps(levels,indent=2))
     report={"status":"passed","levels":reports,"vertical_relationships":relationships,
             "solids":len(records),"triangles":sum(len(r["faces"]) for r in records)}
+    # The intersection audit is part of a normal multi-level build, not an
+    # optional CI-only diagnostic. Persist the evidence even on failure.
+    from audit_assembly import audit
+    intersections=audit(records)
+    (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
+    report["intersection_audit"]=intersections["counts"]
+    report["intersection_scope"]=intersections["scope"]
+    if intersections["counts"].get("unexpected",0):
+        report["status"]="failed"
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
+    if report["status"]!="passed":
+        raise ValueError("Unexpected assembly intersections; see intersections.json")
