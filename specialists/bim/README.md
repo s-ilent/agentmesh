@@ -607,3 +607,6 @@ door/void clearances and reserves the screen against fitouts. This
 creates open cubicle arrangements, not enclosed IFC cells. See
 `examples/courtyard_partitions.json`. Privacy glass is a rough
 transmissive material; acoustic/fire ratings are not implied.
+
+Glazed partition bays also receive native horizontal pane probes. Existing
+glass-door leaf component names are preserved for stable IFC/Blender IDs.

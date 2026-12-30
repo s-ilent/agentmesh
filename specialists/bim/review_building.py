@@ -41,6 +41,11 @@ for l in levels:
             if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError("missing atrium floor "+str(tuple(p)))
             free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in l.get("partition_glass_samples",[]):
+        hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
+        if hit[0] is None or face_materials[hit[2]]!="Glass":
+            raise ValueError(sample["name"]+": interior partition glass missing or obstructed")
+        checks.append(sample["name"]+" partition glazing")
     for sample in l.get("screen_samples",[]):
         origin=Vector(sample["origin"])
         hit=tree.ray_cast(origin,Vector(sample["direction"]),abs(sample["target"]-origin.z)+.04)
@@ -157,6 +162,7 @@ for o in scene.objects:
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
 report["native_service_samples"]=sum(len(l.get("service_samples",[])) for l in levels)
+report["native_partition_glass_samples"]=sum(len(l.get("partition_glass_samples",[])) for l in levels)
 report["native_screen_samples"]=sum(len(l.get("screen_samples",[])) for l in levels)
 report["native_fitout_samples"]=sum(len(l.get("fitout_samples",[])) for l in levels)
 report["native_network_air_rays"]=sum(len(l.get("network_air_rays",[])) for l in levels)

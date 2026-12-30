@@ -116,6 +116,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     counts={}
     door_trim_cuts=[]
     leaf_keepouts=[]
+    partition_pairs={frozenset(q["rooms"]) for q in recipe.get("partition_interfaces",[]) if q.get("mode","glazed")=="glazed"}
+    partition_samples=recipe["partition_glass_samples"]=[]
     # Resolve doors against the same projected guards and floor voids that
     # the receiver actually builds. Never suppress an intersection warning.
     guard_keepout=union(LineString(edge).buffer(.065,cap_style="flat")
@@ -181,15 +183,24 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             leaf("open leaf top",d+.05,end-.05,hi-.10,hi-.04,"Frame")
             leaf_role=a.get("leaf_material","glass")
             if leaf_role not in ("glass","solid"):raise ValueError(a["name"]+": invalid door leaf material")
-            leaf("open leaf infill",d+.05,end-.05,lo+.16,hi-.10,"Glass" if leaf_role=="glass" else "ScreenPanel")
+            leaf("open leaf glazing" if leaf_role=="glass" else "open leaf solid panel",
+                 d+.05,end-.05,lo+.16,hi-.10,"Glass" if leaf_role=="glass" else "ScreenPanel")
             pull=project(-hinge_offset-.07,-hinge_offset-.045,end-.12,end-.08,sign,hinge)
             add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
+            sampled=False
             for role,r in glazing_grid(length,lo,hi,w,style["mullion_pitch"],
                                        transoms=style["transoms"],opaque_base=style["opaque_base"]):
                 mat={"pane":"Glass","spandrel":"Spandrel"}.get(role,"Frame")
                 depth=style["glass_depth"] if role in ("pane","spandrel") else style["frame_depth"]
                 framed(a["name"]+" "+role,r,depth,mat)
+                if role=="pane" and not sampled and frozenset(a["rooms"]) in partition_pairs:
+                    A,b,C,T=r;mid=(A+C)/2
+                    px,py=x+u*mid,y+v*mid
+                    reach=t/2+.16
+                    partition_samples.append(dict(name=a["name"],origin=[px-v*reach,py+u*reach,(b+T)/2],
+                                                  direction=[v,-u,0],distance=2*reach))
+                    sampled=True
     from facade_geometry import articulate
     articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add)
     from structural_geometry import receive
