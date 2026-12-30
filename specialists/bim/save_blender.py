@@ -36,9 +36,17 @@ for record in records:
         # across every vertical face (including irregular diagonal walls).
         from mathutils import Vector
         n=face.normal
-        tangent=Vector((1,0,0)) if abs(n.z)>.9 else Vector((-n.y,n.x,0)).normalized()
+        horizontal=abs(n.z)>1-1e-7
+        tangent=Vector((1,0,0)) if horizontal else Vector((-n.y,n.x,0)).normalized()
         if tangent.x<-.00001 or (abs(tangent.x)<.00001 and tangent.y<0):tangent=-tangent
-        axis=Vector((0,1,0)) if abs(n.z)>.9 else Vector((0,0,1))
+        if horizontal:
+            axis=Vector((0,1,0))
+        elif abs(n.z)<1e-7:
+            axis=Vector((0,0,1))
+        else:
+            # Real slope-plane distance, not foreshortened XY or vertical Z.
+            axis=n.cross(tangent).normalized()
+            if axis.z<0:axis=-axis
         for i in face.loop_indices:
             co=mesh.vertices[mesh.loops[i].vertex_index].co;uv.data[i].uv=(co.dot(tangent),co.dot(axis))
 path=out/"building.blend"

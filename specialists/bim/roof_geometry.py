@@ -48,11 +48,15 @@ def receive_roofs(B,recipe,roof_support,z,h,contacts,generated):
             result=[]
             for p in pieces(g):
                 mesh=prism(p,0,1)
+                vertices=[]
                 for v in mesh.vertices:
                     u,y,f=map(float,v)
                     hh=gable_height(section,y)
                     height=datum+hh+f*section["skin_depth"] if skin else datum+f*hh
-                    v[:]=(ox+c*u-s*y,oy+s*u+c*y,height)
+                    vertices.append((ox+c*u-s*y,oy+s*u+c*y,height))
+                # Replace tracked vertex data as a whole, invalidating cached
+                # prism bounds, surface area and volume before IFC export.
+                mesh.vertices=vertices
                 if not mesh.is_watertight or not mesh.is_winding_consistent or mesh.volume<=0:
                     raise ValueError(name+": invalid sloped roof mesh")
                 result.append(mesh)

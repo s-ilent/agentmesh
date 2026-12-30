@@ -350,6 +350,8 @@ fully supported by the actual deck. The flat ceiling/deck remains,
 so this is a raised attic roof, not yet an exposed sloped interior
 ceiling or an arbitrary-polygon hip/valley solver. Parapet and gable
 assemblies are mutually exclusive on this receiver.
+Slope UVs measure actual surface distance, not the horizontal projection;
+the native reviewer checks physical edge lengths against the UVs.
 Actual mesh section checks sample sloped roof pairs at three heights
 per interval; native rays verify the roof elevations, and the closure
 base is checked against deck support. This is not structural or

@@ -84,6 +84,20 @@ for o in scene.objects:
             uv_checks+=1
 report["native_clearance_samples"]=len(checks)
 report["native_finish_uv_samples"]=uv_checks
+roof_edges=0
+for o in scene.objects:
+    if o.type!="MESH" or o.get("bim_kind")!="pitched_roof":continue
+    mesh=o.data
+    layer=mesh.uv_layers.active
+    for face in mesh.polygons:
+        loops=list(face.loop_indices)
+        for i,j in zip(loops,loops[1:]+loops[:1]):
+            v=mesh.vertices[mesh.loops[i].vertex_index].co
+            w=mesh.vertices[mesh.loops[j].vertex_index].co
+            if abs((v-w).length-(layer.data[i].uv-layer.data[j].uv).length)>1e-5:
+                raise ValueError("Nonmetric roof edge UV "+o.name)
+            roof_edges+=1
+report["native_roof_uv_edges"]=roof_edges
 (out/"validation.json").write_text(json.dumps(report,indent=2))
 # Architectural review cameras. Actual scene, not a proxy model.
 scene.render.engine="CYCLES"
