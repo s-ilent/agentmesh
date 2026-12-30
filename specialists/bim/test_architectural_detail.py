@@ -132,6 +132,20 @@ class DetailTest(unittest.TestCase):
             self.assertAlmostEqual(a,b,places=7)
         with self.assertRaises(ValueError):
             extend_eaves([wing,dict(wing,pitch_deg=30)],eave_height=.30,overhang=.22)
+    def test_service_routes(self):
+        from agentmesh.service_plan import strip,pipe_mesh,stations
+        import trimesh as tm
+        p=[(0,0),(3,0),(3,2),(5,2)]
+        self.assertAlmostEqual(strip(p,.3).area,7*.3)
+        self.assertAlmostEqual(strip(p,.2).area,7*.2)
+        self.assertTrue(strip(p,.3).buffer(1e-7).covers(strip(p,.2)))
+        v,f=pipe_mesh(p,.075,.006,3)
+        mesh=tm.Trimesh(v,f,process=False)
+        self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
+        expected=16/2*math.sin(2*math.pi/16)*(.075**2-.069**2)*7
+        self.assertAlmostEqual(abs(mesh.volume),expected,places=6)
+        self.assertGreater(len(stations(p,1.4)),3)
+        with self.assertRaises(ValueError):strip([(0,0),(3,0),(1,0)],.3)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

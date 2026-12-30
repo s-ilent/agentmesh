@@ -41,6 +41,13 @@ for l in levels:
             if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError("missing atrium floor "+str(tuple(p)))
             free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in l.get("service_samples",[]):
+        origin=Vector((*sample["xy"],sample["origin_z"]))
+        target=sample["target_z"]
+        hit=tree.ray_cast(origin,Vector(sample["direction"]),abs(target-origin.z)+.04)
+        if hit[0] is None or abs(hit[0].z-target)>3e-5 or face_materials[hit[2]]!=sample["expected"]:
+            raise ValueError(sample["name"]+": service surface ray failed "+str(tuple(origin)))
+        checks.append(sample["name"]+" service")
     for sample in l.get("roof_glazing_samples",[]):
         hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
         if hit[0] is None or face_materials[hit[2]]!=sample["expected"]:
@@ -124,6 +131,7 @@ for o in scene.objects:
                 raise ValueError("Nonmetric roof edge UV "+o.name)
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
+report["native_service_samples"]=sum(len(l.get("service_samples",[])) for l in levels)
 report["native_roof_seam_samples"]=sum(len(l.get("roof_seam_samples",[])) for l in levels)
 report["native_roof_detail_samples"]=sum(len(l.get("roof_detail_samples",[])) for l in levels)
 (out/"validation.json").write_text(json.dumps(report,indent=2))
@@ -191,6 +199,15 @@ for l in levels:
             if assembly.get("open_interior"):
                 render("roof-interior"+suffix,(x-3.5,y-.25,l["elevation"]+1.65),
                        (x+2,y,assembly["ridge_elevation"]-.45),20)
+for l in levels:
+    if l.get("service_assemblies_result"):
+        for room in l["rooms"]:
+            if not any(s["room"]==room["name"] for s in l.get("service_routes",[])):continue
+            routes=[s for s in l.get("service_routes",[]) if s["room"]==room["name"]]
+            x,y=routes[0]["points"][0];X,Y=routes[0]["points"][-1]
+            z=l["elevation"]
+            render("services-"+room["name"].lower().replace(" ","-"),(x,y-.55,z+1.60),
+                   ((x+X)/2,(y+Y)/2,z+l["clear_height"]-.25),22)
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 
 # Preserve the clean game-environment scene; also provide a ready-to-render

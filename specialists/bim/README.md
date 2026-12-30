@@ -465,3 +465,32 @@ rafter underside and capped seams. See `examples/courtyard_roof_details.json`.
 The gutter is a constant-height architectural channel: no drainage
 falls, outlets, downpipes, fastening system or structural rafter sizing
 are implied. Details currently apply to the compound hip receiver only.
+
+
+### Coordinated ceiling services
+
+The optional level-local `service_routes` list describes a named room,
+a `kind` of `duct`, `tray` or `pipe`, and XY `points` in metres.
+Rectangular services use `width` and `depth`; pipes use `diameter`.
+All accept `wall`, `offset` (centerline distance below original
+ceiling), `support_pitch` and `clearance`. The explicit polyline
+receiver uses mitred sections and rejects folded or overly sharp routes.
+Ducts and pipes are hollow and open at their ends; trays are open at
+the top. Exposed ducts may opt into a connected louver terminal
+(`terminal: true`). Suspension crossbars and rods are placed on straight
+runs and rejected where they conflict with other reserved service space.
+
+`suspended_ceilings` takes a named room, polygon `vertices`, `drop`,
+`tile_pitch` and `grid_width`. The resulting acoustic tiles and
+exposed grid are independent solids, with a perimeter transition and
+clear grid suspension rods. Services inside a zone must fit its plenum;
+otherwise their clearance envelopes must remain outside it. Coffer
+panels, existing decorative ducts and recessed luminaires consume the
+same room/ceiling reservations. Routes remain room-local, with a single
+horizontal centerline elevation; no wall penetrations, automatic
+network sizing, junction/branch fittings, airflow, drainage, fire
+sealing or engineering certification are provided.
+
+The actual mesh audit samples circular pipe sections as nonprismatic
+geometry. Native rays check exposed route undersides, terminals and
+suspended tile surfaces. See `examples/courtyard_services.json`.

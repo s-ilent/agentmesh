@@ -104,7 +104,7 @@ def audit(records):
             # Include every distinct breakpoint in the shared Z interval.
             zs=sorted({round(float(z),7) for z in np.r_[m.vertices[:,2],n.vertices[:,2],lo[2],hi[2]]
                        if lo[2]-1e-7<=z<=hi[2]+1e-7})
-            nonprismatic=a["kind"]=="pitched_roof" or c["kind"]=="pitched_roof"
+            nonprismatic=any(r["kind"] in ("pitched_roof","service_pipe") for r in (a,c))
             for low,high in zip(zs,zs[1:]):
                 if high-low<1e-6:continue
                 z=(low+high)/2
@@ -117,7 +117,8 @@ def audit(records):
                 # exhaustive continuous intersection certification.
                 for fraction in ((.15,.5,.85) if nonprismatic else (.5,)):
                     z=low+(high-low)*fraction
-                    if nonprismatic:counts["sloped_roof_sections"]+=1
+                    if nonprismatic:
+                        counts["sloped_roof_sections" if "pitched_roof" in (a["kind"],c["kind"]) else "pipe_sections"]+=1
                     counts["tested_sections"]+=1
                     intersection=cut(a,m).intersection(cut(c,n))
                     area=intersection.area
@@ -136,7 +137,7 @@ def audit(records):
                           "point":[p.x,p.y,z],"intentional":bool(allowed)}
                     counts["intended" if allowed else "unexpected"]+=1
                     overlaps.append(item)
-    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; pitched roof pairs sampled at three heights per interval; door frame seating and guard joints explicitly permitted; sloped stair body and guard components excluded"}
+    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; pitched roof and round service pipe pairs sampled at three heights per interval; door frame seating and guard joints explicitly permitted; sloped stair body and guard components excluded"}
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)

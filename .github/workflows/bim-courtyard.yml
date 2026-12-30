@@ -5,6 +5,7 @@ on:
       - 'specialists/bim/**'
       - 'agentmesh/architectural_detail.py'
       - 'agentmesh/roof_plan.py'
+      - 'agentmesh/service_plan.py'
       - 'agentmesh/architectural_finish.py'
       - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'
@@ -37,6 +38,8 @@ jobs:
             artifact: courtyard-compound
           - recipe: courtyard_roof_details
             artifact: courtyard-roof-details
+          - recipe: courtyard_services
+            artifact: courtyard-services
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

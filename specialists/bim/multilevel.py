@@ -178,6 +178,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     from structural_geometry import receive
     overhead=receive(B,recipe,cells,indoor,wall,cuts,z,h,floor=floor,roof_support=roof_support,
                      guard_keepout=guard_keepout,leaf_keepouts=leaf_keepouts)
+    from services import receive as receive_services
+    service_keepout,service_rooms=receive_services(B,recipe,indoor,z,h,overhead)
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
@@ -199,11 +201,11 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
         x,y,X,Y=covered.bounds
         r=(x,y,X,Y)
         voids=union(Polygon(hole) for hole in recipe.get("ceiling_voids",[]))
-        supported=sh.difference(covered,union([voids,overhead]),grid_size=1e-7)
+        supported=sh.difference(covered,union([voids,overhead,service_keepout]),grid_size=1e-7)
         if supported.is_empty:continue
         # Reserve a service strip only when the entire duct fits. A diagonal
         # corner or stair opening must not be spanned by an exposed duct.
-        if Y-y>2 and X-x>1:
+        if n not in service_rooms and Y-y>2 and X-x>1:
             duct=(x+.25,y+.12,X-.25,y+.42)
             if supported.covers(box(*duct)):
                 rect(n+" exposed supply duct",duct,z+h-.28,z+h-.06,"Duct")
