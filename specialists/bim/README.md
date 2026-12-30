@@ -529,3 +529,29 @@ orthogonal, constant square sections only; the plenums are connection
 boxes, not simulated air-handling units. No automated routing, pressure
 loss, equipment sizing, fire dampers or rated penetration detailing
 are provided.
+
+
+### Interior fitout assemblies
+
+Level-local `fitouts` entries have `name`, `kind`, `room`, local-back
+`origin` (world XY), `heading_deg`, `width`, `height` and `access`.
+The local positive Y direction faces the user. The receiver reserves the
+entire unit and its standing aisle, checks actual floor support, door
+approaches, stair/atrium voids and columns, and clips skirting at the base.
+
+- `casework`: dimensioned carcasses, recessed plinths, backs, shelves,
+  optional doors or drawer fronts and pulls, separate worktop.
+- `display`: open recessed shelf bays in the same carcass system.
+- `vanity`: sink counter with actual rounded ceramic bowl and drain
+  opening, cut worktop and mixer. A wide central bay is required.
+- `panelling`: balanced wall-backed panel courses with metric joints;
+  rejected where they cover door/window apertures.
+
+The casework receiver is a reusable data-only schedule in
+`agentmesh.fitout_plan`; the IFC/Blender receiver provides distinct
+native semantic components and role-based materials. Native rays sample
+standing access and counter surfaces. See `examples/courtyard_fitouts.json`.
+Drawer fronts and doors are fixed visual geometry (not animated or fully
+mechanical hardware); the basin and mixer are architectural models, not
+plumbed or engineered equipment. Shelves are recessed within the built-in
+carcass, not excavated into structural walls.

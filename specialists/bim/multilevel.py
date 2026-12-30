@@ -185,10 +185,12 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                                                    network_occupied=network_occupied)
     service_keepout=union([service_keepout,network_keepout])
     service_rooms.update(network_rooms)
+    from fitouts import receive as receive_fitouts
+    fitout_trim=receive_fitouts(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
-    door_keepout=union(g.buffer(.005,join_style="mitre") for g in door_trim_cuts)
+    door_keepout=union([fitout_trim,*(g.buffer(.005,join_style="mitre") for g in door_trim_cuts)])
     # Base trims follow the actual resolved clear walls, not cell centre lines.
     for n,p in indoor.items():
         clear=p.buffer(-t/2,join_style="mitre")
@@ -491,6 +493,7 @@ def build_multilevel(recipe,out,homemaker):
     network_audit=audit_sections(records,levels)
     report["network_sections"]=network_audit
     report["duct_networks"]=[q for l in levels for q in l.get("network_result",[])]
+    report["fitouts"]=[q for l in levels for q in l.get("fitout_result",[])]
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]

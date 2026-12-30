@@ -162,6 +162,18 @@ class DetailTest(unittest.TestCase):
         riser=next(q for q in result["sections"] if q["lo"]<3.8<q["hi"])
         self.assertAlmostEqual(riser["shell"].area,.2**2-.18**2)
         with self.assertRaises(ValueError):solve(dict(spec,edges=[["a","b"],["b","c"],["b","d"]]))
+    def test_fitout_parts(self):
+        from agentmesh.fitout_plan import casework,panel_courses,basin_profile
+        for front,shelves in (("open",3),("doors",2),("drawers",0)):
+            parts=casework(2.4,.55,1.05,bays=3,shelves=shelves,front=front)
+            for i,a in enumerate(parts):
+                for b in parts[:i]:
+                    self.assertFalse(all(min(a.bounds[k+3],b.bounds[k+3])-max(a.bounds[k],b.bounds[k])>1e-8 for k in range(3)),(a.name,b.name))
+        self.assertEqual(len(panel_courses(2.1,1.2,.5)),5)
+        p=basin_profile(.48,.37,.14)
+        self.assertAlmostEqual(p[-1][2],.41)
+        self.assertEqual(p[0][2],.045)
+        with self.assertRaises(ValueError):casework(.45,.55,1,bays=4)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

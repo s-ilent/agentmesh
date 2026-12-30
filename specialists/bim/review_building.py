@@ -41,6 +41,17 @@ for l in levels:
             if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError("missing atrium floor "+str(tuple(p)))
             free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in l.get("fitout_samples",[]):
+        origin=Vector(sample["origin"])
+        if sample["expected"] is None:
+            if tree.ray_cast(origin,Vector((0,0,-1)),.04)[0] is None:
+                raise ValueError(sample["name"]+": unsupported standing access")
+            free(origin,Vector(sample["direction"]),sample["distance"],sample["name"])
+        else:
+            hit=tree.ray_cast(origin,Vector(sample["direction"]),abs(sample["target"]-origin.z)+.04)
+            if hit[0] is None or abs(hit[0].z-sample["target"])>3e-5 or face_materials[hit[2]]!=sample["expected"]:
+                raise ValueError(sample["name"]+": fitout surface mismatch")
+            checks.append(sample["name"])
     for ray in l.get("network_air_rays",[]):
         free(ray["origin"],ray["direction"],ray["distance"],ray["name"]+" duct air path")
     for sample in l.get("network_surface_samples",[]):
@@ -140,6 +151,7 @@ for o in scene.objects:
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
 report["native_service_samples"]=sum(len(l.get("service_samples",[])) for l in levels)
+report["native_fitout_samples"]=sum(len(l.get("fitout_samples",[])) for l in levels)
 report["native_network_air_rays"]=sum(len(l.get("network_air_rays",[])) for l in levels)
 report["native_network_terminal_samples"]=sum(len(l.get("network_surface_samples",[])) for l in levels)
 report["native_roof_seam_samples"]=sum(len(l.get("roof_seam_samples",[])) for l in levels)
@@ -226,6 +238,9 @@ for l in levels:
         q=l["network_crossings"][0];a=q["a"];b=q["b"];z=l["elevation"]
         render("network-wall-crossing",(a[0]+1.15,12.7,z+1.65),
                ((a[0]+b[0])/2,11,a[2]),23)
+for l in levels:
+    for fitout in l.get("fitout_result",[]):
+        render("fitout-"+fitout["name"].lower().replace(" ","-"),fitout["camera_eye"],fitout["camera_target"],20)
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
 
 # Preserve the clean game-environment scene; also provide a ready-to-render
