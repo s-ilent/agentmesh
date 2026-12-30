@@ -81,7 +81,8 @@ def resolve(recipe,indoor,baseline,baseline_core):
         report.append(dict(rooms=sorted(key),thickness_m=width,lining_m=lining,
                            construction=rule["construction"],area_m2=outer.area,
                            core_m2=core.area,board_m2=skin.area,stud_m2=studs.area,
-                           edge_length_m=sum(e.length for e in es)))
+                           edge_length_m=sum(e.length for e in es),
+                           segments=[list(e.coords) for e in es]))
         claimed=union([claimed,outer])
     wall=claimed;default_core=intersect(default,baseline_core)
     layers=[default_core,diff(default,default_core),*(g for row in custom for g in

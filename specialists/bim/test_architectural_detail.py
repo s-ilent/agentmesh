@@ -210,6 +210,14 @@ class DetailTest(unittest.TestCase):
         self.assertGreater(report[0]["stud_m2"],0)
         self.assertAlmostEqual(custom[0]["outer"].area,custom[0]["core"].area+custom[0]["skin"].area)
         self.assertAlmostEqual(custom[0]["studs"].intersection(custom[0]["infill"]).area,0)
+        # Two custom thicknesses meeting the same structural return.
+        recipe["wall_sections"].append(dict(rooms=["A","C"],thickness=.18,
+                                           lining=.018,construction="masonry"))
+        wall,core,custom,report=resolve(recipe,rooms,baseline,base_core)
+        self.assertEqual(len(custom),2)
+        self.assertAlmostEqual(custom[0]["outer"].intersection(custom[1]["outer"]).area,0)
+        self.assertTrue(wall.buffer(1e-7).covers(__import__("shapely").geometry.LineString([(4,0),(4,4)])))
+        self.assertAlmostEqual(wall.intersection(box(1,3.8,2,4.2)).area,.18)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

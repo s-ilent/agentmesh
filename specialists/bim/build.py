@@ -267,6 +267,34 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         skin=sh.difference(skin,exterior,grid_size=1e-7)
         wall_layers.append(("Wall finish exterior",exterior,"IfcCovering","finish","Cladding",h))
     wall_layers.append(("Wall finish",skin,"IfcCovering","finish","Wall",h))
+    if custom_walls:
+        # Near the uninterrupted head band, sample the physical board
+        # faces of each section from both rooms. Avoid junction returns
+        # and cutouts using the actual layer polygons.
+        from shapely.geometry import Point
+        import math
+        recipe["wall_face_samples"]=[]
+        for row,schedule in zip(custom_walls,wall_report):
+            width=row["thickness"];z_probe=h-.23
+            blocked=union(g for _,g,lo,hi in cuts if lo<z_probe<hi)
+            for a,b in schedule["segments"]:
+                length=math.dist(a,b);u=(b[0]-a[0])/length;v=(b[1]-a[1])/length
+                if length<.6:continue
+                for fraction in (.25,.5,.75):
+                    x=a[0]+(b[0]-a[0])*fraction;y=a[1]+(b[1]-a[1])*fraction
+                    probes=[]
+                    for sign in (-1,1):
+                        nx,ny=-v*sign,u*sign
+                        face=Point(x+nx*width/2,y+ny*width/2)
+                        inside=Point(face.x-nx*.003,face.y-ny*.003)
+                        outside=Point(face.x+nx*.035,face.y+ny*.035)
+                        if not row["skin"].covers(inside) or wall.covers(outside) or blocked.buffer(.005).covers(inside):
+                            break
+                        probes.append(dict(name=row["name"],origin=[outside.x,outside.y,z+z_probe],
+                                           direction=[-nx,-ny,0],distance=.055,
+                                           target=[face.x,face.y,z+z_probe],expected="PartitionBoard"))
+                    if len(probes)==2:
+                        recipe["wall_face_samples"].extend(probes);break
     for label,g,cls,kind,mat,top in wall_layers:
         for n,p in enumerate(pieces(g)):
             obj=B.add(f"{label} {n}",cls,p,z-ff,z+top,z,kind,mat)
@@ -299,18 +327,28 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     checked("ceiling join",core.difference(section("Wall core",z+h+cf/2)))
     checked("wall base support",wall.difference(floor_void).difference(section("Foundation",z-(slab+ff)/2)))
     heights=sorted({0.,h,*[v for _,_,l,u in cuts for v in (l,u)]})
+    layer_checks=0
     for a,b in zip(heights,heights[1:]):
         mid=(a+b)/2
         actualcore=section("Wall core",z+mid);actualskin=section("Wall finish",z+mid)
         checked("wall layer overlap",actualcore.intersection(actualskin))
         target=wall.difference(union(g for _,g,l,u in cuts if l<mid<u))
         checked(f"wall/portal coverage at {mid:g}m",target.symmetric_difference(union([actualcore,actualskin])))
+        if custom_walls:
+            active_cuts=union(g for _,g,l,u in cuts if l<mid<u)
+            for label,g,cls,kind,mat,top in wall_layers:
+                actual=union(cross_section(tm.Trimesh(r["vertices"],r["faces"],process=False),z+mid)
+                    for r in records if r["name"].rsplit(" ",1)[0]==label)
+                expected_layer=g.difference(active_cuts)
+                checked(label+" material coverage",expected_layer.symmetric_difference(actual))
+                layer_checks+=1
     (out/"meshes.json").write_text(json.dumps(records))
     if building is None:
         (out/"material_profiles.json").write_text(json.dumps(resolve_profiles(recipe.get("material_profiles",{})),indent=2))
     report={"cells":len(cells),"shared_faces":len(topo["shared_faces"]),"apertures":len(cuts),"ifc_voids":len(f.by_type("IfcRelVoidsElement")),"solids":len(records),"section_checks":len(heights)-1,"status":"passed"}
     report["walkable_connections"]=traversable
     report["wall_sections"]=wall_report
+    report["wall_layer_checks"]=layer_checks
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
     return records,report,topo

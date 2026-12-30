@@ -42,6 +42,11 @@ for l in levels:
             if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError("missing atrium floor "+str(tuple(p)))
             free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in l.get("wall_face_samples",[]):
+        hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
+        if hit[0] is None or (hit[0]-Vector(sample["target"])).length>3e-5 or face_materials[hit[2]]!=sample["expected"]:
+            raise ValueError(sample["name"]+": resolved wall face mismatch")
+        checks.append(sample["name"]+" wall thickness")
     for sample in l.get("partition_glass_samples",[]):
         hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
         if hit[0] is None or face_materials[hit[2]]!="Glass":
@@ -163,6 +168,7 @@ for o in scene.objects:
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
 report["native_service_samples"]=sum(len(l.get("service_samples",[])) for l in levels)
+report["native_wall_face_samples"]=sum(len(l.get("wall_face_samples",[])) for l in levels)
 report["native_partition_glass_samples"]=sum(len(l.get("partition_glass_samples",[])) for l in levels)
 report["native_screen_samples"]=sum(len(l.get("screen_samples",[])) for l in levels)
 report["native_fitout_samples"]=sum(len(l.get("fitout_samples",[])) for l in levels)
