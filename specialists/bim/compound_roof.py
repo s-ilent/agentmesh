@@ -109,10 +109,15 @@ def receive(B,recipe,roof_support,z,h,contacts,generated):
         count=0;highest=0.
         detail_counts={}
         def add_detail(label,cls,g,plane,lo,hi,mat):
-            obj=add(label,cls,g,plane,lo,hi,mat)
-            if obj:
-                detail_counts[mat]=detail_counts.get(mat,0)+1
-            return obj
+            # Point-touching polygons become edge-touching closed solids
+            # after extrusion. Export them as separate semantic elements:
+            # OpenCascade's readback weld must not merge a shared edge into
+            # a nonmanifold four-face junction.
+            parts=sorted(pieces(g),key=lambda p:p.bounds)
+            for i,part in enumerate(parts):
+                suffix=f" piece {i+1}" if len(parts)>1 else ""
+                obj=add(label+suffix,cls,part,plane,lo,hi,mat)
+                if obj:detail_counts[mat]=detail_counts.get(mat,0)+1
         def roof_surface(xy,q):
             if detail and flash_area.covers(Point(*xy)):
                 return datum+top(q)+detail["flashing_depth"],"RoofFlashing"
