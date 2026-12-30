@@ -197,6 +197,19 @@ class DetailTest(unittest.TestCase):
         self.assertAlmostEqual(outer.area,frame.area+field.area)
         self.assertAlmostEqual(frame.intersection(field).area,0)
         self.assertLess(outer.symmetric_difference(frame.union(field)).area,1e-6)
+    def test_variable_wall_junction(self):
+        from agentmesh.wall_plan import resolve,union
+        from shapely.geometry import box
+        rooms={"A":box(0,0,4,4),"B":box(4,0,8,4),"C":box(0,4,8,8)}
+        recipe=dict(wall_thickness=.24,wall_sections=[dict(rooms=["A","B"],thickness=.12,lining=.013)])
+        baseline=union(p.boundary.buffer(.12,join_style="mitre") for p in rooms.values())
+        base_core=union(p.boundary.buffer(.105,join_style="mitre") for p in rooms.values())
+        wall,core,custom,report=resolve(recipe,rooms,baseline,base_core)
+        self.assertAlmostEqual(wall.intersection(box(3.8,1,4.2,2)).area,.12)
+        self.assertAlmostEqual(wall.intersection(box(3.8,3.88,4.2,4.12)).area,.4*.24)
+        self.assertGreater(report[0]["stud_m2"],0)
+        self.assertAlmostEqual(custom[0]["outer"].area,custom[0]["core"].area+custom[0]["skin"].area)
+        self.assertAlmostEqual(custom[0]["studs"].intersection(custom[0]["infill"]).area,0)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

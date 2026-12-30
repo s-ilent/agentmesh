@@ -9,6 +9,7 @@ on:
       - 'agentmesh/duct_network.py'
       - 'agentmesh/fitout_plan.py'
       - 'agentmesh/partition_plan.py'
+      - 'agentmesh/wall_plan.py'
       - 'agentmesh/architectural_finish.py'
       - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'
@@ -51,6 +52,8 @@ jobs:
             artifact: courtyard-room-suites
           - recipe: courtyard_partitions
             artifact: courtyard-partitions
+          - recipe: courtyard_wall_sections
+            artifact: courtyard-wall-sections
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

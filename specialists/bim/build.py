@@ -159,7 +159,13 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     # Keep one continuous core ring, and separate non-overlapping finish layers.
     roomfaces=union(p.boundary.buffer(t/2-lining,cap_style="flat",join_style="mitre") for p in indoor.values())
     core=wall.intersection(roomfaces)
+    from wall_geometry import prepare as prepare_walls
+    from agentmesh.wall_plan import aperture_thickness
+    wall,base_core,custom_walls,wall_report=prepare_walls(recipe,indoor,wall,core)
+    custom_footprint=union(q["outer"] for q in custom_walls)
+    core=union([base_core,*(q["core"] for q in custom_walls)]) if custom_walls else core
     skin=wall.difference(core)
+    base_skin=sh.difference(skin,custom_footprint,grid_size=1e-7) if custom_walls else skin
     allfloor=union([*cells.values(),wall])
     allroof=union([*indoor.values(),wall])
     cuts=[]
@@ -185,7 +191,9 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
             raise ValueError(f"{key}: segment must lie on declared boundary")
         cutter=edge.buffer(t*1.2,cap_style="flat")
         # Reject slivers at corners/other walls rather than inadvertently cut them.
-        expected=edge.length*t
+        width=aperture_thickness(recipe,owners)
+        a["wall_thickness"]=width
+        expected=edge.length*width
         if abs(cutter.intersection(wall).area-expected)>1e-5:
             raise ValueError(f"{key}: aperture crosses a wall joint or corner")
         if any(g.intersects(cutter) and max(lo,l)<min(hi,u) for _,g,l,u in cuts):
@@ -243,7 +251,15 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     B.add("Ceiling slab","IfcSlab",roof_support,z+h+cf,z+h+roof,z,"structure","Concrete")
     B.add("Ceiling finish","IfcCovering",allroof.difference(core).difference(ceiling_void),z+h,z+h+cf,z,"finish","Ceiling")
     expected={}
-    wall_layers=[("Wall core",core,"IfcWall","structure","Concrete",h+cf)]
+    wall_layers=[("Wall core",base_core,"IfcWall","structure","Concrete",h+cf)]
+    skin=base_skin
+    for row in custom_walls:
+        label=row["name"]
+        stud=row["construction"]=="stud"
+        wall_layers.extend([
+            ("Wall core partition "+label,row["infill"],"IfcWall","partition","PartitionInfill" if stud else "PartitionMasonry",h+cf),
+            ("Wall core studs "+label,row["studs"],"IfcMember","partition","PartitionStud",h+cf),
+            ("Wall finish board "+label,row["skin"],"IfcCovering","finish","PartitionBoard",h)])
     if recipe.get("exterior_cladding",False):
         # Separate the outside covering at the actual resolved indoor
         # footprint. Courtyard faces are exterior, shared indoor walls are not.
@@ -294,6 +310,7 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         (out/"material_profiles.json").write_text(json.dumps(resolve_profiles(recipe.get("material_profiles",{})),indent=2))
     report={"cells":len(cells),"shared_faces":len(topo["shared_faces"]),"apertures":len(cuts),"ifc_voids":len(f.by_type("IfcRelVoidsElement")),"solids":len(records),"section_checks":len(heights)-1,"status":"passed"}
     report["walkable_connections"]=traversable
+    report["wall_sections"]=wall_report
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
     return records,report,topo

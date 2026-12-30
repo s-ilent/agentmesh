@@ -4,6 +4,7 @@ import shapely as sh
 from shapely.geometry import Polygon
 from agentmesh.architectural_detail import StairFrame
 from build import union
+from wall_geometry import clear_room
 
 def prepare(recipe,indoor):
     suites=recipe.get("room_suites",[])
@@ -26,7 +27,7 @@ def prepare(recipe,indoor):
             expanded.append(row)
         if "wet_floor" in spec:
             g=sh.set_precision(Polygon([frame.xy(*p) for p in spec["wet_floor"]]),1e-7)
-            clear=indoor[room].buffer(-recipe["wall_thickness"]/2,join_style="mitre")
+            clear=clear_room(recipe,room,indoor[room])
             if not g.is_valid or g.area<.4 or g.interiors or not clear.buffer(1e-7).covers(g):
                 raise ValueError(name+": invalid wet floor patch")
             if any(g.intersection(p).area>1e-7 for _,p in wet):

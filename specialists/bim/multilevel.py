@@ -130,7 +130,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
         return B.add(identity(name), "IfcBuildingElementProxy",g,lo,hi,z,kind,mat)
     def rect(name,r,lo,hi,mat,kind="detail"):
         return add(name,box(*r),lo,hi,mat,kind)
+    from wall_geometry import clear_room
     for a in recipe["apertures"]:
+        local_t=a.get("wall_thickness",t)
         (x,y),(X,Y)=a["segment"]; length=math.hypot(X-x,Y-y)
         u,v=(X-x)/length,(Y-y)/length
         lo=z+a.get("sill",0);hi=z+a["head"];w=style["frame_width"]
@@ -143,12 +145,12 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
         if a["assembly"]=="door":
             # Face-mounted jambs preserve the authored clear walkable span.
             for role,r in jamb_frame((0,length),lo,hi,w):
-                framed(a["name"]+" "+role,r,t+.035,"Frame")
+                framed(a["name"]+" "+role,r,local_t+.035,"Frame")
             # Fixed open leaves are resolved against available room-side
             # space. Prefer the original hinge and owner, then flip side or
             # hinge if the generated leaf/handle would hit a void or guard.
             preferred=1 if cells[a["rooms"][0]].covers(Point(x-v*.4,y+u*.4)) else -1
-            d=t/2+.005
+            d=local_t/2+.005
             end=d+min(length*.7,.95)
             hinge_offset=max(.055,w)
             def project(l,r,depth0,depth1,side,hinge):
@@ -160,11 +162,11 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                              *(g for key,g,l,h in cuts if key!=a["name"] and l==0)])
             for hinge,side in ((False,preferred),(False,-preferred),
                                (True,preferred),(True,-preferred)):
-                sample=Point(x+u*length/2-v*side*(t/2+.12),y+v*length/2+u*side*(t/2+.12))
+                sample=Point(x+u*length/2-v*side*(local_t/2+.12),y+v*length/2+u*side*(local_t/2+.12))
                 owner=next((n for n in a["rooms"] if n in cells and cells[n].covers(sample)),None)
                 if owner is None:continue
                 leaf_box=project(-hinge_offset-.07,-hinge_offset,d,end,side,hinge)
-                available=cells[owner].buffer(-t/2,join_style="mitre")
+                available=clear_room(recipe,owner,cells[owner])
                 if not available.buffer(1e-7).covers(leaf_box):continue
                 if leaf_box.intersection(forbidden).area>1e-8:continue
                 choice=(side,hinge,owner,leaf_box);break
@@ -192,12 +194,12 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             for role,r in glazing_grid(length,lo,hi,w,style["mullion_pitch"],
                                        transoms=style["transoms"],opaque_base=style["opaque_base"]):
                 mat={"pane":"Glass","spandrel":"Spandrel"}.get(role,"Frame")
-                depth=style["glass_depth"] if role in ("pane","spandrel") else style["frame_depth"]
+                depth=min(local_t,style["glass_depth"] if role in ("pane","spandrel") else style["frame_depth"])
                 framed(a["name"]+" "+role,r,depth,mat)
                 if role=="pane" and not sampled and frozenset(a["rooms"]) in partition_pairs:
                     A,b,C,T=r;mid=(A+C)/2
                     px,py=x+u*mid,y+v*mid
-                    reach=t/2+.16
+                    reach=local_t/2+.16
                     partition_samples.append(dict(name=a["name"],origin=[px-v*reach,py+u*reach,(b+T)/2],
                                                   direction=[v,-u,0],distance=2*reach))
                     sampled=True
@@ -223,7 +225,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     door_keepout=union([fitout_trim,*(g.buffer(.005,join_style="mitre") for g in door_trim_cuts)])
     # Base trims follow the actual resolved clear walls, not cell centre lines.
     for n,p in indoor.items():
-        clear=p.buffer(-t/2,join_style="mitre")
+        clear=clear_room(recipe,n,p)
         if clear.is_empty:continue
         trim=clear.difference(clear.buffer(-.035,join_style="mitre"))
         trim=trim.difference(union(g.buffer(.055,join_style="mitre") for _,g,l,_ in cuts if l==0))
@@ -528,6 +530,7 @@ def build_multilevel(recipe,out,homemaker):
     report["fitouts"]=[q for l in levels for q in l.get("fitout_result",[])]
     report["room_subdivisions"]=[q for l in levels for q in l.get("subdivision_result",[])]
     report["privacy_screens"]=[q for l in levels for q in l.get("screen_result",[])]
+    report["wall_sections"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("wall_section_result",[])]
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]

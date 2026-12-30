@@ -31,10 +31,11 @@ for l in levels:
         if a["assembly"]!="door":continue
         (x,y),(X,Y)=a["segment"];v=Vector((X-x,Y-y,0)).normalized()
         normal=Vector((-v.y,v.x,0))
+        local_t=a.get("wall_thickness",t)
         for f in (.16,.5,.84):
             for height in (.15,1.1,2.0):
-                p=Vector((x+(X-x)*f,y+(Y-y)*f,z+height))-normal*(t/2+.07)
-                free(p,normal,t+.14,a["name"])
+                p=Vector((x+(X-x)*f,y+(Y-y)*f,z+height))-normal*(local_t/2+.07)
+                free(p,normal,local_t+.14,a["name"])
     for atrium in l.get("atrium_clearance_samples",[]):
         for xy in atrium["xy"]:
             p=Vector((*xy,z+.02))

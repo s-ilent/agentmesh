@@ -7,6 +7,7 @@ from shapely.affinity import affine_transform
 from agentmesh.architectural_detail import StairFrame
 from agentmesh.fitout_plan import casework,panel_courses,basin_profile,furniture_parts
 from build import union,pieces
+from wall_geometry import clear_room
 
 GRID=1e-7
 def diff(a,b):return sh.difference(a,b,grid_size=GRID)
@@ -37,7 +38,7 @@ def receive(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
         if kind not in extra or set(spec)-common-extra[kind]:
             raise ValueError(name+": unknown fitout kind/options")
         frame=StairFrame(tuple(spec["origin"]),spec.get("heading_deg",0))
-        width=spec["width"];height=spec["height"];clear=indoor[room].buffer(-t/2,join_style="mitre")
+        width=spec["width"];height=spec["height"];clear=clear_room(recipe,room,indoor[room])
         def world(g):return sh.set_precision(affine_transform(g,frame.affine),GRID)
         def xy(u,v):return frame.xy(u,v)
         if not all(math.isfinite(v) for v in (width,height)) or not .25<=width<=8 or not .25<=height<=h-.12:

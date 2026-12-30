@@ -610,3 +610,7 @@ transmissive material; acoustic/fire ratings are not implied.
 
 Glazed partition bays also receive native horizontal pane probes. Existing
 glass-door leaf component names are preserved for stable IFC/Blender IDs.
+
+### Variable interior wall sections
+
+Level-local `wall_sections` assigns a shared indoor room pair a `thickness` (85 mm up to the baseline structural thickness), `lining`, and `construction: stud | masonry`. Stud sections accept `stud_pitch` and `stud_width`; the plan splits the core into solid stud envelopes and infill, with separate board skins. This is architectural geometry, not thin-gauge fabrication or structural engineering. A noded boundary graph preserves structural returns at T-junctions, merges equal-profile paths, and assigns mixed lightweight junctions to the thicker section first. The original exterior envelope is unchanged. Apertures and door frames use local thickness; skirting and fitouts use resolved clear footprints. Other receivers may conservatively retain the baseline inset. IFC section checks qualify the full combined wall and portal coverage. See `examples/courtyard_wall_sections.json`. Thicker-than-baseline and exterior overrides are not supported yet.

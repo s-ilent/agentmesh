@@ -116,7 +116,8 @@ def wall_cuts(recipe,indoor,wall,cuts,z,h):
         if segment.buffer(.000001).difference(shared.buffer(.000002)).area>1e-9 or segment.difference(shared.buffer(1e-6)).length>1e-6:
             raise ValueError(c["name"]+": oblique or corner wall penetration")
         cutter=segment.buffer(t*1.2,cap_style="flat")
-        if abs(cutter.intersection(wall).area-w*t)>1e-5:
+        from agentmesh.wall_plan import aperture_thickness
+        if abs(cutter.intersection(wall).area-w*aperture_thickness(recipe,owners))>1e-5:
             raise ValueError(c["name"]+": crossing spans wall junction")
         lo=a[2]-w/2-z;hi=a[2]+w/2-z
         if not 0<lo<hi<h or any(g.intersection(cutter).area>1e-8 and max(l,lo)<min(u,hi)-1e-7
