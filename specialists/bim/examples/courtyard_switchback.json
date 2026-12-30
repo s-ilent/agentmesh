@@ -295,5 +295,70 @@
       0.7
     ],
     "opaque_base": true
+  },
+  "exterior_cladding": true,
+  "outdoor_paving": true,
+  "material_profiles": {
+    "Cladding": {
+      "color": [
+        0.46,
+        0.51,
+        0.53
+      ],
+      "tile": {
+        "size_m": [
+          1.2,
+          0.6
+        ],
+        "joint_m": 0.004
+      }
+    },
+    "Wall": {
+      "color": [
+        0.76,
+        0.72,
+        0.65
+      ]
+    },
+    "Floor": {
+      "color": [
+        0.56,
+        0.53,
+        0.46
+      ],
+      "tile": {
+        "size_m": [
+          0.6,
+          0.6
+        ]
+      }
+    },
+    "Paving": {
+      "color": [
+        0.31,
+        0.34,
+        0.35
+      ],
+      "tile": {
+        "size_m": [
+          0.6,
+          0.6
+        ]
+      }
+    },
+    "Frame": {
+      "color": [
+        0.085,
+        0.105,
+        0.12
+      ]
+    },
+    "Spandrel": {
+      "color": [
+        0.17,
+        0.27,
+        0.3
+      ]
+    }
   }
 }

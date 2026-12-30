@@ -100,6 +100,12 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
     style=facade_dimensions(recipe)
     counts={}
     door_trim_cuts=[]
+    leaf_keepouts=[]
+    # Resolve doors against the same projected guards and floor voids that
+    # the receiver actually builds. Never suppress an intersection warning.
+    guard_keepout=union(LineString(edge).buffer(.065,cap_style="flat")
+                        for edge in recipe.get("guards",[]))
+    floor_keepout=union(Polygon(p) for p in recipe.get("floor_voids",[]))
     def identity(name):
         counts[name]=counts.get(name,0)+1
         return f'{name} {counts[name]:03}'
@@ -121,24 +127,45 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             # Face-mounted jambs preserve the authored clear walkable span.
             for role,r in jamb_frame((0,length),lo,hi,w):
                 framed(a["name"]+" "+role,r,t+.035,"Frame")
-            # Fixed open leaf on the room side; no collision with clear span.
-            sign=1 if cells[a["rooms"][0]].covers(Point(x-v*.4,y+u*.4)) else -1
+            # Fixed open leaves are resolved against available room-side
+            # space. Prefer the original hinge and owner, then flip side or
+            # hinge if the generated leaf/handle would hit a void or guard.
+            preferred=1 if cells[a["rooms"][0]].covers(Point(x-v*.4,y+u*.4)) else -1
             d=t/2+.005
             end=d+min(length*.7,.95)
+            hinge_offset=max(.055,w)
+            def project(l,r,depth0,depth1,side,hinge):
+                if hinge: l,r=length-r,length-l
+                if side<0: depth0,depth1=-depth1,-depth0
+                return affine_transform(box(l,depth0,r,depth1),[u,-v,v,u,x,y])
+            choice=None
+            forbidden=union([guard_keepout,floor_keepout,*leaf_keepouts,
+                             *(g for key,g,l,h in cuts if key!=a["name"] and l==0)])
+            for hinge,side in ((False,preferred),(False,-preferred),
+                               (True,preferred),(True,-preferred)):
+                sample=Point(x+u*length/2-v*side*(t/2+.12),y+v*length/2+u*side*(t/2+.12))
+                owner=next((n for n in a["rooms"] if n in cells and cells[n].covers(sample)),None)
+                if owner is None:continue
+                leaf_box=project(-hinge_offset-.07,-hinge_offset,d,end,side,hinge)
+                available=cells[owner].buffer(-t/2,join_style="mitre")
+                if not available.buffer(1e-7).covers(leaf_box):continue
+                if leaf_box.intersection(forbidden).area>1e-8:continue
+                choice=(side,hinge,owner,leaf_box);break
+            if choice is None:
+                raise ValueError(a["name"]+": no clear open door-leaf position")
+            sign,hinge,owner,keepout=choice
+            leaf_keepouts.append(keepout)
+            a["resolved_leaf"]={"room":owner,"hinge":"end" if hinge else "start"}
             def leaf(n,l,r,b,T,mat):
-                g=affine_transform(box(-.10,l,-.055,r),[u,-v,v,u,x,y])
-                if sign<0:g=affine_transform(box(-.10,-r,-.055,-l),[u,-v,v,u,x,y])
-                if b<z+.10 and T>z:
-                    door_trim_cuts.append(g)
+                g=project(-hinge_offset-.045,-hinge_offset,l,r,sign,hinge)
+                if b<z+.10 and T>z:door_trim_cuts.append(g)
                 add(a["name"]+" "+n,g,b,T,mat)
             leaf("open leaf stile",d,d+.05,lo+.04,hi-.04,"Frame")
             leaf("open leaf stile",end-.05,end,lo+.04,hi-.04,"Frame")
             leaf("open leaf bottom",d+.05,end-.05,lo+.04,lo+.16,"Frame")
             leaf("open leaf top",d+.05,end-.05,hi-.10,hi-.04,"Frame")
             leaf("open leaf glazing",d+.05,end-.05,lo+.16,hi-.10,"Glass")
-            l,r=end-.12,end-.08
-            if sign<0:l,r=-r,-l
-            pull=affine_transform(box(-.125,l,-.10,r),[u,-v,v,u,x,y])
+            pull=project(-hinge_offset-.07,-hinge_offset-.045,end-.12,end-.08,sign,hinge)
             add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
             for role,r in glazing_grid(length,lo,hi,w,style["mullion_pitch"],
@@ -341,6 +368,7 @@ def build_multilevel(recipe,out,homemaker):
     for i,l in enumerate(levels):
         l["apertures"]=aperture_layout(l)
         l["ceiling_voids"]=[list(p.exterior.coords) for p in pieces(ceiling_void[i])]
+        l["floor_voids"]=[list(p.exterior.coords) for p in pieces(floor_void[i])]
         footprint=union(polygons[i].values())
         # Upper outdoor terrace edges at exposed perimeter only.
         if i>0:
@@ -362,6 +390,8 @@ def build_multilevel(recipe,out,homemaker):
             r["component_id"]=r["name"]
         records.extend(rows);reports.append(report);topologies.append(topo)
     B.file.write(str(out/"building.ifc"))
+    from agentmesh.architectural_finish import resolve_profiles
+    (out/"material_profiles.json").write_text(json.dumps(resolve_profiles(recipe.get("material_profiles",{})),indent=2))
     (out/"meshes.json").write_text(json.dumps(records))
     (out/"topology.json").write_text(json.dumps({"levels":topologies,"vertical_relationships":relationships},indent=2))
     (out/"resolved_recipe.json").write_text(json.dumps(levels,indent=2))

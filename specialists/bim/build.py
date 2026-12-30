@@ -11,6 +11,8 @@ import ifcopenshell.geom
 from ifcopenshell.api import project, root, unit, context, aggregate, spatial, geometry, feature, material
 
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parents[1]))
+from agentmesh.architectural_finish import resolve_profiles
 def union(items):
     return sh.union_all(list(items),grid_size=1e-7)
 def pieces(p):
@@ -206,12 +208,25 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     for r in recipe.get("floor_insets",[]):
         patch=Polygon(r).intersection(floor)
         inset=union([inset,patch])
-    B.add("Floor finish","IfcCovering",floor.difference(inset),z-ff,z,z,"finish","Floor")
+    field=floor.difference(inset)
+    if recipe.get("outdoor_paving",False):
+        paving=sh.intersection(field,union(cells[k] for k in cells if k not in indoor),grid_size=1e-7)
+        B.add("Floor finish paving","IfcCovering",paving,z-ff,z,z,"finish","Paving")
+        field=sh.difference(field,paving,grid_size=1e-7)
+    B.add("Floor finish","IfcCovering",field,z-ff,z,z,"finish","Floor")
     B.add("Floor finish inset","IfcCovering",inset,z-ff,z,z,"finish","Inset")
     B.add("Ceiling slab","IfcSlab",roof_support,z+h+cf,z+h+roof,z,"structure","Concrete")
     B.add("Ceiling finish","IfcCovering",allroof.difference(core).difference(ceiling_void),z+h,z+h+cf,z,"finish","Ceiling")
     expected={}
-    for label,g,cls,kind,mat,top in [("Wall core",core,"IfcWall","structure","Concrete",h+cf),("Wall finish",skin,"IfcCovering","finish","Wall",h)]:
+    wall_layers=[("Wall core",core,"IfcWall","structure","Concrete",h+cf)]
+    if recipe.get("exterior_cladding",False):
+        # Separate the outside covering at the actual resolved indoor
+        # footprint. Courtyard faces are exterior, shared indoor walls are not.
+        exterior=sh.difference(skin,union(indoor.values()),grid_size=1e-7)
+        skin=sh.difference(skin,exterior,grid_size=1e-7)
+        wall_layers.append(("Wall finish exterior",exterior,"IfcCovering","finish","Cladding",h))
+    wall_layers.append(("Wall finish",skin,"IfcCovering","finish","Wall",h))
+    for label,g,cls,kind,mat,top in wall_layers:
         for n,p in enumerate(pieces(g)):
             obj=B.add(f"{label} {n}",cls,p,z-ff,z+top,z,kind,mat)
             volume=p.area*(top+ff)
@@ -250,6 +265,8 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         target=wall.difference(union(g for _,g,l,u in cuts if l<mid<u))
         checked(f"wall/portal coverage at {mid:g}m",target.symmetric_difference(union([actualcore,actualskin])))
     (out/"meshes.json").write_text(json.dumps(records))
+    if building is None:
+        (out/"material_profiles.json").write_text(json.dumps(resolve_profiles(recipe.get("material_profiles",{})),indent=2))
     report={"cells":len(cells),"shared_faces":len(topo["shared_faces"]),"apertures":len(cuts),"ifc_voids":len(f.by_type("IfcRelVoidsElement")),"solids":len(records),"section_checks":len(heights)-1,"status":"passed"}
     report["walkable_connections"]=traversable
     (out/"validation.json").write_text(json.dumps(report,indent=2))

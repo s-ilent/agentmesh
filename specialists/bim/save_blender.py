@@ -2,6 +2,9 @@
 import json, sys
 from pathlib import Path
 import bpy
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from agentmesh.architectural_finish import resolve_profiles
+from finish_blender import make_finish
 out=Path(sys.argv[sys.argv.index("--")+1])
 records=json.loads((out/"meshes.json").read_text())
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -9,11 +12,8 @@ scene=bpy.context.scene
 scene.unit_settings.system="METRIC"
 collections={}
 materials={}
-colors={"Concrete":(.50,.52,.53,1),"Floor":(.54,.51,.43,1),
-        "Ceiling":(.78,.78,.74,1),"Wall":(.79,.75,.68,1),
-        "Inset":(.16,.24,.25,1),"Frame":(.055,.075,.085,1),"Spandrel":(.21,.32,.35,1),
-        "Glass":(.80,.94,.97,1),"CeilingBeam":(.26,.31,.33,1),
-        "Duct":(.47,.50,.54,1),"Light":(.95,.91,.78,1)}
+profile_path=out/"material_profiles.json"
+profiles=json.loads(profile_path.read_text()) if profile_path.exists() else resolve_profiles()
 multilevel="levels" in json.loads((out/"validation.json").read_text())
 for record in records:
     role=record["kind"] if not multilevel else f"{record['level']:g} m | {record['kind']}"
@@ -26,33 +26,8 @@ for record in records:
     if "component_id" in record:obj["component_id"]=record["component_id"]
     name=record["material"]
     if name not in materials:
-        mat=bpy.data.materials.new(name);mat.diffuse_color=colors.get(name,(.5,.5,.5,1));mat.use_nodes=True
-        mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=mat.diffuse_color
-        bs=mat.node_tree.nodes.get("Principled BSDF")
-        bs.inputs["Roughness"].default_value=.32 if name in ("Frame","Duct") else .64
-        if name in ("Frame","Duct"):bs.inputs["Metallic"].default_value=.7
-        if name=="Glass":
-            bs.inputs["Transmission Weight"].default_value=1
-            bs.inputs["Roughness"].default_value=.06
-            bs.inputs["IOR"].default_value=1.45
-        if name=="Light":
-            bs.inputs["Emission Color"].default_value=(1,.88,.66,1)
-            bs.inputs["Emission Strength"].default_value=4
-        if name in ("Floor","Inset"):
-            nodes=mat.node_tree.nodes;links=mat.node_tree.links
-            uv=nodes.new("ShaderNodeTexCoord")
-            brick=nodes.new("ShaderNodeTexBrick")
-            brick.offset=0;brick.inputs["Scale"].default_value=1
-            brick.inputs["Brick Width"].default_value=.60
-            brick.inputs["Row Height"].default_value=.60
-            brick.inputs["Mortar Size"].default_value=.003
-            brick.inputs["Mortar Smooth"].default_value=.001
-            brick.inputs["Color1"].default_value=mat.diffuse_color
-            brick.inputs["Color2"].default_value=tuple(c*.86 for c in mat.diffuse_color[:3])+(1,)
-            brick.inputs["Mortar"].default_value=(.13,.14,.13,1)
-            links.new(uv.outputs["UV"],brick.inputs["Vector"])
-            links.new(brick.outputs["Color"],bs.inputs["Base Color"])
-        materials[name]=mat
+        if name not in profiles:raise ValueError("Unknown BIM material: "+str(name))
+        materials[name]=make_finish(name,profiles[name])
     mesh.materials.append(materials[name])
     uv=mesh.uv_layers.new(name="UVMap")
     for face in mesh.polygons:
@@ -77,4 +52,11 @@ for record in records:
     if any(list(p.vertices)!=src for p,src in zip(obj.data.polygons,record["faces"])):
         raise ValueError("Native scene topology changed: "+obj.name)
 report=json.loads((out/"validation.json").read_text());report["native_reopen"]="passed"
+report["native_material_roles"]=sorted(materials)
+for role in materials:
+    mat=bpy.data.materials[role]
+    if mat.get("bim_finish_role")!=role:raise ValueError("Missing native finish role "+role)
+    tile=profiles[role].get("tile")
+    if tile and any(abs(a-b)>1e-6 for a,b in zip(mat["bim_tile_size_m"],tile["size_m"])):
+        raise ValueError("Native tile dimensions changed "+role)
 (out/"validation.json").write_text(json.dumps(report,indent=2))

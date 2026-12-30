@@ -1,0 +1,75 @@
+"""Data-only role-based architecture finish profiles (no Blender dependency).
+
+Colors are linear RGB. Feature sizes, tile widths/heights and relief in
+metres. The Blender receiver uses the existing AgentMesh material recipes.
+"""
+from copy import deepcopy
+from math import isfinite
+
+def surface(recipe,color,roughness,**kw):
+    return dict(recipe=recipe,color=color,roughness=roughness,**kw)
+
+def tile(width,height,grout=(.13,.14,.13),joint=.003,relief=.001):
+    return dict(size_m=(width,height),grout=grout,joint_m=joint,relief_m=relief)
+
+DEFAULTS={
+    "Concrete":surface("plaster",(.50,.52,.53),(.76,.87),feature_m=.014,relief_m=.00015),
+    "Wall":surface("plaster",(.79,.75,.68),(.75,.88),relief_m=.00009),
+    "Cladding":surface("plaster",(.62,.64,.63),(.57,.72),feature_m=.009,relief_m=.00009,
+                       tile=tile(1.20,.60,(.16,.18,.18),.005,.0015)),
+    "Floor":surface("ceramic",(.54,.51,.43),(.32,.42),tile=tile(.60,.60)),
+    "Inset":surface("ceramic",(.16,.24,.25),(.33,.44),tile=tile(.60,.60)),
+    "Paving":surface("plaster",(.38,.40,.38),(.79,.92),feature_m=.011,relief_m=.00020,
+                    tile=tile(.60,.60,(.12,.13,.12),.005,.002)),
+    "Ceiling":surface("plaster",(.78,.78,.74),(.83,.94),feature_m=.002,relief_m=.00006),
+    "CeilingBeam":surface("powder_coat",(.26,.31,.33),(.43,.53)),
+    "Frame":surface("brushed_metal",(.055,.075,.085),(.30,.38),metallic=.70),
+    "Duct":surface("brushed_metal",(.47,.50,.54),(.30,.38),metallic=.70),
+    "Spandrel":surface("powder_coat",(.21,.32,.35),(.32,.44)),
+    "Glass":dict(recipe="glass",color=(.80,.94,.97),roughness=(.06,.06),ior=1.45),
+    "Light":dict(recipe="emitter",color=(.95,.91,.78),roughness=(.64,.64),emission=(1.,.88,.66),strength=4.),
+}
+SURFACE_RECIPES={"abs","brushed_metal","rubber","powder_coat","painted_wood","plaster","ceramic","fabric"}
+FIELDS={"recipe","color","roughness","metallic","feature_m","relief_m","stretch","color_variation","tile","ior","emission","strength"}
+
+def _range(v,lo,hi):
+    return isinstance(v,(int,float)) and not isinstance(v,bool) and isfinite(v) and lo<=v<=hi
+
+def _vec(v,n,lo,hi):
+    return isinstance(v,(list,tuple)) and len(v)==n and all(_range(x,lo,hi) for x in v)
+
+def resolve_profiles(overrides=None):
+    """Merge per-role overrides with documented defaults; reject typos."""
+    overrides={} if overrides is None else overrides
+    if not isinstance(overrides,dict) or set(overrides)-set(DEFAULTS):
+        raise ValueError("Unknown architectural material role")
+    result=deepcopy(DEFAULTS)
+    for role,patch in overrides.items():
+        if not isinstance(patch,dict) or set(patch)-FIELDS:
+            raise ValueError(role+": unknown material parameter")
+        # A null tile removes the pattern; partial tile dictionaries inherit.
+        patch=deepcopy(patch)
+        if isinstance(patch.get("tile"),dict):
+            patch["tile"]={**(result[role].get("tile") or tile(.60,.60)),**patch["tile"]}
+        result[role].update(patch)
+    for role,p in result.items():
+        rec=p["recipe"]
+        if rec not in SURFACE_RECIPES|{"glass","emitter"} or not _vec(p["color"],3,0,1) or not _vec(p["roughness"],2,0,1) or p["roughness"][0]>p["roughness"][1]:
+            raise ValueError(role+": invalid recipe/color/roughness")
+        allowed=({"recipe","color","roughness","ior"} if rec=="glass" else
+                 {"recipe","color","roughness","emission","strength"} if rec=="emitter" else
+                 {"recipe","color","roughness","metallic","feature_m","relief_m","stretch","color_variation","tile"})
+        if set(p)-allowed:raise ValueError(role+": incompatible recipe parameters")
+        for k,lo,hi in (("metallic",0,1),("feature_m",1e-7,100),("relief_m",0,.05),
+                         ("color_variation",0,1),("ior",1,3),("strength",0,1000)):
+            if k in p and not _range(p[k],lo,hi):raise ValueError(role+": invalid "+k)
+        if rec=="glass" and "ior" not in p:raise ValueError(role+": missing ior")
+        if rec=="emitter" and ("strength" not in p or not _vec(p.get("emission"),3,0,1)):
+            raise ValueError(role+": invalid emission")
+        if "stretch" in p and not _vec(p["stretch"],3,1e-6,1e6):
+            raise ValueError(role+": invalid stretch")
+        q=p.get("tile")
+        if q is not None:
+            if not isinstance(q,dict) or set(q)!={"size_m","grout","joint_m","relief_m"} or not _vec(q["size_m"],2,.01,100) or not _vec(q["grout"],3,0,1) or not _range(q["joint_m"],0,min(q["size_m"])/4) or not _range(q["relief_m"],0,.05):
+                raise ValueError(role+": invalid metric tile profile")
+    return result

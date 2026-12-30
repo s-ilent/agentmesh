@@ -188,3 +188,46 @@ structural wall void.
 
 Build `examples/courtyard_switchback.json` using the courtyard command.
 The dedicated review workflow exercises all three building recipes.
+
+
+### Architectural finish profiles
+
+Set `exterior_cladding: true` to separate outside wall coverings (including
+courtyard-facing walls) from internal wall coverings. This splits existing
+IFC finish solids, not the backing or opening topology. Set
+`outdoor_paving: true` to separate paving from the indoor floor, preserving
+any authored floor inset. Both switches default to false for old recipes.
+
+`material_profiles` maps stable material roles to partial overrides of
+`agentmesh.architectural_finish.DEFAULTS`. It applies to the complete building,
+not individual storeys. The existing `agentmesh.materials.material()` receiver
+provides metric microtexture, roughness and color variation. A tile profile
+adds world-metre UV panel joints, grout and shallow bump, without adding
+coplanar geometry. Example:
+
+```json
+{
+  "exterior_cladding": true,
+  "outdoor_paving": true,
+  "material_profiles": {
+    "Cladding": {"color": [0.46, 0.51, 0.53],
+                 "tile": {"size_m": [1.2, 0.6], "joint_m": 0.004}},
+    "Floor": {"tile": {"size_m": [0.6, 0.6]}},
+    "Paving": {"color": [0.31, 0.34, 0.35]}
+  }
+}
+```
+
+The resolved profiles are exported as `material_profiles.json` and the
+native Blender materials are shared by role. Colors are linear RGB;
+dimensions are metres. Tile joints use the existing metric planar UVs
+(world XY for horizontal surfaces, tangent/Z for walls). Corner joint
+phase across differently oriented walls is not a seamless perimeter unwrap.
+Procedural material graphs are native Blender previews/bake sources,
+not a Unity shader export. Structural backing and finish solids retain
+their IFC coverage and intersection checks.
+
+Door leaves now resolve a clear side and hinge against the actual stair
+floor void, guard footprint, other apertures and already placed leaves.
+The resolved recipe records the selected room and hinge; if neither side
+nor hinge fits, generation fails rather than hiding the collision.

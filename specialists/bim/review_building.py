@@ -57,7 +57,7 @@ for l in levels:
 # Verify all native horizontal finish UV coordinates against world XY.
 uv_checks=0
 for o in scene.objects:
-    if o.type!="MESH" or o.get("bim_material") not in ("Floor","Inset"):continue
+    if o.type!="MESH" or o.get("bim_material") not in ("Floor","Inset","Paving"):continue
     for f in o.data.polygons:
         if abs(f.normal.z)<.9:continue
         for i in f.loop_indices:

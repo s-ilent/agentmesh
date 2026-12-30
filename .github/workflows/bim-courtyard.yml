@@ -4,6 +4,8 @@ on:
     paths:
       - 'specialists/bim/**'
       - 'agentmesh/architectural_detail.py'
+      - 'agentmesh/architectural_finish.py'
+      - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'
   workflow_dispatch:
 permissions:
@@ -60,6 +62,7 @@ jobs:
             courtyard-output/building-review.blend
             courtyard-output/building.ifc
             courtyard-output/validation.json
+            courtyard-output/material_profiles.json
             courtyard-output/intersections.json
             courtyard-output/meshes.json
             courtyard-output/topology.json
@@ -75,6 +78,7 @@ jobs:
             oblique-output/building-review.blend
             oblique-output/building.ifc
             oblique-output/validation.json
+            oblique-output/material_profiles.json
             oblique-output/intersections.json
             oblique-output/resolved_recipe.json
             oblique-output/*.jpg
@@ -88,6 +92,8 @@ jobs:
             switchback-output/building-review.blend
             switchback-output/building.ifc
             switchback-output/validation.json
+            switchback-output/material_profiles.json
             switchback-output/intersections.json
+            switchback-output/meshes.json
             switchback-output/resolved_recipe.json
             switchback-output/*.jpg
