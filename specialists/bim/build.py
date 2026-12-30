@@ -192,6 +192,9 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
             raise ValueError(f"{key}: overlapping apertures")
         cuts.append((key,cutter,lo,hi))
         if lo==0: traversable.append(dict(name=key,rooms=owners,width_m=edge.length,head_m=hi))
+    if recipe.get("network_sections"):
+        from network_geometry import wall_cuts
+        cuts.extend(wall_cuts(recipe,indoor,wall,cuts,z,h))
     B=building or Building(recipe["name"],z)
     prior=set(B.products)
     floor_void=Polygon() if floor_void is None else floor_void

@@ -178,8 +178,13 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     from structural_geometry import receive
     overhead=receive(B,recipe,cells,indoor,wall,cuts,z,h,floor=floor,roof_support=roof_support,
                      guard_keepout=guard_keepout,leaf_keepouts=leaf_keepouts)
+    from network_geometry import receive as receive_network
+    network_keepout,network_occupied,network_rooms=receive_network(B,recipe,indoor,z,h,overhead)
     from services import receive as receive_services
-    service_keepout,service_rooms=receive_services(B,recipe,indoor,z,h,overhead)
+    service_keepout,service_rooms=receive_services(B,recipe,indoor,z,h,overhead,
+                                                   network_occupied=network_occupied)
+    service_keepout=union([service_keepout,network_keepout])
+    service_rooms.update(network_rooms)
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
@@ -305,7 +310,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
 def build_multilevel(recipe,out,homemaker):
     out.mkdir(parents=True,exist_ok=True)
     if any(out.iterdir()):raise ValueError("Use an empty output directory")
-    defaults={k:v for k,v in recipe.items() if k not in ("levels","stairs","atria")}
+    defaults={k:v for k,v in recipe.items() if k not in ("levels","stairs","atria","duct_networks")}
     levels=[dict(defaults,**l) for l in recipe["levels"]]
     levels.sort(key=lambda l:l["elevation"])
     if len(levels)<2:raise ValueError("Provide multiple levels")
@@ -436,6 +441,8 @@ def build_multilevel(recipe,out,homemaker):
         levels[i].setdefault("stairs",[]).extend(flights)
         if landing:levels[i].setdefault("stair_landings",[]).append(landing)
         levels[j].setdefault("guards",[]).extend(guards)
+    from network_geometry import prepare as prepare_networks
+    prepare_networks(recipe,levels,polygons,floor_void,ceiling_void)
     records=[];reports=[];topologies=[]
     for i,l in enumerate(levels):
         l["is_ground_storey"]=i==0
@@ -480,10 +487,14 @@ def build_multilevel(recipe,out,homemaker):
     report["facade_attachment"]=attachment
     support=assembly_contacts(records,[c for l in levels for c in l.get("assembly_contacts",[])])
     report["assembly_contacts"]=support
+    from network_geometry import audit_sections
+    network_audit=audit_sections(records,levels)
+    report["network_sections"]=network_audit
+    report["duct_networks"]=[q for l in levels for q in l.get("network_result",[])]
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]
-    if intersections["counts"].get("unexpected",0) or attachment["unsupported"] or support["failed"]:
+    if intersections["counts"].get("unexpected",0) or attachment["unsupported"] or support["failed"] or network_audit["failed"]:
         report["status"]="failed"
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))

@@ -7,14 +7,14 @@ clearance volumes against ceiling voids, beams and other services.
 import math
 import shapely as sh
 import trimesh as tm
-from shapely.geometry import Polygon, box, Point
+from shapely.geometry import Polygon, box, Point, shape
 from agentmesh.service_plan import route_frame,strip,pipe_mesh,stations,local_rect
 from build import union,pieces
 
 def diff(a,b):return sh.difference(a,b,grid_size=1e-7)
 def intersect(a,b):return sh.intersection(a,b,grid_size=1e-7)
 
-def receive(B,recipe,indoor,z,h,overhead):
+def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
     zones=recipe.get("suspended_ceilings",[])
     routes=recipe.get("service_routes",[])
     if not zones and not routes:return Polygon(),set()
@@ -24,7 +24,7 @@ def receive(B,recipe,indoor,z,h,overhead):
     recipe["service_assemblies_result"]=reports
     recipe["service_samples"]=probes
     zone_rows=[]
-    occupied=[]
+    occupied=list(network_occupied)
     rooms=set()
     def unique(spec):
         name=spec["name"]
@@ -178,7 +178,17 @@ def receive(B,recipe,indoor,z,h,overhead):
     for spec,g,inner,bottom,pitch,grid in zone_rows:
         name=spec["name"];count=0
         rim=diff(g,inner)
-        count+=emit(name+" perimeter transition","IfcCovering",rim,bottom,datum,"Ceiling")
+        # Where a declared network crosses the transition, cut its exact
+        # outer envelope through the fascia rather than burying the duct.
+        network=[q for q in recipe.get("network_sections",[]) if q["hi"]>bottom and q["lo"]<datum]
+        heights=sorted({bottom,datum,*[max(bottom,q["lo"]) for q in network],
+                        *[min(datum,q["hi"]) for q in network]})
+        for k,(lo,hi) in enumerate(zip(heights,heights[1:])):
+            cut=union(shape(q["outer"]) for q in network if q["lo"]<(lo+hi)/2<q["hi"])
+            count+=emit(name+f" perimeter transition {k+1}","IfcCovering",diff(rim,cut),lo,hi,"Ceiling")
+        terminal_holes=union(box(q["xy"][0]-q["size"]/2,q["xy"][1]-q["size"]/2,
+                                 q["xy"][0]+q["size"]/2,q["xy"][1]+q["size"]/2)
+                             for q in recipe.get("network_terminals",[]) if q["zone"]==name)
         x,y,X,Y=inner.bounds
         nx=max(1,math.ceil((X-x)/pitch));ny=max(1,math.ceil((Y-y)/pitch))
         panels=[]
@@ -187,11 +197,11 @@ def receive(B,recipe,indoor,z,h,overhead):
                 a=x+(X-x)*i/nx;b=y+(Y-y)*j/ny
                 A=x+(X-x)*(i+1)/nx;B0=y+(Y-y)*(j+1)/ny
                 if min(A-a,B0-b)<=grid:continue
-                tile=intersect(inner,box(a+grid/2,b+grid/2,A-grid/2,B0-grid/2))
+                tile=diff(intersect(inner,box(a+grid/2,b+grid/2,A-grid/2,B0-grid/2)),terminal_holes)
                 if tile.area<1e-5:continue
                 panels.append(tile)
                 count+=emit(name+f" acoustic tile {i+1}-{j+1}","IfcCovering",tile,bottom+.008,bottom+.028,"AcousticTile")
-        rails=diff(inner,union(panels))
+        rails=diff(inner,union([*panels,terminal_holes]))
         count+=emit(name+" exposed grid","IfcMember",rails,bottom,bottom+.035,"ServiceSupport")
         # Vertical hangers rise from tile grid intersections. Avoid all
         # reserved services and their maintenance clearance envelopes.

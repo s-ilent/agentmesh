@@ -494,3 +494,38 @@ sealing or engineering certification are provided.
 The actual mesh audit samples circular pipe sections as nonprismatic
 geometry. Native rays check exposed route undersides, terminals and
 suspended tile surfaces. See `examples/courtyard_services.json`.
+
+
+### Connected interstorey duct networks
+
+`duct_networks` is a top-level list of named square-section ventilation
+graphs. Nodes are explicit world XYZ metre coordinates; `edges` connect
+node names along a single coordinate axis. The receiver builds the union
+of outer envelopes minus the union of inner envelopes in exact horizontal
+sections. This produces open, continuous junctions, bends and vertical
+risers without overlapping hollow tubes. Edges are not independently
+capped. The nominal width and wall thickness are constant.
+
+Declare a wall crossing with `edge`, `level` and `rooms` naming the
+two resolved adjacent indoor cells. The actual shared wall is validated
+and cut by the duct's width and elevation. Undeclared wall intersections
+fail. Interstorey risers derive matching floor and ceiling openings plus
+a fitted sleeve. These are small architectural penetrations, not
+fire-rated construction or an accessible shaft design.
+
+A leaf can terminate in a closed equipment plenum (`plenums`, with
+`node` and XYZ `size`) or a ceiling terminal (`terminals`, with
+`node`, `level`, named suspended ceiling `zone` and square `size`).
+A ceiling terminal uses a downward vertical edge ending 55 mm above
+the suspended ceiling datum. The tile grid and transition fascia are
+cut around the actual equipment/duct envelopes; an open louver grille
+and throat complete the connection. Native rays test the interior air
+path along every edge, including the wall and floor crossings, and
+the open terminal slot. The IFC readback checks actual shell coverage
+against every resolved network section.
+
+See `examples/courtyard_network.json`. The explicit graph supports
+orthogonal, constant square sections only; the plenums are connection
+boxes, not simulated air-handling units. No automated routing, pressure
+loss, equipment sizing, fire dampers or rated penetration detailing
+are provided.

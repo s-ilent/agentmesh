@@ -6,6 +6,7 @@ on:
       - 'agentmesh/architectural_detail.py'
       - 'agentmesh/roof_plan.py'
       - 'agentmesh/service_plan.py'
+      - 'agentmesh/duct_network.py'
       - 'agentmesh/architectural_finish.py'
       - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'
@@ -40,6 +41,8 @@ jobs:
             artifact: courtyard-roof-details
           - recipe: courtyard_services
             artifact: courtyard-services
+          - recipe: courtyard_network
+            artifact: courtyard-network
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

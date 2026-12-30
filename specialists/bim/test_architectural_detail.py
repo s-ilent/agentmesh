@@ -146,6 +146,22 @@ class DetailTest(unittest.TestCase):
         self.assertAlmostEqual(abs(mesh.volume),expected,places=6)
         self.assertGreater(len(stations(p,1.4)),3)
         with self.assertRaises(ValueError):strip([(0,0),(3,0),(1,0)],.3)
+    def test_connected_duct_network(self):
+        from agentmesh.duct_network import solve
+        from shapely.geometry import Point
+        spec=dict(name="network",width=.2,wall=.01,nodes={"a":[0,0,3],"b":[2,0,3],
+                 "c":[4,0,3],"d":[2,2,3],"e":[2,0,6]},edges=[["a","b"],["b","c"],["b","d"],["b","e"]])
+        result=solve(spec,[3.5,4])
+        self.assertEqual(result["junctions"],1)
+        self.assertEqual(result["risers"],1)
+        row=next(q for q in result["sections"] if q["lo"]<3<q["hi"])
+        self.assertTrue(row["inner"].covers(Point(2,0)))
+        self.assertFalse(row["shell"].covers(Point(2,0)))
+        self.assertTrue(row["inner"].covers(Point(2,1)))
+        self.assertTrue(row["inner"].covers(Point(3,0)))
+        riser=next(q for q in result["sections"] if q["lo"]<3.8<q["hi"])
+        self.assertAlmostEqual(riser["shell"].area,.2**2-.18**2)
+        with self.assertRaises(ValueError):solve(dict(spec,edges=[["a","b"],["b","c"],["b","d"]]))
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)
