@@ -74,3 +74,5 @@ Specialist workflow receipts: [Material Maker](qualification-material-maker.json
 - `qualification-curved-bakes.json`: reproduced curved/CAD coverage failures, measured corrections, confirmed and outstanding export checks.
 
 - `qualification-source-crlf.json`: diagnosis of the live Simple Collider source failure by exact Git tree reconstruction and historical tar reproduction.
+
+- `qualification-readability-pass.json`: exact AST equivalence and focused host checks for eleven reformatted authoring modules; clean-checkout acquisition confirmation.

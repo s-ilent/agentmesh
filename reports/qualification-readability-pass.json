@@ -1,0 +1,130 @@
+{
+  "scope": "Readability-only pass over core build, atlas, assembly, component and pose-fitting modules",
+  "base_commit": "4fe4b5b316e5d17601ca7e7afb82dd0a5e48a9b0",
+  "files": [
+    {
+      "path": "agentmesh/build_asset.py",
+      "before_blob": "3915fa65764c166671ede80e0a2532bb9788b2b6",
+      "after_blob": "a5fcc901f7b9ee9c0e0d63bc07f5424772a3512d",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 0,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "agentmesh/atlas.py",
+      "before_blob": "bee300924b1d96f65550b106729be333378f689a",
+      "after_blob": "46f0dd55b32192c0fa9d614cbca50c4c78bc9014",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 1,
+      "lines_over_200_after": 1
+    },
+    {
+      "path": "agentmesh/chartmesh.py",
+      "before_blob": "3fd61cb8df17d1addb37512bb43aa8e92384447f",
+      "after_blob": "a0125b0dfa1520fa2cf3a6ab1e8f5c81a5a7356d",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 0,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "agentmesh/assembly.py",
+      "before_blob": "6d94db4b648ec0c82949005d2f6e3052082cb7d0",
+      "after_blob": "242e1109934ecb3632264354be93d049357d8129",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 0,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "tools/build_game_asset.py",
+      "before_blob": "3c1e3423ca396117c9b1d066c407d00a67c287da",
+      "after_blob": "2e605dda5dc7550b443b3f6988e0a8ef3d931b7a",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 0,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "tools/finish_atlas.py",
+      "before_blob": "2d9b03ff4240f795a1f45db452693243caedc014",
+      "after_blob": "4dee4aff76c848f31e730a492951daffde35a34a",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 1,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "agentmesh/atlas_pipeline.py",
+      "before_blob": "350fab3051f01d460ca349fd9ffde1e34ff2f77e",
+      "after_blob": "e881cb7083e7577034767c2bfaf015e5d5c775c9",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 0,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "agentmesh/pose_fit.py",
+      "before_blob": "cad9d3816abd5b60f901e48e29fa110b7ff2346a",
+      "after_blob": "e192ffec8b4b30e5322503ada20408f8141724bc",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 7,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "agentmesh/components.py",
+      "before_blob": "cd4f37f370b664ed9a292d405649c51e339de24a",
+      "after_blob": "678528b3107809ec9077678cf138cefc37eb3fe5",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 7,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "agentmesh/corrective_blender.py",
+      "before_blob": "c7e22915ad4d79d9f744cf1b8765ba85cc39264d",
+      "after_blob": "e66bb93a9f05bfef833d679d0b8f0901416c09d4",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 6,
+      "lines_over_200_after": 0
+    },
+    {
+      "path": "agentmesh/pose_fit_blender.py",
+      "before_blob": "d24d8a2dae1fa80be0c4ffc88e91d3e336016d38",
+      "after_blob": "6be7d9b65514409b548ceb187dbd4520c473a5b9",
+      "ast_equal_without_locations": true,
+      "compiled": true,
+      "lines_over_200_before": 6,
+      "lines_over_200_after": 0
+    }
+  ],
+  "long_lines": {
+    "before": 28,
+    "after": 1
+  },
+  "host_controls": {
+    "source": "Standalone source archive with exact current versions of the eleven modified modules; not a full current-checkout clone",
+    "passed": [
+      "test_components.py",
+      "test_pose_fit.py",
+      "test_assembly_locality.py"
+    ]
+  },
+  "previous_ci": {
+    "run_id": 52749037741,
+    "conclusion": "success",
+    "host": "success",
+    "live_acquisition": "success",
+    "blender": "skipped_by_change_filter",
+    "source_pins_unchanged": true
+  },
+  "limitations": [
+    "Formatting AST equivalence ignores line/column locations; traceback line numbers change.",
+    "No full post-format Blender/CI execution yet.",
+    "The selected eleven modules are a focused readability pass, not complete repository-wide formatting or implementation consolidation."
+  ]
+}

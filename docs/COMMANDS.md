@@ -7,7 +7,7 @@ Run `python am.py --help` for a grouped list, and `python am.py COMMAND --help` 
 | Command | Task | Required backend | Evidence / scope |
 |---|---|---|---|
 | `doctor` | Check available dependencies, not execution quality | Host; optional Blender | [Import/path check](SETUP.md) |
-| `sources` | List, verify, collect or unpack pinned sources | Host; Git for fetch | [Verified cache; CRLF export fix awaiting live CI](SETUP.md) |
+| `sources` | List, verify, collect or unpack pinned sources | Host; Git for fetch | [Live core fetch and fresh workspace setup passed](SETUP.md) |
 | `setup` | Provision a fresh workspace | Host; optional native compiler | [Offline workspace tested](SETUP.md) |
 | `extend` | Add pinned source toolkits to a workspace | Host | [Incremental sources tested](SETUP.md) |
 | `probe` | Exercise selected upstream operations | Workspace; Blender for addons | [Operation-specific probes](TOOLKITS.md) |

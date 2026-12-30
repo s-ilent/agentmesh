@@ -229,3 +229,5 @@ explicit `--extra-toolkit` selections. This omits Blender construction,
 pipeline, native and UV backends, and retains the same `--workspace` launcher
 and additive `extend` mechanism. It is not a substitute for full core setup.
 See [BUILD123D.md](BUILD123D.md) for a tested two-tool example.
+
+The [clean-checkout live acquisition job](https://github.com/s-ilent/agentmesh/actions/runs/52749037741) subsequently fetched all pinned core sources, provisioned a fresh workspace, and passed the required backend-path inspection. The source CRLF policy and all previous pins were retained. This verifies provisioning, not native execution quality.

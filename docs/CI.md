@@ -46,3 +46,5 @@ These workflows provide useful reproducible build tools on a clean runner;
 they are not mandatory checks on every commit.
 
 See [the independent review](REVIEW_AUDIT.md) for historical qualification evidence.
+
+The original full-bake qualification job passed on run 52743007115. The later [CRLF-fix run](https://github.com/s-ilent/agentmesh/actions/runs/52749037741) passed host and live core acquisition jobs (fresh fetch, setup and doctor); its Blender job was intentionally skipped by the change filter. These are separate successful checks, not a claim that all jobs executed on the same revision.
