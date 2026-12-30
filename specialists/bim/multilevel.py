@@ -105,7 +105,10 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             leaf("open leaf bottom",d+.05,end-.05,lo+.04,lo+.16,"Frame")
             leaf("open leaf top",d+.05,end-.05,hi-.10,hi-.04,"Frame")
             leaf("open leaf glazing",d+.05,end-.05,lo+.16,hi-.10,"Glass")
-            leaf("door pull",end-.12,end-.08,lo+.85,lo+1.08,"Duct")
+            l,r=end-.12,end-.08
+            if sign<0:l,r=-r,-l
+            pull=affine_transform(box(-.125,l,-.10,r),[u,-v,v,u,x,y])
+            add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
             n=max(1,math.ceil(length/1.65))
             div=[length*i/n for i in range(n+1)]
@@ -121,7 +124,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
         clear=p.buffer(-t/2,join_style="mitre")
         if clear.is_empty:continue
         trim=clear.difference(clear.buffer(-.035,join_style="mitre"))
-        trim=trim.difference(union(g for _,g,l,_ in cuts if l==0))
+        trim=trim.difference(union(g.buffer(.055,join_style="mitre") for _,g,l,_ in cuts if l==0))
         add(n+" skirting",trim,z,z+.10,"Frame")
         # Existing layout tool accepts rectangles; derive conservative covered
         # bays and subtract the vertical circulation void, including landing.
