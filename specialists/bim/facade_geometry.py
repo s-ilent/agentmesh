@@ -66,11 +66,20 @@ def articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add
     planned=[]
     skipped=[]
     emitted={}
+    # Expand normal reach, not tangential opening width. An isotropic buffer
+    # consumed the narrow solid piers between otherwise valid adjacent bays.
+    portal_masks=[]
+    for a in recipe["apertures"]:
+        edge=LineString(a["segment"])
+        (x,y),(X,Y)=edge.coords
+        u,v=(X-x)/edge.length,(Y-y)/edge.length
+        lateral=max(.075,recipe.get("facade",{}).get("frame_width",.055)+.02)
+        reach=t/2+max_depth+.03
+        g=affine_transform(box(-lateral,-reach,edge.length+lateral,reach),
+                           (u,-v,v,u,x,y))
+        portal_masks.append((a["name"],g,a.get("sill",0),a["head"]))
     def aperture_keepout(lo,hi,ignore=None):
-        # Expand existing cutters to reach the outside face of projections.
-        # Doors also reserve their face-mounted frame width above the head.
-        return union(g.buffer(max_depth+.07,join_style="mitre")
-                     for name,g,l,u in cuts
+        return union(g for name,g,l,u in portal_masks
                      if name!=ignore and z+l-.06<hi and z+u+.06>lo)
     def emit(name,g,lo,hi,material,ignore=None,strict=False):
         if hi<=lo:return
@@ -104,10 +113,21 @@ def articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add
         if lo-width<z or hi+width>z+h:
             skipped.append(a["name"]+" (surround exceeds storey)")
             continue
+        assembled=[]
         for part in facade_surround(edge.length,lo,hi,width,
                                     p["surround_projection"],p["sill_projection"]):
             u,v,l,U,V,H=part.bounds
             g=affine_transform(box(u,v,U,V),transform)
+            block=union([keepout,aperture_keepout(l,H,a["name"]),
+                         *(q for q,low,high in planned if l<high-1e-7 and H>low+1e-7)])
+            if (g.difference(shell.buffer(1e-7)).area>1e-6 or
+                    g.intersection(block).area>1e-6):
+                assembled=[];break
+            assembled.append((part,g,l,H))
+        if not assembled:
+            skipped.append(a["name"]+" (surround clearance)")
+            continue
+        for part,g,l,H in assembled:
             emit(f"Facade {i:03} {part.name}",g,l,H,"FacadeTrim",ignore=a["name"],strict=True)
 
     # Upper and lower continuous bands use exact polygon offsets. Clip around
