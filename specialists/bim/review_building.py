@@ -1,6 +1,8 @@
 """Review actual native scene and validate walkable paths by mesh ray casts."""
 import bpy,json,sys,math
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
+from agentmesh.architectural_detail import StairFrame
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 out=Path(sys.argv[sys.argv.index("--")+1])
@@ -33,15 +35,16 @@ for l in levels:
                 p=Vector((x+(X-x)*f,y+(Y-y)*f,z+height))-normal*(t/2+.07)
                 free(p,normal,t+.14,a["name"])
     for s in l.get("stairs",[]):
-        x,y=s["origin"];going=s["run"]/s["steps"];riser=s["rise"]/s["steps"]
+        frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
+        going=s["run"]/s["steps"];riser=s["rise"]/s["steps"]
         for i in range(s["steps"]):
             for f in (.2,.5,.8):
-                p=Vector((x+(i+.5)*going,y+f*s["width"],z+(i+1)*riser+.015))
+                p=Vector((*frame.xy((i+.5)*going,f*s["width"]),z+(i+1)*riser+.015))
                 hit=tree.ray_cast(p,Vector((0,0,-1)),.03)
                 if hit[0] is None:raise ValueError("missing stair tread "+str(tuple(p)))
                 free(p,(0,0,1),2.05,"stair headroom")
         # actual upper landing support
-        p=Vector((x+s["run"]+.55,y+s["width"]*.5,z+s["rise"]+.02))
+        p=Vector((*frame.xy(s["run"]+.55,s["width"]*.5),z+s["rise"]+.02))
         if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:raise ValueError("missing landing")
         free(p,(0,0,1),2.05,"landing headroom")
 # Verify all native horizontal finish UV coordinates against world XY.
@@ -80,6 +83,7 @@ ground.data.materials.append(mat)
 def render(name,eye,target,lens):
     bpy.ops.object.camera_add(location=eye)
     cam=bpy.context.object;cam.rotation_euler=(Vector(target)-cam.location).to_track_quat("-Z","Y").to_euler()
+    cam.name="Review | "+name.title()
     cam.data.lens=lens;scene.camera=cam
     scene.render.filepath=str(out/(name+".jpg"))
     bpy.ops.render.render(write_still=True)
@@ -89,3 +93,9 @@ render("interior",(13.5,3.65,1.65),(3.5,2.1,2),22)
 render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
 render("terrace",(19,8,5.20),(8,9,4.7),24)
 print("Native clearance samples",len(checks),"UV samples",uv_checks,flush=True)
+
+# Preserve the clean game-environment scene; also provide a ready-to-render
+# review copy with the actual cameras, daylight and site.
+scene.camera=bpy.data.objects["Review | Exterior"]
+scene.render.filepath="//exterior.jpg"
+bpy.ops.wm.save_as_mainfile(filepath=str(out/"building-review.blend"),compress=True)

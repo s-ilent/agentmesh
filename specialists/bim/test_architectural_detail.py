@@ -1,5 +1,5 @@
 import math,unittest
-from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame
+from agentmesh.architectural_detail import ceiling_bays, clipping_grid, fit_courses, fitted_tile_coordinate,jamb_frame,StairFrame
 
 class DetailTest(unittest.TestCase):
     def test_balanced_grid_and_aperture(self):
@@ -22,6 +22,16 @@ class DetailTest(unittest.TestCase):
         for i,a in enumerate(p):
             for c in p[:i]:
                 self.assertFalse(all(min(a.bounds[k+3],c.bounds[k+3])-max(a.bounds[k],c.bounds[k])>1e-8 for k in range(3)),(a,c))
+    def test_stair_frame(self):
+        for angle,expected in [(0,(5,6)),(90,(1,8)),(180,(-1,4)),(270,(3,2))]:
+            frame=StairFrame((2,5),angle)
+            actual=frame.xy(3,1)
+            for a,b in zip(actual,expected):self.assertAlmostEqual(a,b)
+        f=StairFrame((1,2),37)
+        a=f.xy(0,0); b=f.xy(5.6,0); c=f.xy(0,1.5)
+        self.assertAlmostEqual(math.dist(a,b),5.6)
+        self.assertAlmostEqual(math.dist(a,c),1.5)
+        self.assertAlmostEqual(sum((v-u)*(w-u) for u,v,w in zip(a,b,c)),0)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

@@ -93,8 +93,23 @@ Adjacent elevations must meet at lower clear height + ceiling finish + upper
 slab depth. Name indoor/outdoor cells; auto apertures follow common edges,
 while explicit `apertures` override automatic bays. A stair declares
 `name`, `from`, `to`, the lower and upper `rooms`, XY `origin`, clear
-`width`, and positive-X `run`. The builder derives the rise, treads,
-slab opening, guard and landing clearance. Use an empty output directory.
+`width`, and horizontal `run`. Optional `heading_deg` rotates the flight
+counterclockwise from +X, including its actual slab void, tread meshes,
+guard geometry and sampled landing clearance. The origin is the lower-left
+corner looking uphill, not the flight centre. The builder derives the rise
+and tread count. Use an empty output directory.
+
+For an alternate facade and oblique stair, build
+`examples/courtyard_oblique.json` with the same command. A `facade` object
+specifies positive metric `window_sill`, `head_clearance`, `mullion_pitch`,
+`frame_width`, `frame_depth`, and `glass_depth`. Defaults match the original
+pavilion. Level-specific facade fields can override the building defaults
+by supplying a complete facade object; unspecified values use built-ins.
+Window sill and head clearance affect automatic bays; explicitly authored
+apertures retain their dimensions. Frame profiles and pane subdivisions
+apply to both explicit and automatic assemblies.
+The native reviewer also saves `building-review.blend` with cameras and
+lighting; `building.blend` remains the clean modelling deliverable.
 
 From Python with the optional BIM requirements installed, import
 `build_multilevel(recipe, out, homemaker)` from `multilevel.py` (add

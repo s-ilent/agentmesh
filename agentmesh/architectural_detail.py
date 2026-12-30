@@ -5,7 +5,7 @@ The calling project retains its existing wall/slab ownership, material and
 fixture tools. Coordinates are metres, Z-up; boxes have disjoint butt joints.
 """
 from dataclasses import dataclass
-from math import ceil, isfinite
+from math import ceil, isfinite, cos, sin, radians
 
 @dataclass(frozen=True)
 class Piece:
@@ -133,3 +133,33 @@ def fitted_tile_coordinate(value,start,end,pitch,phase=0):
     """Use whole courses to meet real wall/column corners on a grout line."""
     courses=fit_courses(start,end,pitch)
     return phase+(value-start)/(end-start)*(len(courses)-1)
+
+
+@dataclass(frozen=True)
+class StairFrame:
+    """Metric local stair coordinates: +u climbs, +v is left of travel.
+
+    Heading is counterclockwise in the world XY plane from +X.
+    Use one frame for mesh geometry, slab openings, landing and clearance.
+    """
+    origin: tuple
+    heading_deg: float = 0.0
+
+    def __post_init__(self):
+        if len(self.origin)!=2 or not all(isfinite(x) for x in (*self.origin,self.heading_deg)):
+            raise ValueError("Invalid stair frame")
+
+    @property
+    def axes(self):
+        a=radians(self.heading_deg % 360)
+        return round(cos(a),15),round(sin(a),15)
+
+    @property
+    def affine(self):
+        c,s=self.axes
+        return (c,-s,s,c,*self.origin)
+
+    def xy(self,u,v):
+        c,s=self.axes
+        x,y=self.origin
+        return (x+c*u-s*v,y+s*u+c*v)

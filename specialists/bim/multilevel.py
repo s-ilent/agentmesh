@@ -13,7 +13,7 @@ from shapely.affinity import affine_transform
 from build import Building, build, union, checked, pieces, cross_section, prism
 import trimesh as tm
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
-from agentmesh.architectural_detail import ceiling_bays,jamb_frame,subtract_rect
+from agentmesh.architectural_detail import ceiling_bays,jamb_frame,subtract_rect,StairFrame
 
 def lines(g):
     for p in sh.get_parts(g):
@@ -21,11 +21,31 @@ def lines(g):
             for a,b in zip(p.coords,list(p.coords)[1:]):
                 if math.dist(a,b)>1e-6:yield LineString([a,b])
 
+def facade_dimensions(level):
+    """Shared per-level defaults for automatic bays and their assemblies."""
+    style=dict(window_sill=.32, head_clearance=.40, mullion_pitch=1.65,
+               frame_width=.055, glass_depth=.025, frame_depth=.10)
+    overrides=level.get("facade",{})
+    if set(overrides)-set(style):
+        raise ValueError("Unknown facade dimensions: "+str(sorted(set(overrides)-set(style))))
+    style.update(overrides)
+    if not all(math.isfinite(v) and v>0 for v in style.values()):
+        raise ValueError("Facade dimensions must be positive finite metres")
+    f=style["frame_width"]
+    if (style["window_sill"]+style["head_clearance"]+2*f+.10>=level["clear_height"]
+            or style["mullion_pitch"]<=2*f+.10
+            or style["glass_depth"]>style["frame_depth"]
+            or style["frame_depth"]>level["wall_thickness"]):
+        raise ValueError("Facade section does not fit wall or glazing")
+    return style
+
 def aperture_layout(level):
     rooms={r["name"]:Polygon(r["vertices"]) for r in level["rooms"]}
     indoors=[r["name"] for r in level["rooms"] if not r.get("outdoor")]
     exterior=union(rooms.values()).boundary
     t=level["wall_thickness"]; h=level["clear_height"]
+    style=facade_dimensions(level)
+    sill=style["window_sill"]; head=h-style["head_clearance"]
     apertures=[]
     def add(edge,owners,lo,hi,width,position,kind):
         a=edge.interpolate(position-width/2); b=edge.interpolate(position+width/2)
@@ -49,11 +69,11 @@ def aperture_layout(level):
                         span=(e.length-1.4)/2-2*margin
                         if span>1:
                             for c in (margin+span/2,e.length-margin-span/2):
-                                add(e,[n,m],.32,h-.40,span,c,"glass")
+                                add(e,[n,m],sill,head,span,c,"glass")
         for edge in lines(rooms[n].boundary.intersection(exterior)):
             margin=max(.48,t*2)
             if edge.length>2.1:
-                add(edge,[n,"exterior"],.32,h-.40,edge.length-2*margin,edge.length/2,"glass")
+                add(edge,[n,"exterior"],sill,head,edge.length-2*margin,edge.length/2,"glass")
     # Explicit authored aperture overrides: omit automatic windows which
     # overlap a requested entrance. The original builder validates ownership.
     for a in level.get("apertures",[]):
@@ -72,6 +92,7 @@ def aperture_layout(level):
 
 def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
     t=recipe["wall_thickness"]
+    style=facade_dimensions(recipe)
     counts={}
     door_trim_cuts=[]
     def identity(name):
@@ -84,7 +105,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
     for a in recipe["apertures"]:
         (x,y),(X,Y)=a["segment"]; length=math.hypot(X-x,Y-y)
         u,v=(X-x)/length,(Y-y)/length
-        lo=z+a.get("sill",0);hi=z+a["head"];w=.055
+        lo=z+a.get("sill",0);hi=z+a["head"];w=style["frame_width"]
         def framed(name,r,depth,mat,offset=0):
             l,b,R,T=r
             g=affine_transform(box(l,offset-depth/2,R,offset+depth/2),[u,-v,v,u,x,y])
@@ -115,14 +136,16 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             pull=affine_transform(box(-.125,l,-.10,r),[u,-v,v,u,x,y])
             add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
-            n=max(1,math.ceil(length/1.65))
+            n=max(1,math.ceil(length/style["mullion_pitch"]))
+            if length/n<=2*w+.05 or hi-lo<=2*w+.05:
+                raise ValueError(a["name"]+": glazing too small for selected frame")
             div=[length*i/n for i in range(n+1)]
             for role,r in jamb_frame((w,length-w),lo+w,hi-w,w,threshold=True,mullions=div[1:-1]):
-                framed(a["name"]+" "+role,r,.10,"Frame")
+                framed(a["name"]+" "+role,r,style["frame_depth"],"Frame")
             for i,(l,R) in enumerate(zip(div,div[1:])):
                 L=l+(w if i==0 else w/2)
                 U=R-(w if i==n-1 else w/2)
-                framed(a["name"]+" pane",(L,lo+w,U,hi-w),.025,"Glass")
+                framed(a["name"]+" pane",(L,lo+w,U,hi-w),style["glass_depth"],"Glass")
     # Clip the trim against the actual generated door-frame/leaf footprints,
     # not only the nominal aperture. A leaf parked beside the clear opening
     # can intersect the skirting even though every doorway ray is clear.
@@ -159,7 +182,11 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
                 supported=sh.intersection(supported,box(*r),grid_size=1e-7)
         regions=[r]
         for hole in recipe.get("ceiling_voids",[]):
-            regions=[s for q in regions for s in subtract_rect(q,Polygon(hole).bounds)]
+            opening=Polygon(hole)
+            # Keep rectangular split grids for axis-aligned holes; rotated
+            # holes clip exact geometry below, never their oversized AABB.
+            if opening.envelope.difference(opening).area<1e-6:
+                regions=[s for q in regions for s in subtract_rect(q,opening.bounds)]
         for q in regions:
             if min(q[2]-q[0],q[3]-q[1])<.8:continue
             cover=sh.intersection(supported,box(*q),grid_size=1e-7)
@@ -183,14 +210,22 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
     # Stair components are authored once by the lower level, with the opening
     # derived from their run and upper landing in build_multilevel.
     for s in recipe.get("stairs",[]):
-        x,y=s["origin"]; width=s["width"]; run=s["run"]; rise=s["rise"]; count=s["steps"]
+        frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
+        x,y=0.,0.
+        width=s["width"]; run=s["run"]; rise=s["rise"]; count=s["steps"]
         going=run/count; riser=rise/count
+        c,si=frame.axes
+        ox,oy=frame.origin
+        world=np.array([[c,-si,0,ox],[si,c,0,oy],[0,0,1,0],[0,0,0,1]],dtype=float)
+        def stair_rect(name,r,lo,hi,mat,kind):
+            g=sh.set_precision(affine_transform(box(*r),frame.affine),1e-7)
+            return add(name,g,lo,hi,mat,kind)
         # One closed stepped waist with a sloping soffit. Reuse the prism
         # triangulator on the XZ section and rotate into world coordinates.
         def side_solid(name,profile,side0,side1,mat,kind):
             mesh=prism(sh.orient_polygons(Polygon(profile)),side0,side1)
             matrix=np.array([[1,0,0,0],[0,0,1,0],[0,1,0,0],[0,0,0,1]],dtype=float)
-            mesh.apply_transform(matrix)
+            mesh.apply_transform(world@matrix)
             B.add(identity(name),"IfcBuildingElementProxy",None,0,0,z,kind,mat,meshes=[mesh])
         section=[(x,z)]
         for i in range(count):
@@ -200,12 +235,12 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
         side_solid(s["name"]+" stepped waist",section,y,y+width,"Concrete","stair")
         for i in range(count):
             top=z+(i+1)*riser
-            rect(s["name"]+" tread finish",(x+i*going,y,x+(i+1)*going,y+width),top-.025,top,"Inset","stair")
+            stair_rect(s["name"]+" tread finish",(x+i*going,y,x+(i+1)*going,y+width),top-.025,top,"Inset","stair")
         # Slim balustrade posts outside clear stair width.
         for side in (y-.035,y+width+.035):
             for i in range(0,count,3):
                 xx=x+(i+.5)*going; zz=z+(i+1)*riser
-                rect(s["name"]+" post",(xx-.025,side-.025,xx+.025,side+.025),zz,zz+.95,"Frame","guard")
+                stair_rect(s["name"]+" post",(xx-.025,side-.025,xx+.025,side+.025),zz,zz+.95,"Frame","guard")
             # Glass infill sits outboard of the clear walking width, with
             # a sloped top and bottom. Posts and cap are independent parts.
             A=x+going*.5;C=x+run-going*.5
@@ -215,7 +250,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h):
             mesh=tm.creation.box(extents=[np.linalg.norm(d),.055,.055])
             matrix=tm.geometry.align_vectors([1,0,0],d)
             matrix[:3,3]=(start+end)/2
-            mesh.apply_transform(matrix)
+            mesh.apply_transform(world@matrix)
             B.add(identity(s["name"]+" handrail"),"IfcBuildingElementProxy",None,0,0,z,"guard","Frame",meshes=[mesh])
     for r in recipe.get("guards",[]):
         e=LineString(r)
@@ -254,14 +289,24 @@ def build_multilevel(recipe,out,homemaker):
         s["rise"]=zs[j]-zs[i]
         s["steps"]=math.ceil(s["rise"]/.18)
         if s["run"]/s["steps"]<.25 or s["width"]<1.1:raise ValueError("Stair tread/width insufficient")
-        x,y=s["origin"];run=s["run"];width=s["width"]
-        hole=box(x-.10,y-.09,x+run,y+width+.09)
+        frame=StairFrame(tuple(s["origin"]),s.get("heading_deg",0))
+        run=s["run"];width=s["width"]
+        def footprint(rect):
+            return sh.set_precision(affine_transform(box(*rect),frame.affine),1e-7)
+        hole=footprint((-.10,-.09,run,width+.09))
+        clearance=footprint((-.15,-.12,run+1.1,width+.12))
         for k in (i,j):
             p=polygons[k][s["rooms"][k-i]].buffer(-levels[k]["wall_thickness"]/2)
-            if not p.covers(box(x-.15,y-.12,x+run+1.1,y+width+.12)):raise ValueError("Stair/landing outside clear room")
+            if not p.covers(clearance):
+                raise ValueError(s["name"]+": stair/landing outside clear room")
+        if hole.intersection(floor_void[j]).area>1e-7 or hole.intersection(ceiling_void[i]).area>1e-7:
+            raise ValueError(s["name"]+": stair opening overlaps another flight")
         floor_void[j]=union([floor_void[j],hole]);ceiling_void[i]=union([ceiling_void[i],hole])
         levels[i].setdefault("stairs",[]).append(s)
-        levels[j].setdefault("guards",[]).extend([[(x-.1,y-.09),(x+run,y-.09)],[(x-.1,y+width+.09),(x+run,y+width+.09)],[(x-.1,y-.09),(x-.1,y+width+.09)]])
+        levels[j].setdefault("guards",[]).extend([
+            [frame.xy(-.1,-.09),frame.xy(run,-.09)],
+            [frame.xy(-.1,width+.09),frame.xy(run,width+.09)],
+            [frame.xy(-.1,-.09),frame.xy(-.1,width+.09)]])
     records=[];reports=[];topologies=[]
     for i,l in enumerate(levels):
         l["apertures"]=aperture_layout(l)

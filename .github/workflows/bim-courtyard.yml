@@ -32,6 +32,8 @@ jobs:
             grep 'blender-4.5.17-linux-x64.tar.xz' blender-4.5.17.sha256 | sha256sum -c -
             tar xf blender-4.5.17-linux-x64.tar.xz
           fi
+      - name: Test metric detail schedules
+        run: python -m unittest discover -s specialists/bim -p test_architectural_detail.py
       - name: Build existing single-storey regression
         run: python am.py bim specialists/bim/examples/two_rooms.json single-output --homemaker bim-upstream/homemaker-addon
       - name: Build actual multi-level building
@@ -39,12 +41,18 @@ jobs:
       - name: Audit native mesh and render
         run: |
           "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- courtyard-output
+      - name: Build rotated stair and configurable facade variant
+        run: python am.py bim specialists/bim/examples/courtyard_oblique.json oblique-output --homemaker bim-upstream/homemaker-addon --blender "$PWD/blender-4.5.17-linux-x64/blender"
+      - name: Review oblique variant
+        run: |
+          "$PWD/blender-4.5.17-linux-x64/blender" -b --python-exit-code 1 -P specialists/bim/review_building.py -- oblique-output
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: courtyard-building
           path: |
             courtyard-output/building.blend
+            courtyard-output/building-review.blend
             courtyard-output/building.ifc
             courtyard-output/validation.json
             courtyard-output/intersections.json
@@ -52,3 +60,16 @@ jobs:
             courtyard-output/topology.json
             courtyard-output/resolved_recipe.json
             courtyard-output/*.jpg
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: courtyard-oblique
+          path: |
+            oblique-output/building.blend
+            oblique-output/building-review.blend
+            oblique-output/building.ifc
+            oblique-output/validation.json
+            oblique-output/intersections.json
+            oblique-output/resolved_recipe.json
+            oblique-output/*.jpg
