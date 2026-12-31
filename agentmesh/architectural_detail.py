@@ -413,9 +413,9 @@ def welded_glazing_grid(schedule,depth,bevel):
     import shapely as sh
     from shapely.geometry import box
     from agentmesh.profiles import rectangular_grid_extrusion
-    metal=[box(*r) for role,r in schedule if role not in ("pane","spandrel")]
-    panels=[box(*r) for role,r in schedule if role in ("pane","spandrel")]
-    frame=sh.union_all(metal).simplify(0)
+    metal=[sh.set_precision(box(*r),1e-9) for role,r in schedule if role not in ("pane","spandrel")]
+    panels=[sh.set_precision(box(*r),1e-9) for role,r in schedule if role in ("pane","spandrel")]
+    frame=sh.union_all(metal,grid_size=1e-9).simplify(0)
     if frame.geom_type!="Polygon" or len(frame.interiors)!=len(panels):
         raise ValueError("Frame is disconnected or loses a glazing aperture")
     if abs(sum(g.area for g in metal)-frame.area)>1e-8:
