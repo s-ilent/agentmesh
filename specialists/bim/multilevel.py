@@ -211,7 +211,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                     sampled=True
     from facade_geometry import articulate
     from exterior_details import reveals
-    reveals(B,identity,recipe,indoor,z)
+    reveals(B,identity,recipe,indoor,z,style)
     articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add,B=B,identity=identity)
     from structural_geometry import receive
     overhead=receive(B,recipe,cells,indoor,wall,cuts,z,h,floor=floor,roof_support=roof_support,

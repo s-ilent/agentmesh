@@ -11,7 +11,6 @@ from shapely.geometry import Polygon,Point,LineString,box
 from shapely.affinity import affine_transform
 from agentmesh.curves import junction_sweep
 from agentmesh.exterior_wall import settings
-from agentmesh.architectural_detail import facade_dimensions
 from build import union,cross_section
 from profile_trim import emit
 
@@ -24,10 +23,10 @@ def ring(segment,lo,hi,width,depth,offset=0.):
     q=[(-width/2,-depth/2),(width/2,-depth/2),(width/2,depth/2),(-width/2,depth/2)]
     return junction_sweep(path,q,closed=True,up=(v,-u,0),join="mitre")
 
-def reveals(B,identity,recipe,indoor,z):
+def reveals(B,identity,recipe,indoor,z,style):
     config=settings(recipe.get("exterior_assembly"),recipe["wall_thickness"])
     if not config:return
-    style=facade_dimensions(recipe);t=recipe["wall_thickness"];w=config["reveal"]
+    t=recipe["wall_thickness"];w=config["reveal"]
     inside=union(indoor.values())
     rows=recipe.setdefault("exterior_detail_result",[])
     for a in recipe["apertures"]:
