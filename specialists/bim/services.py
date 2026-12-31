@@ -9,6 +9,7 @@ import shapely as sh
 import trimesh as tm
 from shapely.geometry import Polygon, box, Point, shape
 from agentmesh.service_plan import route_frame,strip,pipe_mesh,stations,local_rect
+from agentmesh.curves import junction_sweep
 from build import union,pieces
 
 def diff(a,b):return sh.difference(a,b,grid_size=1e-7)
@@ -99,18 +100,36 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
                 raise ValueError(name+": service does not fit concealed plenum")
         reserve(name,buffer,lo,hi)
         reserved.append(buffer)
-        inner=strip(pts,width-2*wall)
-        # The same mitered boundary makes the duct shell and tray channel.
-        # Their longitudinal ends remain open.
-        side=diff(g,inner)
         count=0
-        if kind=="duct":
-            count+=emit(name+" bottom","IfcDuctSegment",g,lo,lo+wall,"Duct")
-            count+=emit(name+" side walls","IfcDuctSegment",side,lo+wall,hi-wall,"Duct")
-            count+=emit(name+" top","IfcDuctSegment",g,hi-wall,hi,"Duct")
-        elif kind=="tray":
-            count+=emit(name+" tray bottom","IfcCableCarrierSegment",g,lo,lo+wall,"CableTray")
-            count+=emit(name+" tray lips","IfcCableCarrierSegment",side,lo+wall,hi,"CableTray")
+        profile_result=None
+        if kind in ("duct","tray"):
+            # Same solved route envelope as the existing service planner,
+            # but one manufactured shell instead of independent extrusions.
+            W=width/2;D=depth/2
+            outer=[(-W,-D),(W,-D),(W,D),(-W,D)]
+            holes=[]
+            if kind=="duct":
+                holes=[[(-W+wall,-D+wall),(-W+wall,D-wall),
+                         (W-wall,D-wall),(W-wall,-D+wall)]]
+            else:
+                outer=[(-W,-D),(W,-D),(W,D),(W-wall,D),
+                       (W-wall,-D+wall),(-W+wall,-D+wall),(-W+wall,D),(-W,D)]
+            data=junction_sweep([[x,y,center] for x,y in pts],outer,holes=holes,
+                                upright=True,join="mitre")
+            mesh=tm.Trimesh(data["vertices"],data["faces"],process=False)
+            # Validate the shell against the independently reserved
+            # rectangular strip volumes, including the actual lumen.
+            interior=strip(pts,width-2*wall)
+            expected=g.area*depth-interior.area*(depth-(2 if kind=="duct" else 1)*wall)
+            if abs(mesh.volume-expected)>max(1e-7,expected*1e-6):
+                raise ValueError(name+": joined shell disagrees with reserved route")
+            obj=emit(name+" joined "+kind,"IfcDuctSegment" if kind=="duct" else "IfcCableCarrierSegment",
+                     g,lo,hi,"Duct" if kind=="duct" else "CableTray",meshes=[mesh])
+            B.products[obj.GlobalId]["profile_uv"]={k:data[k] for k in
+                ("vertices","uv","ring_size","closed","end_u","perimeter","contours")}
+            count+=1
+            profile_result=dict(junctions=data["junctions"],max_mitre=data["max_mitre"],
+                                volume_m3=mesh.volume)
         else:
             verts,faces=pipe_mesh(pts,width/2,wall,center)
             mesh=tm.Trimesh(verts,faces,process=False)
@@ -172,7 +191,8 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
                 probe(name,(mid.x,mid.y),lo-.10,lo,
                       {"duct":"Duct","tray":"CableTray","pipe":"ServicePipe"}[kind])
         reports.append(dict(name=name,type=kind,components=count,supports=supports,
-                            concealed=bool(owner),length_m=sum(math.dist(a,b) for a,b in zip(pts,pts[1:]))))
+                            concealed=bool(owner),length_m=sum(math.dist(a,b) for a,b in zip(pts,pts[1:])),
+                            joined_profile=profile_result))
     # Suspended tiles and grid occupy disjoint XY regions. The perimeter
     # fascia closes the vertical transition to the original ceiling.
     for spec,g,inner,bottom,pitch,grid in zone_rows:

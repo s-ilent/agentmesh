@@ -244,6 +244,19 @@ class DetailTest(unittest.TestCase):
         self.assertEqual(mesh.euler_number,0)
         self.assertEqual(len(row["contours"]),2)
         self.assertEqual(connected_paths([[(1,0),(2,0)],[(0,0),(1,0)]]),[([(0.,0.),(1.,0.),(2.,0.)],False)])
+    def test_continuous_stair_exit(self):
+        from agentmesh.architectural_detail import stair_exit_guard
+        from agentmesh.curves import junction_sweep
+        from shapely.geometry import LineString
+        for layout in ("straight","switchback"):
+            for angle in (0,17,90):
+                f=StairFrame((2,3),angle)
+                plan=stair_exit_guard(f,2.8,1.45,layout=layout,gap=.28,landing_depth=1.65)
+                self.assertTrue(LineString(plan["path"]).is_simple)
+                mesh=junction_sweep([(*p,3.55) for p in plan["path"]],
+                                    [(-.035,-.03),(.035,-.03),(.035,.03),(-.035,.03)])
+                self.assertGreater(mesh["junctions"],5)
+                self.assertLessEqual(mesh["max_mitre"],2.5)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

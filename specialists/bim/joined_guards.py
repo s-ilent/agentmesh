@@ -74,7 +74,7 @@ def receive(B,recipe,z,identity):
                          ("vertices","uv","ring_size","closed","end_u","perimeter","contours")}
         return data
     def shifted(path,delta):return [[x,y,Z+delta] for x,y,Z in path]
-    def guard(name,path,*,closed=False,bottom=.23,top=1.10,curb=False,feet=()):
+    def guard(name,path,*,closed=False,bottom=.23,top=1.10,curb=False,feet=(),exit_curb=None):
         # A single common path defines the cap, bottom channel and infill.
         # Rail profiles are true perpendicular sections; glass and posts
         # are upright. Their ends sit in the open slot, with gasket clearance.
@@ -94,6 +94,8 @@ def receive(B,recipe,z,identity):
             else:panels+=1
         if curb:
             emit(name+" joined curb",route,rect(.11,bottom-.030),"Concrete",closed=closed,upright=True)
+        if exit_curb:
+            emit(name+" upper perimeter curb",exit_curb,rect(.11,bottom-.030),"Concrete",upright=True)
         for i,(x,y,floor,center,dx,dy,slope) in enumerate(feet):
             # Exact sloped bearing face below the channel; foot is centred
             # on a tread rather than spanning the riser.
@@ -107,7 +109,8 @@ def receive(B,recipe,z,identity):
             B.add(identity(name+" support"),"IfcMember",None,0,0,z,"profile_guard","Frame",meshes=[mesh])
         results.append(dict(name=name,closed=closed,path=route,posts=posts,panels=panels,
                             supports=len(feet),junctions=lower["junctions"],connectors=lower["connectors"],
-                            max_mitre=lower["max_mitre"],max_join_error_m=lower["max_join_error_m"]))
+                            max_mitre=lower["max_mitre"],max_join_error_m=lower["max_join_error_m"],
+                            connected_upper_exit=bool(exit_curb)))
     stairs=recipe.get("stairs",[])
     # Switchback flights share their authored intermediate landing. They
     # are paired by the original layout and base offset, not visual proximity.
@@ -128,6 +131,7 @@ def receive(B,recipe,z,identity):
             second=stairs[i+1];gap=s.get("gap",.24);total=2*width+gap
             depth=s.get("landing_depth",width+.20);landing_z=base+rise
             start=going*.5;end=run+depth-.055
+            runs=[];supports=[]
             for label,y,Y,xcorner in (("outer",.045,total-.045,end),
                                       ("inner",width-.045,width+gap+.045,run+.12)):
                 path=[xyz(start,y,base+start*slope),xyz(run,y,landing_z),
@@ -137,7 +141,19 @@ def receive(B,recipe,z,identity):
                 dx,dy=frame.axes
                 for v in (y,Y):
                     feet.append((*frame.xy(xcorner,v),landing_z,landing_z,dx,dy,0.))
-                guard(s["name"].rsplit(" flight ",1)[0]+" "+label+" guard",path,feet=feet)
+                runs.append(path);supports.extend(feet)
+            exit=s.get("exit_guard")
+            if exit:
+                upper=base+2*rise
+                path=runs[0]+[[x,y,upper] for x,y in exit["path"]]+runs[1][::-1]
+                guard(s["name"].rsplit(" flight ",1)[0]+" continuous guard",path,feet=supports,
+                      exit_curb=[[x,y,upper] for x,y in exit["curb"]])
+                reviews.append(dict(name="rail-upper-exit",eye=xyz(-.95,total*.76,upper+1.55),
+                                    target=xyz(.02,total-.045,upper+.65),lens=37))
+            else:
+                for label,path in zip(("outer","inner"),runs):
+                    guard(s["name"].rsplit(" flight ",1)[0]+" "+label+" guard",path,
+                          feet=supports[:len(supports)//2] if label=="outer" else supports[len(supports)//2:])
             reviews.extend([
                 dict(name="rail-plan-corner",eye=xyz(run+.64,.80,landing_z+1.48),
                      target=xyz(end,.045,landing_z+.72),lens=38),
@@ -148,14 +164,25 @@ def receive(B,recipe,z,identity):
             i+=2
         else:
             start=going*.5
-            for side in (.045,width-.045):
-                path=[xyz(start,side,base+start*slope),xyz(run,side,base+rise),
-                      xyz(run+.16,side,base+rise)]
-                guard(s["name"]+" flight guard",path,feet=feet_for(s,side))
+            exit=s.get("exit_guard")
+            if exit:
+                upper=base+rise
+                path=[xyz(start,.045,base+start*slope)]+[[x,y,upper] for x,y in exit["path"]]+[xyz(start,width-.045,base+start*slope)]
+                guard(s["name"]+" continuous guard",path,feet=feet_for(s,.045)+feet_for(s,width-.045),
+                      exit_curb=[[x,y,upper] for x,y in exit["curb"]])
+                reviews.append(dict(name="rail-upper-exit",eye=xyz(run+.95,width*.55,upper+1.55),
+                                    target=xyz(run,.045,upper+.65),lens=37))
+            else:
+                for side in (.045,width-.045):
+                    path=[xyz(start,side,base+start*slope),xyz(run,side,base+rise),xyz(run+.16,side,base+rise)]
+                    guard(s["name"]+" flight guard",path,feet=feet_for(s,side))
             reviews.append(dict(name="rail-slope-transition",
                                 eye=xyz(run+.70,width*.60,base+rise+1.45),
                                 target=xyz(run,.045,base+rise+.72),lens=38))
             i+=1
-    for i,(path,closed) in enumerate(connected_paths(recipe.get("guards",[]))):
+    def edge_key(e):return tuple(sorted(tuple(round(v,7) for v in p) for p in e))
+    emitted={edge_key(e) for e in recipe.get("joined_exit_edges",[])}
+    remaining=[e for e in recipe.get("guards",[]) if edge_key(e) not in emitted]
+    for i,(path,closed) in enumerate(connected_paths(remaining)):
         guard("Upper guard run "+str(i+1),[[x,y,z] for x,y in path],
               closed=closed,bottom=.12,top=1.11,curb=True)

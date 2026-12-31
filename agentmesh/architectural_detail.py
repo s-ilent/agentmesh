@@ -360,3 +360,26 @@ def skylight_courses(rect, frame_width, mullion_pitch):
         parts.append(("glass",(a+(frame_width if i==0 else frame_width/2),y+frame_width,
                                b-(frame_width if i==n-1 else frame_width/2),Y-frame_width)))
     return parts
+
+
+def stair_exit_guard(frame, run, width, *, layout="straight", gap=.24, landing_depth=None):
+    """Continuous horizontal route connecting the upper flight edges.
+
+    The offset returns sit on the landing beyond the slab opening.
+    The curb begins 35 mm beyond the slope break. The switchback
+    route runs from the outer to the inner ascending side.
+    """
+    if layout=="switchback":
+        depth=width+.20 if landing_depth is None else landing_depth
+        total=2*width+gap;end=run+depth
+        path=[(0,total-.045),(-.16,total-.045),(-.16,total+.09),
+              (end,total+.09),(end,-.09),(0,-.09),(0,width+gap-.09),
+              (-.16,width+gap-.09),(-.16,width+gap+.045),(0,width+gap+.045)]
+        curb=[(-.035,total-.045),*path[1:-1],(-.035,width+gap+.045)]
+    elif layout=="straight":
+        path=[(run,.045),(run+.16,.045),(run+.16,-.09),
+              (-.10,-.09),(-.10,width+.09),(run+.16,width+.09),
+              (run+.16,width-.045),(run,width-.045)]
+        curb=[(run+.035,.045),*path[1:-1],(run+.035,width-.045)]
+    else:raise ValueError("Unknown stair exit layout")
+    return dict(path=[frame.xy(*p) for p in path],curb=[frame.xy(*p) for p in curb])

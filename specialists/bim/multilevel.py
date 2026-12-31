@@ -453,7 +453,15 @@ def build_multilevel(recipe,out,homemaker):
         floor_void[j]=union([floor_void[j],hole]);ceiling_void[i]=union([ceiling_void[i],hole])
         levels[i].setdefault("stairs",[]).extend(flights)
         if landing:levels[i].setdefault("stair_landings",[]).append(landing)
-        levels[j].setdefault("guards",[]).extend(guards)
+        # Reserve the entire upper guard for door and fitout coordination,
+        # but emit it once as part of the lower storey's stair assembly.
+        from agentmesh.architectural_detail import stair_exit_guard
+        exit=stair_exit_guard(frame,run,width,layout=kind,gap=s.get("gap",.24),
+                              landing_depth=s.get("landing_depth"))
+        flights[0]["exit_guard"]=exit
+        joined_edges=list(zip(exit["path"],exit["path"][1:]))
+        levels[j].setdefault("guards",[]).extend(joined_edges)
+        levels[j].setdefault("joined_exit_edges",[]).extend(joined_edges)
     from network_geometry import prepare as prepare_networks
     prepare_networks(recipe,levels,polygons,floor_void,ceiling_void)
     records=[];reports=[];topologies=[]
