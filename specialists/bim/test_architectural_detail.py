@@ -349,6 +349,23 @@ class DetailTest(unittest.TestCase):
                                   [{0,1,2},{0,1},{0,1,2}])
         self.assertAlmostEqual(tm.Trimesh(row["vertices"],row["faces"],process=False).volume,
                                2*(fields[0].area+fields[1].area)+.2*fields[2].area,places=8)
+    def test_welded_glazing_grid(self):
+        from agentmesh.architectural_detail import welded_glazing_grid
+        from agentmesh.curves import connected_triangle_shell
+        from agentmesh.profiles import indexed_mesh_section
+        import trimesh as tm
+        for transoms in ((),(.75,1.55)):
+            schedule=glazing_grid(3.7,.2,2.8,.055,1.1,transoms=transoms,opaque_base=bool(transoms))
+            for bevel in (0.,.003):
+                row,region=welded_glazing_grid(schedule,.10,bevel)
+                mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+                self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
+                self.assertTrue(connected_triangle_shell(mesh.faces))
+                self.assertEqual(mesh.euler_number,2-2*len(region.interiors))
+                self.assertLess(indexed_mesh_section(mesh,0).symmetric_difference(region).area,1e-7)
+                self.assertLess(indexed_mesh_section(mesh,.049).symmetric_difference(
+                    region.buffer(-max(0.,bevel-.001),join_style="mitre")).area,1e-7)
+                self.assertEqual(len(region.interiors),sum(role in ("pane","spandrel") for role,_ in schedule))
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

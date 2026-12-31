@@ -341,13 +341,16 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         target=expected.get(guid,info["volume"])
         if not m.is_watertight or not m.is_winding_consistent or abs(m.volume-target)>max(.001,target*1e-5):
             raise ValueError(f"{info['name']}: invalid IFC solid, actual {m.volume:g}, expected {target:g}")
-        if info.get("profile_uv") or info["kind"]=="door_leaf_frame":
+        if info.get("profile_uv") or info.get("grid_section") or info["kind"]=="door_leaf_frame":
             # A volume test alone does not prove corner fusion. Check
             # connected face adjacency and reject coincident triangles.
             from agentmesh.curves import connected_triangle_shell
             if not connected_triangle_shell(m.faces):
                 raise ValueError(info["name"]+": disconnected or duplicated profile faces")
             info["connected_profile_verified"]=True
+        if info.get("grid_section"):
+            from profile_trim import audit_grid_section
+            info["grid_section_checks"]=audit_grid_section(m,info["grid_section"])
         records.append(dict(info,guid=guid,vertices=m.vertices.tolist(),faces=m.faces.tolist()))
     # Persist evaluated geometry before section validation for failure diagnosis.
     (out/"meshes.json").write_text(json.dumps(records))
@@ -388,6 +391,7 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     report["walkable_connections"]=traversable
     report["wall_sections"]=wall_report
     report["wall_layer_checks"]=layer_checks
+    report["grid_section_checks"]=sum(r.get("grid_section_checks",0) for r in records)
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))
     return records,report,topo

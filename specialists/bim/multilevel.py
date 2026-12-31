@@ -131,7 +131,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     def rect(name,r,lo,hi,mat,kind="detail"):
         return add(name,box(*r),lo,hi,mat,kind)
     from wall_geometry import clear_room
-    from profile_trim import settings as profile_settings,glazing as joined_glazing,wall_trim
+    from profile_trim import settings as profile_settings,welded_glazing,wall_trim
     profile_config=profile_settings(recipe.get("architectural_profiles"))
     for a in recipe["apertures"]:
         local_t=a.get("wall_thickness",t)
@@ -230,12 +230,16 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
             sampled=False
-            joined=profile_config and profile_config["window_frames"]
-            if joined:
-                joined_glazing(B,identity,a,z,lo,hi,w,min(local_t,style["frame_depth"]),profile_config,recipe)
-            for role,r in glazing_grid(length,lo,hi,w,style["mullion_pitch"],
-                                       transoms=style["transoms"],opaque_base=style["opaque_base"]):
-                if joined and role in ("jamb","head","threshold"):continue
+            schedule=glazing_grid(length,lo,hi,w,style["mullion_pitch"],
+                                  transoms=style["transoms"],opaque_base=style["opaque_base"])
+            depth=min(local_t,style["frame_depth"])
+            # A small continuous face bevel is fitted to the actual
+            # frame depth; retain a full-depth seat at the glazing plane.
+            bevel=min(profile_config["frame_chamfer"] if profile_config and profile_config["window_frames"] else .002,
+                      w/5,depth/5,max(0.,(depth-min(local_t,style["glass_depth"]))/2-.001))
+            welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor)
+            for role,r in schedule:
+                if role not in ("pane","spandrel"):continue
                 mat={"pane":"Glass","spandrel":"Spandrel"}.get(role,"Frame")
                 depth=min(local_t,style["glass_depth"] if role in ("pane","spandrel") else style["frame_depth"])
                 framed(a["name"]+" "+role,r,depth,mat)
@@ -580,6 +584,7 @@ def build_multilevel(recipe,out,homemaker):
     report["privacy_screens"]=[q for l in levels for q in l.get("screen_result",[])]
     report["wall_sections"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("wall_section_result",[])]
     report["joined_guards"]=[q for l in levels for q in l.get("joined_guard_result",[])]
+    report["welded_glazing"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("welded_glazing_result",[])]
     report["architectural_profiles"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("profile_trim_result",[])]
     report["exterior_layers"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("exterior_assembly_result",[])]
     report["exterior_details"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("exterior_detail_result",[])]

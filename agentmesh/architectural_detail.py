@@ -406,3 +406,22 @@ def seated_door_frame(segment,sill,head,width,depth):
           point(L+width/2,head+width/2),point(L+width/2,sill)]
     profile=[(-width/2,-depth/2),(width/2,-depth/2),(width/2,depth/2),(-width/2,depth/2)]
     return junction_sweep(path,profile,up=(v,-u,0),join="mitre")
+
+
+def welded_glazing_grid(schedule,depth,bevel):
+    """Reuse the established butt-jointed schedule as one connected solid."""
+    import shapely as sh
+    from shapely.geometry import box
+    from agentmesh.profiles import rectangular_grid_extrusion
+    metal=[box(*r) for role,r in schedule if role not in ("pane","spandrel")]
+    panels=[box(*r) for role,r in schedule if role in ("pane","spandrel")]
+    frame=sh.union_all(metal).simplify(0)
+    if frame.geom_type!="Polygon" or len(frame.interiors)!=len(panels):
+        raise ValueError("Frame is disconnected or loses a glazing aperture")
+    if abs(sum(g.area for g in metal)-frame.area)>1e-8:
+        raise ValueError("Overlapping frame schedule")
+    envelope=box(*frame.bounds)
+    if frame.intersection(sh.union_all(panels)).area>1e-8 or envelope.symmetric_difference(sh.union_all([frame,*panels])).area>1e-8:
+        raise ValueError("Glazing schedule does not tile opening")
+    data=rectangular_grid_extrusion(frame,depth,bevel)
+    return data,frame

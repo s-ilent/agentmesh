@@ -89,3 +89,66 @@ def indexed_mesh_section(mesh,height):
         n=np.count_nonzero(x<A[:,0]+(y-A[:,1])*(B[:,0]-A[:,0])/(B[:,1]-A[:,1]))
         if n%2:out.append(p)
     return sh.union_all(out,grid_size=1e-7)
+
+
+def rectangular_grid_extrusion(region,depth,bevel=0.):
+    """Welded rectangular perimeter and rectangular openings with face bevels.
+
+    Preserve the section at the glazing seat; the front/back faces inset
+    by the bevel. Unlike beveling individual bars, no internal faces or
+    creases are created at T/X junctions. All caps and sides share indices.
+    """
+    import shapely as sh
+    from shapely.geometry import box
+    from agentmesh.curves import connected_triangle_shell
+    import trimesh as tm
+    if not np.isfinite(depth+bevel) or depth<=0 or not 0<=bevel<depth/2:
+        raise ValueError("Invalid frame extrusion dimensions")
+    if region.geom_type!="Polygon" or not region.is_valid:
+        raise ValueError("Grid must be a connected planar section")
+    region=sh.orient_polygons(region.simplify(0))
+    def rectangle(ring):
+        p=Polygon(ring);bounds=p.bounds
+        if p.symmetric_difference(box(*bounds)).area>1e-10:
+            raise ValueError("Expected rectangular grid openings and perimeter")
+        return bounds
+    outer=rectangle(region.exterior);holes=[rectangle(h) for h in region.interiors]
+    def section(inset):
+        x,y,X,Y=outer
+        o=box(x+inset,y+inset,X-inset,Y-inset)
+        hs=[box(x-inset,y-inset,X+inset,Y+inset) for x,y,X,Y in holes]
+        p=Polygon(o.exterior.coords,[q.exterior.coords for q in hs])
+        if not p.is_valid or p.area<=0 or p.difference(region).area>1e-9:
+            raise ValueError("Frame bevel consumes a junction")
+        return sh.orient_polygons(p)
+    if bevel==0:return extrude(region,depth)
+    # Exact analytic rectangle coordinates give matching rings without
+    # trying to pair arbitrarily ordered offset polygon vertices.
+    def rings(inset):
+        x,y,X,Y=outer
+        result=[[(x+inset,y+inset),(X-inset,y+inset),(X-inset,Y-inset),(x+inset,Y-inset)]]
+        for x,y,X,Y in holes:
+            result.append([(x-inset,y-inset),(x-inset,Y+inset),(X+inset,Y+inset),(X+inset,y-inset)])
+        return result
+    cap=section(bevel)
+    layers=[(-depth/2,bevel),(-depth/2+bevel,0.),(depth/2-bevel,0.),(depth/2,bevel)]
+    vertices=[];index={};faces=[]
+    def key(xy,z):
+        v=(*map(float,xy),float(z))
+        if v not in index:index[v]=len(vertices);vertices.append(v)
+        return index[v]
+    for (z,c),(Z,C) in zip(layers,layers[1:]):
+        for a,b in zip(rings(c),rings(C)):
+            for i in range(4):
+                j=(i+1)%4
+                u,v,w,k=key(a[i],z),key(a[j],z),key(b[j],Z),key(b[i],Z)
+                faces.extend(((u,v,w),(u,w,k)))
+    for tri in constrained_delaunay_triangles(cap).geoms:
+        q=list(sh.orient_polygons(tri).exterior.coords)[:3]
+        faces.extend((tuple(key(v,depth/2) for v in q),
+                      tuple(key(v,-depth/2) for v in q[::-1])))
+    mesh=tm.Trimesh(vertices,faces,process=False)
+    if not mesh.is_watertight or not mesh.is_winding_consistent or mesh.volume<=0 or not connected_triangle_shell(mesh.faces):
+        raise ValueError("Invalid welded bevelled frame")
+    return dict(vertices=mesh.vertices.tolist(),faces=mesh.faces.tolist(),volume_m3=float(mesh.volume),
+                area_m2=region.area,triangle_count=len(mesh.faces))
