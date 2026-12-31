@@ -330,6 +330,25 @@ class DetailTest(unittest.TestCase):
         self.assertTrue(connected_triangle_shell(row["faces"]))
         self.assertFalse(connected_triangle_shell(np.r_[row["faces"],np.asarray(row["faces"])+len(row["vertices"])]))
         self.assertFalse(connected_triangle_shell(np.r_[row["faces"],row["faces"][:1]]))
+    def test_scheduled_welded_profile(self):
+        from agentmesh.curves import junction_section_sweep,connected_triangle_shell
+        from shapely.geometry import box
+        import trimesh as tm
+        from agentmesh.profiles import indexed_mesh_section
+        fields=[box(-.035,0,.035,.03),box(-.035,.97,.035,1),box(-.014,.03,.014,.97)]
+        path=[(0,0,0),(.1,0,0),(1,0,.3),(1.1,0,.33),(1.1,.2,.33),(1.1,1,.33),(1.1,1.1,.33)]
+        row=junction_section_sweep(path,fields,[{0,1,2},{0,1},{0,1,2},{0,1,2},{0,1},{0,1,2}])
+        mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+        self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
+        self.assertTrue(connected_triangle_shell(mesh.faces))
+        self.assertTrue(row["edge_uv"])
+        self.assertGreater(indexed_mesh_section(mesh,.51).area,0)
+        # A straight frame's volume is exactly its channel material plus
+        # its post material; no overlapping/contact caps remain.
+        row=junction_section_sweep([(0,0,0),(.1,0,0),(1.9,0,0),(2,0,0)],fields,
+                                  [{0,1,2},{0,1},{0,1,2}])
+        self.assertAlmostEqual(tm.Trimesh(row["vertices"],row["faces"],process=False).volume,
+                               2*(fields[0].area+fields[1].area)+.2*fields[2].area,places=8)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

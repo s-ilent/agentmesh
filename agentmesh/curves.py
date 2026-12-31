@@ -329,3 +329,85 @@ def connected_triangle_shell(faces):
                 if len(other)!=1:return False
                 parent[root(i)]=root(other[0]);other.append(i)
     return all(len(v)==2 for v in edges.values()) and len({root(i) for i in range(len(faces))})==1
+
+
+def junction_section_sweep(path,regions,active,*,closed=False):
+    """Welded upright sweep with a piecewise-constant section schedule.
+
+    Node and triangulate the common planar section once. Emit only exposed
+    cell edges and changing section caps, preserving shared mitres while
+    removing all internal contact faces. Metric UVs use section edge
+    stations and actual longitudinal ring-vertex distances.
+    """
+    import shapely as sh
+    from shapely.geometry import LineString,Point
+    from shapely.ops import polygonize
+    import trimesh as tm
+    p=points(path,minimum=3 if closed else 2)
+    regions=[sh.orient_polygons(sh.set_precision(g,1e-9)) for g in regions]
+    if any(not g.is_valid or g.is_empty or g.geom_type!="Polygon" for g in regions):
+        raise ValueError("Invalid scheduled section")
+    spans=len(p) if closed else len(p)-1
+    if len(active)!=spans or any(not a or min(a)<0 or max(a)>=len(regions) for a in active):
+        raise ValueError("Invalid section schedule")
+    boundary=sh.union_all([g.boundary for g in regions],grid_size=1e-9)
+    cells=[]
+    for cell in polygonize(boundary):
+        owners={i for i,g in enumerate(regions) if g.covers(cell.representative_point())}
+        if not owners:continue
+        for tri in sh.constrained_delaunay_triangles(cell).geoms:
+            q=sh.orient_polygons(tri);cells.append((list(q.exterior.coords)[:3],owners))
+    coords=sorted(set(tuple(v) for tri,_ in cells for v in tri));q=np.asarray(coords);k=len(q)
+    ids={v:i for i,v in enumerate(coords)}
+    tris=[(tuple(ids[tuple(v)] for v in tri),owners) for tri,owners in cells]
+    x,y=q.min(0);X,Y=q.max(0)
+    # Recover the exact affine mapping from the existing upright sweep.
+    ref=junction_sweep(p,[(x,y),(X,y),(X,Y),(x,Y)],closed=closed,upright=True,join="mitre")
+    base=np.asarray(ref["vertices"]).reshape(len(p),4,3)
+    lateral=(base[:,1]-base[:,0])/(X-x);vertical=np.array([0.,0.,1.])
+    if not np.allclose(base[:,3]-base[:,0],vertical*(Y-y),atol=1e-8):
+        raise ValueError("Unexpected reference ring orientation")
+    rings=base[:,0,None,:]+(q[None,:,0,None]-x)*lateral[:,None,:]+(q[None,:,1,None]-y)*vertical
+    selected=[{i for i,(_,r) in enumerate(tris) if r&set(a)} for a in active]
+    faces=[];edge_uv={};boundaries=[]
+    for g in regions:
+        for ring in (g.exterior,*g.interiors):
+            station=0.
+            for a,b in zip(ring.coords,list(ring.coords)[1:]):
+                length=math.dist(a,b);boundaries.append((LineString([a,b]),station));station+=length
+    def uv_edge(a,b):
+        key=f"{min(a,b)}:{max(a,b)}"
+        if key in edge_uv:return
+        A,B=Point(coords[min(a,b)]),Point(coords[max(a,b)])
+        for line,station in boundaries:
+            if max(line.distance(A),line.distance(B))<1e-8:
+                edge_uv[key]=[station+line.project(A),station+line.project(B)];return
+        raise ValueError("Unmapped exposed section edge")
+    def cap(i,indices,reverse):
+        for j in sorted(indices):
+            tri=tris[j][0];faces.append(tuple(i*k+a for a in (tri[::-1] if reverse else tri)))
+    for i,current in enumerate(selected):
+        j=(i+1)%len(p);edges={}
+        for index in current:
+            a,b,c=tris[index][0]
+            for u,v in ((a,b),(b,c),(c,a)):
+                key=tuple(sorted((u,v)))
+                if key in edges:edges.pop(key)
+                else:edges[key]=(u,v)
+        for u,v in edges.values():
+            uv_edge(u,v)
+            a,b,c,d=i*k+u,i*k+v,j*k+v,j*k+u
+            faces.extend(((a,b,c),(a,c,d)))
+        prior=selected[i-1] if i or closed else set()
+        cap(i,current-prior,True);cap(i,prior-current,False)
+        if not closed and i==spans-1:cap(j,current,False)
+    vertices=rings.reshape(-1,3)
+    mesh=tm.Trimesh(vertices,faces,process=False);mesh.remove_unreferenced_vertices()
+    if not mesh.is_watertight or not mesh.is_winding_consistent or not connected_triangle_shell(mesh.faces) or mesh.volume<=0:
+        raise ValueError("Scheduled sweep does not form a single welded shell")
+    long=np.r_[np.zeros((1,k)),np.cumsum(np.linalg.norm(np.diff(rings,axis=0),axis=2),axis=0)]
+    end=long[-1]+(np.linalg.norm(rings[0]-rings[-1],axis=1) if closed else 0.)
+    return dict(vertices=mesh.vertices.tolist(),faces=mesh.faces.tolist(),uv_vertices=vertices.tolist(),
+                uv=np.stack((long,np.zeros_like(long)),axis=-1).reshape(-1,2).tolist(),
+                ring_size=k,closed=closed,end_u=end.tolist(),perimeter=0.,contours=[],edge_uv=edge_uv,
+                spans=spans,section_triangles=len(tris),junctions=ref["junctions"])

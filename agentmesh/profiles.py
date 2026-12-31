@@ -83,7 +83,9 @@ def indexed_mesh_section(mesh,height):
     out=[]
     for p in polys.geoms:
         pt=p.representative_point();x,y=pt.x,pt.y
-        n=sum((ay>y)!=(by>y) and x<ax+(y-ay)*(bx-ax)/(by-ay)
-              for (ax,ay),(bx,by) in segments)
+        a,b=segments[:,0],segments[:,1]
+        mask=(a[:,1]>y)!=(b[:,1]>y)
+        A,B=a[mask],b[mask]
+        n=np.count_nonzero(x<A[:,0]+(y-A[:,1])*(B[:,0]-A[:,0])/(B[:,1]-A[:,1]))
         if n%2:out.append(p)
     return sh.union_all(out,grid_size=1e-7)

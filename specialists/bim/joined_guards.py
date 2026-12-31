@@ -2,8 +2,9 @@
 import math
 import numpy as np
 import trimesh as tm
-from shapely.geometry import Polygon
-from agentmesh.curves import junction_sweep,connected_paths
+from shapely.geometry import Polygon,box
+from shapely.affinity import translate
+from agentmesh.curves import junction_sweep,connected_paths,junction_section_sweep
 from agentmesh.architectural_detail import StairFrame
 from build import prism
 
@@ -63,6 +64,44 @@ def schedule(path,closed,*,post_half=.035,pitch=1.20):
     if end-cursor>.004:parts.append(("glass",section(cursor+.0015,end-.0015)))
     return parts
 
+def welded_frame(path,closed,bottom,top):
+    # Post intervals must extend beyond the full mitre reach, even on a
+    # slope. This avoids folding the channel at a section change.
+    route=np.asarray(path,float)
+    p=np.r_[route,route[:1]] if closed else route
+    delta=np.diff(p,axis=0);length=np.linalg.norm(delta,axis=1)
+    distances=np.r_[0.,np.cumsum(length)];total=distances[-1]
+    horizontal=delta[:,:2]/np.linalg.norm(delta[:,:2],axis=1)[:,None]
+    reach=.035
+    for i in range(len(horizontal) if closed else len(horizontal)-1):
+        a,b=horizontal[i],horizontal[(i+1)%len(horizontal)]
+        cs=float(np.clip(a@b,-1,1));reach=max(reach,.035*math.sqrt((1-cs)/max(1e-8,1+cs)))
+    half=reach*max(length/np.linalg.norm(delta[:,:2],axis=1))+.018
+    parts=schedule(path,closed,post_half=max(.055,half))
+    def station(q):
+        along=np.clip(np.sum((np.asarray(q)-p[:-1])*delta,axis=1)/length**2,0,1)
+        near=p[:-1]+delta*along[:,None]
+        i=int(np.argmin(np.linalg.norm(near-q,axis=1)))
+        if np.linalg.norm(near[i]-q)>1e-7:raise ValueError("Post station outside guard route")
+        return float(distances[i]+along[i]*length[i])
+    spans=[]
+    for role,segment in parts:
+        if role!="post":continue
+        a,b=station(segment[0]),station(segment[-1])
+        if closed and b<a:spans.extend([(a,total),(0,b)])
+        else:spans.append((a,b))
+    ticks=sorted(set(round(float(v),8) for v in [*distances,*[v for pair in spans for v in pair]]))
+    def point(s):
+        i=min(len(length)-1,max(0,int(np.searchsorted(distances,s,side="right")-1)))
+        return (p[i]+delta[i]*np.clip((s-distances[i])/length[i],0,1)).tolist()
+    active=[{0,1,2} if any(a-1e-7<(l+r)/2<b+1e-7 for a,b in spans) else {0,1}
+            for l,r in zip(ticks,ticks[1:])]
+    station_path=[point(s) for s in (ticks[:-1] if closed else ticks)]
+    fields=[translate(Polygon(CHANNEL),yoff=bottom),translate(Polygon(CAP),yoff=top),
+            box(-.014,bottom+.004,.014,top-.004)]
+    data=junction_section_sweep(station_path,fields,active,closed=closed)
+    return data,parts
+
 def receive(B,recipe,z,identity):
     results=recipe["joined_guard_result"]=[];reviews=recipe["rail_reviews"]=[]
     def emit(name,path,profile,role,*,closed=False,upright=False):
@@ -80,12 +119,14 @@ def receive(B,recipe,z,identity):
         # Transporting a normal frame around compound stair turns can roll
         # the slot away from its upright glazing/post and expose the cavity.
         # Vertical section heights are deliberate; planar mitres are shared.
-        lower=emit(name+" bottom channel",shifted(path,bottom),CHANNEL,"Frame",closed=closed,upright=True)
-        rail=emit(name+" top channel",shifted(path,top),CAP,"Frame",closed=closed,upright=True)
-        # Use the resolved connector path for every component.
+        lower=junction_sweep(shifted(path,bottom),CHANNEL,closed=closed,upright=True,mitre_limit=2.5)
         route=shifted(lower["path"],-bottom)
-        if np.max(np.abs(np.asarray(rail["path"])-np.asarray(shifted(route,top))))>1e-7:
-            raise ValueError("Guard channels disagree on connectors")
+        data,parts=welded_frame(route,closed,bottom,top)
+        metal=tm.Trimesh(data["vertices"],data["faces"],process=False)
+        obj=B.add(identity(name+" welded metal frame"),"IfcMember",None,0,0,z,"profile_guard","Frame",meshes=[metal])
+        B.products[obj.GlobalId]["profile_uv"]={k:data[k] for k in
+                 ("uv","ring_size","closed","end_u","perimeter","contours","edge_uv")}
+        B.products[obj.GlobalId]["profile_uv"]["vertices"]=data["uv_vertices"]
         # Sample the actual uninterrupted outer web, which must face up
         # on the top channel even after compound slope/plan transitions.
         samples=recipe.setdefault("rail_web_samples",[])
@@ -97,13 +138,11 @@ def receive(B,recipe,z,identity):
                                 direction=[0,0,-1],distance=.045,
                                 target=[mid[0],mid[1],mid[2]+top+.030]))
         posts=0;panels=0
-        for role,segment in schedule(route,closed):
-            inset=.004 if role=="post" else .006
-            emit(name+(" shared post" if role=="post" else " glazing"),
-                 shifted(segment,bottom+inset),rect(.028 if role=="post" else .018,top-bottom-2*inset),
-                 "Frame" if role=="post" else "Glass",upright=True)
-            if role=="post":posts+=1
-            else:panels+=1
+        for role,segment in parts:
+            if role=="post":posts+=1;continue
+            inset=.006
+            emit(name+" glazing",shifted(segment,bottom+inset),rect(.018,top-bottom-2*inset),"Glass",upright=True)
+            panels+=1
         if curb:
             emit(name+" joined curb",route,rect(.11,bottom-.030),"Concrete",closed=closed,upright=True)
         if exit_curb:
@@ -122,7 +161,7 @@ def receive(B,recipe,z,identity):
         results.append(dict(name=name,closed=closed,path=route,posts=posts,panels=panels,
                             supports=len(feet),junctions=lower["junctions"],connectors=lower["connectors"],
                             max_mitre=lower["max_mitre"],max_join_error_m=lower["max_join_error_m"],
-                            connected_upper_exit=bool(exit_curb)))
+                            connected_upper_exit=bool(exit_curb),welded_metal=True,metal_triangles=len(metal.faces)))
     stairs=recipe.get("stairs",[])
     # Switchback flights share their authored intermediate landing. They
     # are paired by the original layout and base offset, not visual proximity.

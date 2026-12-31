@@ -87,6 +87,7 @@ def audit(records):
     counts=Counter()
     overlaps=[]
     samples={}
+    triangle_bounds={}
     # AABB broadphase on evaluated mesh coordinates, not recipe bounds.
     for r in records:
         if any(key in r["name"] for key in ("handrail","stepped waist","sloped balustrade")):
@@ -102,7 +103,16 @@ def audit(records):
             if np.any(hi-lo<=2e-7):continue
             # Geometry produced by prism has horizontal breakpoints only.
             # Include every distinct breakpoint in the shared Z interval.
-            zs=sorted({round(float(z),7) for z in np.r_[m.vertices[:,2],n.vertices[:,2],lo[2],hi[2]]
+            def local_heights(row,mesh):
+                if "welded metal frame" not in row["name"]:return mesh.vertices[:,2]
+                key=row["guid"]
+                if key not in triangle_bounds:
+                    triangles=mesh.triangles
+                    triangle_bounds[key]=(triangles.min(axis=1),triangles.max(axis=1),triangles[:,:,2])
+                a0,b0,zs=triangle_bounds[key]
+                match=np.all((b0[:,:2]>=lo[:2]-1e-7)&(a0[:,:2]<=hi[:2]+1e-7),axis=1)
+                return zs[match].ravel()
+            zs=sorted({round(float(z),7) for z in np.r_[local_heights(a,m),local_heights(c,n),lo[2],hi[2]]
                        if lo[2]-1e-7<=z<=hi[2]+1e-7})
             nonprismatic=any(r["kind"] in ("pitched_roof","service_pipe","fitout_curved","profile_guard","profile_trim","profile_frame") for r in (a,c))
             for low,high in zip(zs,zs[1:]):
@@ -110,7 +120,12 @@ def audit(records):
                 z=(low+high)/2
                 def cut(r,mesh):
                     key=(r["guid"],round(z,7))
-                    if key not in samples:samples[key]=cross_section(mesh,z)
+                    if key not in samples:
+                        section=None
+                        if "welded metal frame" in r["name"]:
+                            from agentmesh.profiles import indexed_mesh_section
+                            section=indexed_mesh_section(mesh,z)
+                        samples[key]=cross_section(mesh,z) if section is None else section
                     return samples[key]
                 # Sloped roofs are sampled at three positions in each
                 # breakpoint interval; unlike prismatic parts this is not

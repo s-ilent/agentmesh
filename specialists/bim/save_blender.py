@@ -58,6 +58,9 @@ for record in records:
                         start,end=contour["start"],contour["end"]
                         if start in cols and end-1 in cols and i%k==start:
                             v=contour["perimeter"]
+                    if "edge_uv" in profile:
+                        a,b=sorted(cols)
+                        v=profile["edge_uv"][f"{a}:{b}"][int(i%k==b)]
                     uv.data[loop].uv=(u,v)
                     obj["bim_profile_uv_count"]+=1
                 continue
@@ -109,6 +112,9 @@ for record in records:
                 for contour in profile.get("contours",[dict(start=0,end=k,perimeter=profile["perimeter"])]):
                     start,end=contour["start"],contour["end"]
                     if start in cols and end-1 in cols and i%k==start:v=contour["perimeter"]
+                if "edge_uv" in profile:
+                    a,b=sorted(cols)
+                    v=profile["edge_uv"][f"{a}:{b}"][int(i%k==b)]
                 actual=obj.data.uv_layers.active.data[loop].uv
                 if max(abs(actual[0]-u),abs(actual[1]-v))>2e-6:
                     raise ValueError("Joined profile UV changed on native reopen "+obj.name)
