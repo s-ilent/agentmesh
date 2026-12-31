@@ -42,6 +42,11 @@ for l in levels:
             if tree.ray_cast(p,Vector((0,0,-1)),.04)[0] is None:
                 raise ValueError("missing atrium floor "+str(tuple(p)))
             free(p,(0,0,1),atrium["clear_to"]-p.z,atrium["name"]+" vertical clearance")
+    for sample in [*l.get("door_frame_samples",[]),*l.get("rail_web_samples",[])]:
+        hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
+        if hit[0] is None or (hit[0]-Vector(sample["target"])).length>3e-5 or face_materials[hit[2]]!="Frame":
+            raise ValueError(sample["name"]+": seated frame or continuous channel web mismatch")
+        checks.append(sample["name"]+" frame/web")
     for sample in l.get("wall_face_samples",[]):
         hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
         if hit[0] is None or (hit[0]-Vector(sample["target"])).length>3e-5 or face_materials[hit[2]]!=sample["expected"]:
@@ -168,6 +173,8 @@ for o in scene.objects:
             roof_edges+=1
 report["native_roof_uv_edges"]=roof_edges
 report["native_service_samples"]=sum(len(l.get("service_samples",[])) for l in levels)
+report["native_door_frame_samples"]=sum(len(l.get("door_frame_samples",[])) for l in levels)
+report["native_rail_web_samples"]=sum(len(l.get("rail_web_samples",[])) for l in levels)
 report["native_profile_uv_loops"]=sum(o.get("bim_profile_uv_count",0) for o in scene.objects if o.type=="MESH")
 report["native_wall_face_samples"]=sum(len(l.get("wall_face_samples",[])) for l in levels)
 report["native_partition_glass_samples"]=sum(len(l.get("partition_glass_samples",[])) for l in levels)
@@ -230,6 +237,9 @@ for l in levels:
     for view in l.get("profile_trim_reviews",[]):
         render("profile-"+view["kind"]+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
 for l in levels:
+    if l.get("door_detail_review"):
+        view=l["door_detail_review"]
+        render("door-seated-frame-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
     for view in l.get("rail_reviews",[]):
         render(view["name"],view["eye"],view["target"],view["lens"])
 for l in levels:

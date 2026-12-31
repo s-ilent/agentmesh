@@ -195,16 +195,28 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
                 raise ValueError(f"{key}: not a resolved shared face")
         if edge.difference(boundary.buffer(1e-6)).length>1e-6:
             raise ValueError(f"{key}: segment must lie on declared boundary")
-        cutter=edge.buffer(t*1.2,cap_style="flat")
+        # The authored span is the finished clear opening. In decorated
+        # builds reserve the full door frame in the rough opening itself.
+        rough=edge;cut_head=hi
+        if decorate and a.get("assembly")=="door":
+            from agentmesh.architectural_detail import door_rough_opening
+            from multilevel import facade_dimensions
+            frame_width=facade_dimensions(recipe)["frame_width"]
+            segment,cut_head=door_rough_opening(a["segment"],hi,frame_width)
+            rough=LineString(segment)
+            if cut_head>=h or rough.difference(boundary.buffer(1e-6)).length>1e-6:
+                raise ValueError(key+": door frame does not fit rough opening")
+            a["rough_segment"]=segment;a["rough_head"]=cut_head
+        cutter=rough.buffer(t*1.2,cap_style="flat")
         # Reject slivers at corners/other walls rather than inadvertently cut them.
         width=aperture_thickness(recipe,owners)
         a["wall_thickness"]=width
-        expected=edge.length*width
+        expected=rough.length*width
         if abs(cutter.intersection(wall).area-expected)>1e-5:
             raise ValueError(f"{key}: aperture crosses a wall joint or corner")
-        if any(g.intersects(cutter) and max(lo,l)<min(hi,u) for _,g,l,u in cuts):
+        if any(g.intersects(cutter) and max(lo,l)<min(cut_head,u) for _,g,l,u in cuts):
             raise ValueError(f"{key}: overlapping apertures")
-        cuts.append((key,cutter,lo,hi))
+        cuts.append((key,cutter,lo,cut_head))
         if lo==0: traversable.append(dict(name=key,rooms=owners,width_m=edge.length,head_m=hi))
     if recipe.get("network_sections"):
         from network_geometry import wall_cuts
@@ -329,6 +341,13 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         target=expected.get(guid,info["volume"])
         if not m.is_watertight or not m.is_winding_consistent or abs(m.volume-target)>max(.001,target*1e-5):
             raise ValueError(f"{info['name']}: invalid IFC solid, actual {m.volume:g}, expected {target:g}")
+        if info.get("profile_uv") or info["kind"]=="door_leaf_frame":
+            # A volume test alone does not prove corner fusion. Check
+            # connected face adjacency and reject coincident triangles.
+            components=tm.graph.connected_components(m.face_adjacency,nodes=np.arange(len(m.faces)),min_len=1)
+            if len(components)!=1 or len(np.unique(np.sort(m.faces,axis=1),axis=0))!=len(m.faces):
+                raise ValueError(info["name"]+": disconnected or duplicated profile faces")
+            info["connected_profile_verified"]=True
         records.append(dict(info,guid=guid,vertices=m.vertices.tolist(),faces=m.faces.tolist()))
     # Persist evaluated geometry before section validation for failure diagnosis.
     (out/"meshes.json").write_text(json.dumps(records))

@@ -76,17 +76,29 @@ def receive(B,recipe,z,identity):
     def shifted(path,delta):return [[x,y,Z+delta] for x,y,Z in path]
     def guard(name,path,*,closed=False,bottom=.23,top=1.10,curb=False,feet=(),exit_curb=None):
         # A single common path defines the cap, bottom channel and infill.
-        # Rail profiles are true perpendicular sections; glass and posts
-        # are upright. Their ends sit in the open slot, with gasket clearance.
-        lower=emit(name+" bottom channel",shifted(path,bottom),CHANNEL,"Frame",closed=closed)
-        rail=emit(name+" top channel",shifted(path,top),CAP,"Frame",closed=closed)
+        # Keep channel slots gravity-aligned along the entire spatial run.
+        # Transporting a normal frame around compound stair turns can roll
+        # the slot away from its upright glazing/post and expose the cavity.
+        # Vertical section heights are deliberate; planar mitres are shared.
+        lower=emit(name+" bottom channel",shifted(path,bottom),CHANNEL,"Frame",closed=closed,upright=True)
+        rail=emit(name+" top channel",shifted(path,top),CAP,"Frame",closed=closed,upright=True)
         # Use the resolved connector path for every component.
         route=shifted(lower["path"],-bottom)
         if np.max(np.abs(np.asarray(rail["path"])-np.asarray(shifted(route,top))))>1e-7:
             raise ValueError("Guard channels disagree on connectors")
+        # Sample the actual uninterrupted outer web, which must face up
+        # on the top channel even after compound slope/plan transitions.
+        samples=recipe.setdefault("rail_web_samples",[])
+        points=np.asarray(route)
+        if closed:points=np.r_[points,points[:1]]
+        for p,q in zip(points,points[1:]):
+            mid=(p+q)*.5
+            samples.append(dict(name=name,origin=[mid[0],mid[1],mid[2]+top+.06],
+                                direction=[0,0,-1],distance=.045,
+                                target=[mid[0],mid[1],mid[2]+top+.030]))
         posts=0;panels=0
         for role,segment in schedule(route,closed):
-            inset=.018
+            inset=.004 if role=="post" else .006
             emit(name+(" shared post" if role=="post" else " glazing"),
                  shifted(segment,bottom+inset),rect(.028 if role=="post" else .018,top-bottom-2*inset),
                  "Frame" if role=="post" else "Glass",upright=True)
@@ -102,7 +114,7 @@ def receive(B,recipe,z,identity):
             n=(-dy,dx);points=[(x+dx*u+n[0]*v,y+dy*u+n[1]*v)
                                for u,v in ((-.022,-.02),(.022,-.02),(.022,.02),(-.022,.02))]
             mesh=prism(Polygon(points),0,1)
-            under=center+bottom-.030*math.sqrt(1+slope*slope)
+            under=center+bottom-.030
             mesh.vertices=[(X,Y,floor+(under+slope*((X-x)*dx+(Y-y)*dy)-floor)*f)
                            for X,Y,f in mesh.vertices]
             if not mesh.is_watertight or mesh.volume<=0:raise ValueError("Invalid guard support")

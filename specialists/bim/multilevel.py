@@ -145,9 +145,24 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                 door_trim_cuts.append(g)
             return add(name,g,b,T,mat)
         if a["assembly"]=="door":
-            # Face-mounted jambs preserve the authored clear walkable span.
+            # The rough opening is reserved in every wall layer. One
+            # continuous frame replaces the three overlapping wall overlays.
+            from agentmesh.architectural_detail import seated_door_frame
+            from profile_trim import emit as emit_profile
+            data=seated_door_frame(a["segment"],lo,hi,w,local_t+.035)
+            emit_profile(B,identity,a["name"]+" seated frame",data,z,"Frame","profile_frame")
             for role,r in jamb_frame((0,length),lo,hi,w):
-                framed(a["name"]+" "+role,r,local_t+.035,"Frame")
+                l,b,R,T=r
+                if b<z+.10 and T>z:
+                    door_trim_cuts.append(affine_transform(box(l,-(local_t+.035)/2,R,(local_t+.035)/2),[u,-v,v,u,x,y]))
+            # Check the exposed face of each jamb from both sides.
+            samples=recipe.setdefault("door_frame_samples",[])
+            for station in (-w/2,length+w/2):
+                for side in (-1,1):
+                    reach=(local_t+.035)/2
+                    pos=[x+u*station-v*side*(reach+.06),y+v*station+u*side*(reach+.06),lo+(hi-lo)*.6]
+                    samples.append(dict(name=a["name"],origin=pos,direction=[v*side,-u*side,0],distance=.08,
+                        target=[x+u*station-v*side*reach,y+v*station+u*side*reach,pos[2]]))
             # Fixed open leaves are resolved against available room-side
             # space. Prefer the original hinge and owner, then flip side or
             # hinge if the generated leaf/handle would hit a void or guard.
@@ -181,10 +196,32 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                 g=project(-hinge_offset-.045,-hinge_offset,l,r,sign,hinge)
                 if b<z+.10 and T>z:door_trim_cuts.append(g)
                 add(a["name"]+" "+n,g,b,T,mat)
-            leaf("open leaf stile",d,d+.05,lo+.04,hi-.04,"Frame")
-            leaf("open leaf stile",end-.05,end,lo+.04,hi-.04,"Frame")
-            leaf("open leaf bottom",d+.05,end-.05,lo+.04,lo+.16,"Frame")
-            leaf("open leaf top",d+.05,end-.05,hi-.10,hi-.04,"Frame")
+            # A single welded leaf ring, retaining the unequal sill/header
+            # widths. The existing open-leaf placement is unchanged.
+            outer=box(d,lo+.04,end,hi-.04)
+            inner=box(d+.05,lo+.16,end-.05,hi-.10)
+            mesh=prism(sh.orient_polygons(outer.difference(inner)),0,.045)
+            verts=[]
+            for along,Z,depth in mesh.vertices:
+                station=-hinge_offset-depth
+                if hinge:station=length-station
+                side=along*sign
+                verts.append((x+u*station-v*side,y+v*station+u*side,Z))
+            mesh.vertices=verts
+            if mesh.volume<0:mesh.invert()
+            B.add(identity(a["name"]+" open leaf frame"),"IfcMember",None,0,0,z,"door_leaf_frame","Frame",meshes=[mesh])
+            door_trim_cuts.append(project(-hinge_offset-.045,-hinge_offset,d,end,sign,hinge))
+            # A doorway-focused camera in an actual owning indoor room.
+            if not recipe.get("door_detail_review"):
+                for n in a["rooms"]:
+                    if n not in indoor:continue
+                    for S in (-1,1):
+                        eye=Point(x+u*length*.48-v*S*1.7,y+v*length*.48+u*S*1.7)
+                        if clear_room(recipe,n,indoor[n]).buffer(-.1).covers(eye):
+                            recipe["door_detail_review"]=dict(eye=[eye.x,eye.y,z+1.48],
+                                target=[x+u*length*.40,y+v*length*.40,z+1.34],lens=24)
+                            break
+                    if recipe.get("door_detail_review"):break
             leaf_role=a.get("leaf_material","glass")
             if leaf_role not in ("glass","solid"):raise ValueError(a["name"]+": invalid door leaf material")
             leaf("open leaf glazing" if leaf_role=="glass" else "open leaf solid panel",

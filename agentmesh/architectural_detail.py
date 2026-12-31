@@ -383,3 +383,26 @@ def stair_exit_guard(frame, run, width, *, layout="straight", gap=.24, landing_d
         curb=[(run+.035,.045),*path[1:-1],(run+.035,width-.045)]
     else:raise ValueError("Unknown stair exit layout")
     return dict(path=[frame.xy(*p) for p in path],curb=[frame.xy(*p) for p in curb])
+
+
+def door_rough_opening(segment,head,width):
+    """Preserve the specified clear span; reserve actual jamb/head material."""
+    import math
+    (x,y),(X,Y)=segment
+    L=math.hypot(X-x,Y-y)
+    if L<=0 or width<=0 or head<=0:raise ValueError("Invalid door opening")
+    u,v=(X-x)/L,(Y-y)/L
+    return [(x-u*width,y-v*width),(X+u*width,Y+v*width)],head+width
+
+
+def seated_door_frame(segment,sill,head,width,depth):
+    """One U-shaped solid, mitred header corners, exact rough opening."""
+    import math
+    from agentmesh.curves import junction_sweep
+    (x,y),(X,Y)=segment
+    L=math.hypot(X-x,Y-y);u,v=(X-x)/L,(Y-y)/L
+    def point(s,z):return (x+u*s,y+v*s,z)
+    path=[point(-width/2,sill),point(-width/2,head+width/2),
+          point(L+width/2,head+width/2),point(L+width/2,sill)]
+    profile=[(-width/2,-depth/2),(width/2,-depth/2),(width/2,depth/2),(-width/2,depth/2)]
+    return junction_sweep(path,profile,up=(v,-u,0),join="mitre")

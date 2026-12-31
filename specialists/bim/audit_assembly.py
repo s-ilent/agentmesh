@@ -1,6 +1,6 @@
 """Actual IFC mesh cross-section intersection audit for prismatic components.
 
-Intended door frame overlay and guard rail joints are classified explicitly.
+Legacy guard joints are classified explicitly; frame-wall overlap is rejected.
 Nonprismatic stair handrails are excluded from this horizontal-prism audit.
 """
 import json
@@ -126,21 +126,15 @@ def audit(records):
                     intersection=cut(a,m).intersection(cut(c,n))
                     area=intersection.area
                     if area<1e-6:continue
-                    # Door frame overlays intentionally seat on wall skins.
-                    def frame(r):
-                        return r["material"]=="Frame" and any(x in r["name"] for x in (" jamb "," head "))
-                    def wall(r):
-                        return "Wall core" in r["name"] or "Wall finish" in r["name"]
-                    allowed=(frame(a) and wall(c)) or (frame(c) and wall(a))
-                    allowed=allowed or (a["kind"]==c["kind"]=="guard")
-                    # Glass guard at the stair landing connects to the continuous
-                    # railing. Log contacts rather than certify guard fabrication.
+                    # No frame-wall overlap exemption. Seating must be a
+                    # real cut in the rough opening, not concealed clipping.
+                    allowed=(a["kind"]==c["kind"]=="guard")
                     p=intersection.representative_point()
                     item={"a":a["name"],"b":c["name"],"z_m":z,"area_m2":area,
                           "point":[p.x,p.y,z],"intentional":bool(allowed)}
                     counts["intended" if allowed else "unexpected"]+=1
                     overlaps.append(item)
-    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; pitched roof, round service pipe, curved fitout and joined profile guard and architectural profile pairs sampled at three heights per interval; door frame seating and legacy guard joints permitted; joined guards have no overlap exemption; sloped stair waist excluded"}
+    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; pitched roof, round service pipe, curved fitout and joined profile guard and architectural profile pairs sampled at three heights per interval; legacy guard joints permitted; frame-wall clipping rejected; joined guards have no overlap exemption; sloped stair waist excluded"}
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)

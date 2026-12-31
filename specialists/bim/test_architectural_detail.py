@@ -303,6 +303,31 @@ class DetailTest(unittest.TestCase):
             section=indexed_mesh_section(mesh,height)
             self.assertLess(section.symmetric_difference(plan).area,1e-7)
         self.assertIsNone(indexed_mesh_section(mesh,0))
+    def test_seated_door_and_gravity_aligned_rail(self):
+        from agentmesh.architectural_detail import door_rough_opening,seated_door_frame
+        from agentmesh.curves import junction_sweep
+        import trimesh as tm
+        import numpy as np
+        import math
+        for segment in ([(0,0),(1.4,0)],[(1,2),(2.4,2.8)]):
+            length=math.dist(*segment)
+            rough,head=door_rough_opening(segment,2.35,.055)
+            self.assertAlmostEqual(math.dist(*rough),length+.11)
+            self.assertAlmostEqual(head,2.405)
+            row=seated_door_frame(segment,0,2.35,.055,.275)
+            mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+            self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
+            self.assertEqual(len(mesh.split(only_watertight=False)),1)
+            self.assertAlmostEqual(mesh.volume,(2*2.35*.055+(length+.11)*.055)*.275)
+        profile=[(-.035,-.03),(.035,-.03),(.035,.03),(.018,.03),
+                 (.018,.004),(-.018,.004),(-.018,.03),(-.035,.03)]
+        path=[(0,0,0),(2,0,1),(3,0,1),(3,2,1),(2,2,2)]
+        row=junction_sweep(path,profile,upright=True)
+        ring=np.asarray(row["vertices"]).reshape(len(path),len(profile),3)
+        for xyz,verts in zip(path,ring):
+            self.assertAlmostEqual(verts[:,2].min(),xyz[2]-.03)
+            self.assertAlmostEqual(verts[:,2].max(),xyz[2]+.03)
+        self.assertEqual(len(tm.Trimesh(row["vertices"],row["faces"],process=False).split()),1)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)
