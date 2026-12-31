@@ -257,6 +257,26 @@ class DetailTest(unittest.TestCase):
                                     [(-.035,-.03),(.035,-.03),(.035,.03),(-.035,.03)])
                 self.assertGreater(mesh["junctions"],5)
                 self.assertLessEqual(mesh["max_mitre"],2.5)
+    def test_architectural_profile_receivers(self):
+        from agentmesh.architectural_profiles import backed_sweep,perimeter_frame
+        from shapely.geometry import Polygon,box
+        import trimesh as tm
+        p=Polygon([(0,0),(6,0),(6,3),(4,3),(4,5),(1,5),(0,4)])
+        cut=box(2,-.1,3,.1)
+        for kind in ("skirting","cove","chair"):
+            rows=backed_sweep(p,cut,kind,.035,.10,0)
+            self.assertTrue(rows)
+            self.assertTrue(any(q["junctions"]>2 for q in rows))
+            for row in rows:
+                mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+                self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
+                self.assertGreater(mesh.volume,0)
+        row=perimeter_frame([(1,2),(4,3)],.3,2.6,.055,.10,.003)
+        mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+        self.assertTrue(mesh.is_watertight)
+        self.assertEqual(mesh.euler_number,0)
+        self.assertEqual(row["junctions"],4)
+        self.assertAlmostEqual(mesh.volume,(.055*.10-2*.003**2)*2*(math.sqrt(10)+2.3-.11),places=6)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

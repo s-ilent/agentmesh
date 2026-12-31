@@ -131,6 +131,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     def rect(name,r,lo,hi,mat,kind="detail"):
         return add(name,box(*r),lo,hi,mat,kind)
     from wall_geometry import clear_room
+    from profile_trim import settings as profile_settings,glazing as joined_glazing,wall_trim
+    profile_config=profile_settings(recipe.get("architectural_profiles"))
     for a in recipe["apertures"]:
         local_t=a.get("wall_thickness",t)
         (x,y),(X,Y)=a["segment"]; length=math.hypot(X-x,Y-y)
@@ -191,8 +193,12 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
         else:
             sampled=False
+            joined=profile_config and profile_config["window_frames"]
+            if joined:
+                joined_glazing(B,identity,a,z,lo,hi,w,min(local_t,style["frame_depth"]),profile_config,recipe)
             for role,r in glazing_grid(length,lo,hi,w,style["mullion_pitch"],
                                        transoms=style["transoms"],opaque_base=style["opaque_base"]):
+                if joined and role in ("jamb","head","threshold"):continue
                 mat={"pane":"Glass","spandrel":"Spandrel"}.get(role,"Frame")
                 depth=min(local_t,style["glass_depth"] if role in ("pane","spandrel") else style["frame_depth"])
                 framed(a["name"]+" "+role,r,depth,mat)
@@ -230,7 +236,25 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
         trim=clear.difference(clear.buffer(-.035,join_style="mitre"))
         trim=trim.difference(union(g.buffer(.055,join_style="mitre") for _,g,l,_ in cuts if l==0))
         trim=sh.difference(trim,door_keepout,grid_size=1e-7)
-        add(n+" skirting",trim,z,z+.10,"Frame")
+        if profile_config and profile_config["skirting"]:
+            blocked=union([door_keepout,*(g.buffer(.055,join_style="mitre") for _,g,l,_ in cuts if l==0),
+                           clear.difference(floor),screens])
+            wall_trim(B,identity,recipe,n,clear,blocked,z,z,"skirting",
+                      profile_config["skirting_depth"],profile_config["skirting_height"],"Skirting")
+        else:add(n+" skirting",trim,z,z+.10,"Frame")
+        if profile_config and profile_config["chair_rail"]:
+            lo=profile_config["chair_elevation"];hi=lo+profile_config["chair_height"]
+            blocked=union([guard_keepout,fitout_trim,screens,*leaf_keepouts,
+                           *(g.buffer(.055,join_style="mitre") for _,g,l,u in cuts if l<hi and u>lo),
+                           floor_keepout])
+            wall_trim(B,identity,recipe,n,clear,blocked,z,z+lo,"chair",
+                      profile_config["chair_depth"],profile_config["chair_height"],"InteriorMoulding")
+        if profile_config and profile_config["cove"]:
+            height=profile_config["cove_height"]
+            blocked=union([overhead,service_keepout,*(Polygon(hole) for hole in recipe.get("ceiling_voids",[])),
+                           *(g.buffer(.055,join_style="mitre") for _,g,l,u in cuts if u>h-height)])
+            wall_trim(B,identity,recipe,n,clear,blocked,z,z+h-height,"cove",
+                      profile_config["cove_depth"],height,"CeilingCove")
         # Schedule the existing coffer grid in a stable metric bounding frame,
         # then clip the actual pieces to the supported polygon. Unlike choosing
         # only its largest rectangle, this also covers chamfers and L-shaped
@@ -517,6 +541,7 @@ def build_multilevel(recipe,out,homemaker):
     report["privacy_screens"]=[q for l in levels for q in l.get("screen_result",[])]
     report["wall_sections"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("wall_section_result",[])]
     report["joined_guards"]=[q for l in levels for q in l.get("joined_guard_result",[])]
+    report["architectural_profiles"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("profile_trim_result",[])]
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]

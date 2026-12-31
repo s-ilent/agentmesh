@@ -222,6 +222,9 @@ else:
     render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
 render("terrace",(19,8,5.20),(8,9,4.7),24)
 for l in levels:
+    for view in l.get("profile_trim_reviews",[]):
+        render("profile-"+view["kind"]+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
+for l in levels:
     for view in l.get("rail_reviews",[]):
         render(view["name"],view["eye"],view["target"],view["lens"])
 for l in levels:

@@ -104,7 +104,7 @@ def audit(records):
             # Include every distinct breakpoint in the shared Z interval.
             zs=sorted({round(float(z),7) for z in np.r_[m.vertices[:,2],n.vertices[:,2],lo[2],hi[2]]
                        if lo[2]-1e-7<=z<=hi[2]+1e-7})
-            nonprismatic=any(r["kind"] in ("pitched_roof","service_pipe","fitout_curved","profile_guard") for r in (a,c))
+            nonprismatic=any(r["kind"] in ("pitched_roof","service_pipe","fitout_curved","profile_guard","profile_trim","profile_frame") for r in (a,c))
             for low,high in zip(zs,zs[1:]):
                 if high-low<1e-6:continue
                 z=(low+high)/2
@@ -120,7 +120,8 @@ def audit(records):
                     if nonprismatic:
                         counts["sloped_roof_sections" if "pitched_roof" in (a["kind"],c["kind"]) else
                                "pipe_sections" if "service_pipe" in (a["kind"],c["kind"]) else
-                               "profile_guard_sections" if "profile_guard" in (a["kind"],c["kind"]) else "curved_fitout_sections"]+=1
+                               "profile_guard_sections" if "profile_guard" in (a["kind"],c["kind"]) else
+                               "architectural_profile_sections" if any(q["kind"] in ("profile_trim","profile_frame") for q in (a,c)) else "curved_fitout_sections"]+=1
                     counts["tested_sections"]+=1
                     intersection=cut(a,m).intersection(cut(c,n))
                     area=intersection.area
@@ -139,7 +140,7 @@ def audit(records):
                           "point":[p.x,p.y,z],"intentional":bool(allowed)}
                     counts["intended" if allowed else "unexpected"]+=1
                     overlaps.append(item)
-    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; pitched roof, round service pipe, curved fitout and joined profile guard pairs sampled at three heights per interval; door frame seating and legacy guard joints permitted; joined guards have no overlap exemption; sloped stair waist excluded"}
+    return {"counts":dict(counts),"overlaps":overlaps,"scope":"Prismatic actual mesh intersections; pitched roof, round service pipe, curved fitout and joined profile guard and architectural profile pairs sampled at three heights per interval; door frame seating and legacy guard joints permitted; joined guards have no overlap exemption; sloped stair waist excluded"}
 if __name__=="__main__":
     import argparse
     parser=argparse.ArgumentParser(description=__doc__)
