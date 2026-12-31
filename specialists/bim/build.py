@@ -330,6 +330,8 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         if not m.is_watertight or not m.is_winding_consistent or abs(m.volume-target)>max(.001,target*1e-5):
             raise ValueError(f"{info['name']}: invalid IFC solid, actual {m.volume:g}, expected {target:g}")
         records.append(dict(info,guid=guid,vertices=m.vertices.tolist(),faces=m.faces.tolist()))
+    # Persist evaluated geometry before section validation for failure diagnosis.
+    (out/"meshes.json").write_text(json.dumps(records))
     def section(prefix,height):
         return union(cross_section(tm.Trimesh(r["vertices"],r["faces"],process=False),height) for r in records if r["name"].startswith(prefix))
     checked("foundation coverage",floor_support.symmetric_difference(section("Foundation",z-(slab+ff)/2)))

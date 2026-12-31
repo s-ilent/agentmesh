@@ -107,3 +107,9 @@ jobs:
             review-output/topology.json
             review-output/resolved_recipe.json
             review-output/*.jpg
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ${{ matrix.artifact }}-diagnostics
+          path: review-output/level-*/meshes.json
+          if-no-files-found: ignore
