@@ -344,8 +344,8 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         if info.get("profile_uv") or info["kind"]=="door_leaf_frame":
             # A volume test alone does not prove corner fusion. Check
             # connected face adjacency and reject coincident triangles.
-            components=tm.graph.connected_components(m.face_adjacency,nodes=np.arange(len(m.faces)),min_len=1)
-            if len(components)!=1 or len(np.unique(np.sort(m.faces,axis=1),axis=0))!=len(m.faces):
+            from agentmesh.curves import connected_triangle_shell
+            if not connected_triangle_shell(m.faces):
                 raise ValueError(info["name"]+": disconnected or duplicated profile faces")
             info["connected_profile_verified"]=True
         records.append(dict(info,guid=guid,vertices=m.vertices.tolist(),faces=m.faces.tolist()))

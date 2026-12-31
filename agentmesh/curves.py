@@ -306,3 +306,26 @@ def connected_paths(edges,*,digits=7):
             path.append(q);p=q
         paths.append((path,closed))
     return paths
+
+
+def connected_triangle_shell(faces):
+    """Connected closed indexed triangle shell, without optional graph engines."""
+    faces=np.asarray(faces,dtype=int)
+    if faces.ndim!=2 or faces.shape[1]!=3 or not len(faces):return False
+    if len(np.unique(np.sort(faces,axis=1),axis=0))!=len(faces):return False
+    edges={}
+    parent=list(range(len(faces)))
+    def root(i):
+        while parent[i]!=i:
+            parent[i]=parent[parent[i]];i=parent[i]
+        return i
+    for i,(a,b,c) in enumerate(faces):
+        if len({a,b,c})!=3:return False
+        for u,v in ((a,b),(b,c),(c,a)):
+            key=(min(u,v),max(u,v))
+            if key not in edges:edges[key]=[i]
+            else:
+                other=edges[key]
+                if len(other)!=1:return False
+                parent[root(i)]=root(other[0]);other.append(i)
+    return all(len(v)==2 for v in edges.values()) and len({root(i) for i in range(len(faces))})==1

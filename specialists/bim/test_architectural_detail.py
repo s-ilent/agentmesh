@@ -305,7 +305,7 @@ class DetailTest(unittest.TestCase):
         self.assertIsNone(indexed_mesh_section(mesh,0))
     def test_seated_door_and_gravity_aligned_rail(self):
         from agentmesh.architectural_detail import door_rough_opening,seated_door_frame
-        from agentmesh.curves import junction_sweep
+        from agentmesh.curves import junction_sweep,connected_triangle_shell
         import trimesh as tm
         import numpy as np
         import math
@@ -317,7 +317,7 @@ class DetailTest(unittest.TestCase):
             row=seated_door_frame(segment,0,2.35,.055,.275)
             mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
             self.assertTrue(mesh.is_watertight and mesh.is_winding_consistent)
-            self.assertEqual(len(mesh.split(only_watertight=False)),1)
+            self.assertTrue(connected_triangle_shell(mesh.faces))
             self.assertAlmostEqual(mesh.volume,(2*2.35*.055+(length+.11)*.055)*.275)
         profile=[(-.035,-.03),(.035,-.03),(.035,.03),(.018,.03),
                  (.018,.004),(-.018,.004),(-.018,.03),(-.035,.03)]
@@ -327,7 +327,9 @@ class DetailTest(unittest.TestCase):
         for xyz,verts in zip(path,ring):
             self.assertAlmostEqual(verts[:,2].min(),xyz[2]-.03)
             self.assertAlmostEqual(verts[:,2].max(),xyz[2]+.03)
-        self.assertEqual(len(tm.Trimesh(row["vertices"],row["faces"],process=False).split()),1)
+        self.assertTrue(connected_triangle_shell(row["faces"]))
+        self.assertFalse(connected_triangle_shell(np.r_[row["faces"],np.asarray(row["faces"])+len(row["vertices"])]))
+        self.assertFalse(connected_triangle_shell(np.r_[row["faces"],row["faces"][:1]]))
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)
