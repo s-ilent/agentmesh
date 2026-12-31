@@ -277,6 +277,20 @@ class DetailTest(unittest.TestCase):
         self.assertEqual(mesh.euler_number,0)
         self.assertEqual(row["junctions"],4)
         self.assertAlmostEqual(mesh.volume,(.055*.10-2*.003**2)*2*(math.sqrt(10)+2.3-.11),places=6)
+    def test_layered_exterior(self):
+        from agentmesh.exterior_wall import settings,layers
+        from shapely.geometry import Polygon
+        p=Polygon([(0,0),(5,0),(5,3),(3,3),(3,5),(0,4)])
+        wall=p.boundary.buffer(.12,join_style="mitre")
+        core=p.boundary.buffer(.105,join_style="mitre")
+        c,s,rows=layers(p,wall,core,wall.difference(core),.24,settings(True,.24))
+        from shapely import union_all
+        parts=[c,s,*[g for _,_,g in rows]]
+        self.assertLess(union_all(parts).symmetric_difference(wall).area,1e-6)
+        self.assertAlmostEqual(sum(g.area for g in parts),wall.area,places=6)
+        self.assertEqual(len(rows),3)
+        self.assertTrue(all(g.intersection(p).area<1e-7 for _,_,g in rows))
+        with self.assertRaises(ValueError):settings({"insulation":.13},.24)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

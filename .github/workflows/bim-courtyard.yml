@@ -12,6 +12,7 @@ on:
       - 'agentmesh/wall_plan.py'
       - 'agentmesh/curves.py'
       - 'agentmesh/architectural_profiles.py'
+      - 'agentmesh/exterior_wall.py'
       - 'agentmesh/architectural_finish.py'
       - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'
@@ -58,6 +59,8 @@ jobs:
             artifact: courtyard-wall-sections
           - recipe: courtyard_profiles
             artifact: courtyard-profiles
+          - recipe: courtyard_exterior
+            artifact: courtyard-exterior
     name: "${{ matrix.artifact }}"
     steps:
       - uses: actions/checkout@v4

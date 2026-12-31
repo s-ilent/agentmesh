@@ -166,6 +166,12 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     core=union([base_core,*(q["core"] for q in custom_walls)]) if custom_walls else core
     skin=wall.difference(core)
     base_skin=sh.difference(skin,custom_footprint,grid_size=1e-7) if custom_walls else skin
+    from agentmesh.exterior_wall import settings as exterior_settings,layers as exterior_layers
+    exterior_config=exterior_settings(recipe.get("exterior_assembly"),t)
+    exterior_rows=[]
+    if exterior_config:
+        base_core,base_skin,exterior_rows=exterior_layers(union(indoor.values()),wall,base_core,base_skin,t,exterior_config)
+        core=union([base_core,*(q["core"] for q in custom_walls)])
     allfloor=union([*cells.values(),wall])
     allroof=union([*indoor.values(),wall])
     cuts=[]
@@ -260,7 +266,12 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
             ("Wall core partition "+label,row["infill"],"IfcWall","partition","PartitionInfill" if stud else "PartitionMasonry",h+cf),
             ("Wall core studs "+label,row["studs"],"IfcMember","partition","PartitionStud",h+cf),
             ("Wall finish board "+label,row["skin"],"IfcCovering","finish","PartitionBoard",h)])
-    if recipe.get("exterior_cladding",False):
+    if exterior_rows:
+        for label,role,field in exterior_rows:
+            wall_layers.append(("Wall finish exterior "+label,field,"IfcCovering","finish",role,h))
+        recipe["exterior_assembly_result"]=[dict(layer=label,role=role,area_m2=field.area,
+            thickness_m=exterior_config[label]) for label,role,field in exterior_rows]
+    elif recipe.get("exterior_cladding",False):
         # Separate the outside covering at the actual resolved indoor
         # footprint. Courtyard faces are exterior, shared indoor walls are not.
         exterior=sh.difference(skin,union(indoor.values()),grid_size=1e-7)
@@ -334,7 +345,7 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         checked("wall layer overlap",actualcore.intersection(actualskin))
         target=wall.difference(union(g for _,g,l,u in cuts if l<mid<u))
         checked(f"wall/portal coverage at {mid:g}m",target.symmetric_difference(union([actualcore,actualskin])))
-        if custom_walls:
+        if custom_walls or exterior_rows:
             active_cuts=union(g for _,g,l,u in cuts if l<mid<u)
             for label,g,cls,kind,mat,top in wall_layers:
                 actual=union(cross_section(tm.Trimesh(r["vertices"],r["faces"],process=False),z+mid)

@@ -50,9 +50,12 @@ def wall_frame(edge,inside,thickness):
     nx,ny=-v*sign,u*sign
     return (u,nx,v,ny,x+nx*thickness/2,y+ny*thickness/2)
 
-def articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add):
+def articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add,*,B=None,identity=None):
     p=settings(recipe.get("facade_articulation"),h)
     if p is None:return
+    from agentmesh.exterior_wall import settings as exterior_settings
+    exterior=exterior_settings(recipe.get("exterior_assembly"),recipe["wall_thickness"])
+    joined=exterior and exterior["joined_surrounds"] and B is not None
     t=recipe["wall_thickness"]
     inside=union(indoor.values())
     envelope=union([inside,wall])
@@ -127,8 +130,31 @@ def articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add
         if not assembled:
             skipped.append(a["name"]+" (surround clearance)")
             continue
-        for part,g,l,H in assembled:
-            emit(f"Facade {i:03} {part.name}",g,l,H,"FacadeTrim",ignore=a["name"],strict=True)
+        if joined:
+            import trimesh as tm
+            from exterior_details import surround_mesh
+            from profile_trim import emit as emit_profile
+            from build import cross_section
+            data=surround_mesh(a["segment"],lo,hi,width,p["surround_projection"],transform)
+            mesh=tm.Trimesh(data["vertices"],data["faces"],process=False)
+            # Compare the joined sweep to the prior exact butt-jointed
+            # reservation at every height interval before accepting it.
+            members=[(g,l,H) for part,g,l,H in assembled if part.name!="sill ledge"]
+            heights=sorted({v for _,l,H in members for v in (l,H)})
+            for l,H in zip(heights,heights[1:]):
+                mid=(l+H)/2
+                expected=union(q for q,a0,b0 in members if a0<mid<b0)
+                if cross_section(mesh,mid).symmetric_difference(expected).area>1e-6:
+                    raise ValueError("Joined surround disagrees with resolved opening")
+            emit_profile(B,identity,f"Facade {i:03} joined surround",data,z,"FacadeTrim","facade")
+            planned.extend(members)
+            emitted["FacadeTrim"]=emitted.get("FacadeTrim",0)+1
+            recipe.setdefault("exterior_detail_result",[]).append(dict(name=a["name"],type="surround",junctions=data["junctions"]))
+            for part,g,l,H in assembled:
+                if part.name=="sill ledge":emit(f"Facade {i:03} {part.name}",g,l,H,"FacadeTrim",ignore=a["name"],strict=True)
+        else:
+            for part,g,l,H in assembled:
+                emit(f"Facade {i:03} {part.name}",g,l,H,"FacadeTrim",ignore=a["name"],strict=True)
 
     # Upper and lower continuous bands use exact polygon offsets. Clip around
     # windows, doors and prior surrounds; keep real backing under all pieces.
@@ -172,4 +198,7 @@ def articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add
                     skipped.append(name+" (clearance)");continue
                 for part,g,l,H in assembled:
                     emit(name+" "+part.name,g,l,H,"FacadePier",strict=True)
+    if exterior and B is not None:
+        from exterior_details import corner_flashing
+        corner_flashing(B,identity,recipe,indoor,wall,z,h,union([keepout,*(g for _,g,_,_ in portal_masks)]),planned)
     recipe["facade_articulation_result"]={"generated":emitted,"omitted":skipped}

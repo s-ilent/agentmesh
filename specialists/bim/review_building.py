@@ -222,6 +222,11 @@ else:
     render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
 render("terrace",(19,8,5.20),(8,9,4.7),24)
 for l in levels:
+    if l.get("exterior_assembly_result"):
+        zz=l["elevation"]
+        render("facade-corner-"+str(zz),(22,-3,zz+1.75),(19.85,.15,zz+1.6),38)
+        render("facade-reveal-"+str(zz),(6,-2.6,zz+1.65),(6,0,zz+1.5),42)
+for l in levels:
     for view in l.get("profile_trim_reviews",[]):
         render("profile-"+view["kind"]+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
 for l in levels:

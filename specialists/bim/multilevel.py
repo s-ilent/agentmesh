@@ -210,7 +210,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                                                   direction=[v,-u,0],distance=2*reach))
                     sampled=True
     from facade_geometry import articulate
-    articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add)
+    from exterior_details import reveals
+    reveals(B,identity,recipe,indoor,z)
+    articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add,B=B,identity=identity)
     from structural_geometry import receive
     overhead=receive(B,recipe,cells,indoor,wall,cuts,z,h,floor=floor,roof_support=roof_support,
                      guard_keepout=guard_keepout,leaf_keepouts=leaf_keepouts)
@@ -542,6 +544,8 @@ def build_multilevel(recipe,out,homemaker):
     report["wall_sections"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("wall_section_result",[])]
     report["joined_guards"]=[q for l in levels for q in l.get("joined_guard_result",[])]
     report["architectural_profiles"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("profile_trim_result",[])]
+    report["exterior_layers"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("exterior_assembly_result",[])]
+    report["exterior_details"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("exterior_detail_result",[])]
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]
