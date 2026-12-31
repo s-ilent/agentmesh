@@ -291,6 +291,18 @@ class DetailTest(unittest.TestCase):
         self.assertEqual(len(rows),3)
         self.assertTrue(all(g.intersection(p).area<1e-7 for _,_,g in rows))
         with self.assertRaises(ValueError):settings({"insulation":.13},.24)
+    def test_indexed_wall_section(self):
+        from agentmesh.profiles import extrude,indexed_mesh_section
+        from shapely.geometry import Polygon,box
+        import trimesh as tm
+        plan=Polygon([(0,0),(5,0),(5,3),(4,4),(0,4)],
+                     [[(.25,.25),(.25,2.75),(4.75,2.75),(4.75,.25)]])
+        data=extrude(plan,3.25,z_m=1.625)
+        mesh=tm.Trimesh(data["vertices"],data["faces"],process=False)
+        for height in (.005,1.625,3.06,3.249):
+            section=indexed_mesh_section(mesh,height)
+            self.assertLess(section.symmetric_difference(plan).area,1e-7)
+        self.assertIsNone(indexed_mesh_section(mesh,0))
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

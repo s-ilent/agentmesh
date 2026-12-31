@@ -49,3 +49,41 @@ def extrude(region,depth_m,*,z_m=0.):
     if not mesh.is_watertight or not mesh.is_winding_consistent or abs(mesh.volume-expected)>max(1e-12,expected*1e-8):raise ValueError("Invalid extrusion")
     return dict(schema=1,units="m",vertices=mesh.vertices.tolist(),faces=mesh.faces.tolist(),
                 area_m2=region.area,volume_m3=float(mesh.volume),triangle_count=len(mesh.faces))
+
+
+def indexed_mesh_section(mesh,height):
+    """Slice a welded indexed triangle mesh at a nonvertex elevation.
+
+    Compute each crossing edge once, before rounding. This avoids broken
+    contour chains from independently rounded face intersections. Return
+    None only when the plane contains a vertex; callers handling those
+    degeneracies may use an explicit vertex-plane slicer.
+    """
+    import shapely as sh
+    from shapely.geometry import LineString,Polygon
+    from shapely.ops import polygonize_full
+    v=np.asarray(mesh.vertices);dz=v[:,2]-height
+    if np.any(np.abs(dz)<1e-9):return None
+    faces=np.asarray(mesh.faces)
+    crossing=faces[np.any(dz[faces]>0,axis=1)&np.any(dz[faces]<0,axis=1)]
+    if not len(crossing):return Polygon()
+    edges=np.sort(crossing[:,[(0,1),(1,2),(2,0)]],axis=2)
+    hit=(dz[edges[:,:,0]]>0)!=(dz[edges[:,:,1]]>0)
+    if not np.all(hit.sum(axis=1)==2):raise ValueError("Invalid triangle slice")
+    pairs=edges[hit].reshape(-1,2,2)
+    uniq,idx=np.unique(pairs.reshape(-1,2),axis=0,return_inverse=True)
+    a,b=v[uniq[:,0]],v[uniq[:,1]]
+    q=a[:,:2]+(b[:,:2]-a[:,:2])*((height-a[:,2])/(b[:,2]-a[:,2]))[:,None]
+    segments=q[idx.reshape(-1,2)]
+    # A closed manifold sliced away from its vertices yields closed
+    # contours. Fail explicitly rather than silently dropping open chains.
+    polys,cuts,dangles,invalid=polygonize_full([LineString(s) for s in segments])
+    if cuts.length+dangles.length+invalid.length>1e-6:
+        raise ValueError("Indexed mesh section has unclosed contours")
+    out=[]
+    for p in polys.geoms:
+        pt=p.representative_point();x,y=pt.x,pt.y
+        n=sum((ay>y)!=(by>y) and x<ax+(y-ay)*(bx-ax)/(by-ay)
+              for (ax,ay),(bx,by) in segments)
+        if n%2:out.append(p)
+    return sh.union_all(out,grid_size=1e-7)

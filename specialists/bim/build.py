@@ -332,8 +332,15 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         records.append(dict(info,guid=guid,vertices=m.vertices.tolist(),faces=m.faces.tolist()))
     # Persist evaluated geometry before section validation for failure diagnosis.
     (out/"meshes.json").write_text(json.dumps(records))
+    def evaluated_section(row,height):
+        mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+        if exterior_rows and row["name"].startswith(("Wall core","Wall finish")):
+            from agentmesh.profiles import indexed_mesh_section
+            section=indexed_mesh_section(mesh,height)
+            if section is not None:return section
+        return cross_section(mesh,height)
     def section(prefix,height):
-        return union(cross_section(tm.Trimesh(r["vertices"],r["faces"],process=False),height) for r in records if r["name"].startswith(prefix))
+        return union(evaluated_section(r,height) for r in records if r["name"].startswith(prefix))
     checked("foundation coverage",floor_support.symmetric_difference(section("Foundation",z-(slab+ff)/2)))
     checked("floor coverage",floor.symmetric_difference(section("Floor finish",z-ff/2)))
     checked("roof coverage",roof_support.symmetric_difference(section("Ceiling slab",z+h+(cf+roof)/2)))
@@ -350,7 +357,7 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         if custom_walls or exterior_rows:
             active_cuts=union(g for _,g,l,u in cuts if l<mid<u)
             for label,g,cls,kind,mat,top in wall_layers:
-                actual=union(cross_section(tm.Trimesh(r["vertices"],r["faces"],process=False),z+mid)
+                actual=union(evaluated_section(r,z+mid)
                     for r in records if r["name"].rsplit(" ",1)[0]==label)
                 expected_layer=g.difference(active_cuts)
                 checked(label+" material coverage",expected_layer.symmetric_difference(actual))
