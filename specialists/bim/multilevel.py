@@ -226,8 +226,19 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             if leaf_role not in ("glass","solid"):raise ValueError(a["name"]+": invalid door leaf material")
             leaf("open leaf glazing" if leaf_role=="glass" else "open leaf solid panel",
                  d+.05,end-.05,lo+.16,hi-.10,"Glass" if leaf_role=="glass" else "ScreenPanel")
-            pull=project(-hinge_offset-.07,-hinge_offset-.045,end-.12,end-.08,sign,hinge)
-            add(a["name"]+" door pull",pull,lo+.85,lo+1.08,"Duct")
+            # Real stand-off grip seated on the metal latch stile, within
+            # the same previously reserved leaf/hardware envelope.
+            from agentmesh.architectural_detail import door_pull_profile
+            data=door_pull_profile(-hinge_offset-.045,end-.025,lo+.87,lo+1.06)
+            vertices=[]
+            for station,along,Z in data["vertices"]:
+                if hinge:station=length-station
+                side=along*sign
+                vertices.append((x+u*station-v*side,y+v*station+u*side,Z))
+            mesh=tm.Trimesh(vertices,data["faces"],process=False)
+            if mesh.volume<0:mesh.invert()
+            data["vertices"]=mesh.vertices.tolist();data["faces"]=mesh.faces.tolist()
+            emit_profile(B,identity,a["name"]+" door pull",data,z,"CabinetHardware","profile_frame")
         else:
             sampled=False
             schedule=glazing_grid(length,lo,hi,w,style["mullion_pitch"],
@@ -237,7 +248,10 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             # frame depth; retain a full-depth seat at the glazing plane.
             bevel=min(profile_config["frame_chamfer"] if profile_config and profile_config["window_frames"] else .002,
                       w/5,depth/5,max(0.,(depth-min(local_t,style["glass_depth"]))/2-.001))
-            welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor)
+            seat=min(local_t,style["glass_depth"])
+            rebate=min(.006,w/6) if depth-seat>.010 else 0.
+            welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor,
+                            seat_depth=seat,rebate=rebate)
             for role,r in schedule:
                 if role not in ("pane","spandrel"):continue
                 mat={"pane":"Glass","spandrel":"Spandrel"}.get(role,"Frame")

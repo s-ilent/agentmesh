@@ -72,11 +72,11 @@ def wall_trim(B,identity,recipe,name,clear,blocked,z,base,kind,depth,height,role
     rows.append(report)
 
 
-def welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor):
+def welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor,*,seat_depth=0.,rebate=0.):
     """One manufactured grid from the same schedule that fits the panes."""
     from agentmesh.architectural_detail import welded_glazing_grid
     from wall_geometry import clear_room
-    data,field=welded_glazing_grid(schedule,depth,bevel)
+    data,field=welded_glazing_grid(schedule,depth,bevel,seat_depth=seat_depth,rebate=rebate)
     (x,y),(X,Y)=a["segment"];length=math.hypot(X-x,Y-y);u,v=(X-x)/length,(Y-y)/length
     # Local grid plane is (station, world elevation); its extrusion is
     # perpendicular to the aperture plane. Correct handedness explicitly.
@@ -86,11 +86,11 @@ def welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor):
     obj=B.add(identity(a["name"]+" welded glazing grid"),"IfcMember",
               None,0,0,z,"profile_frame","Frame",meshes=[mesh])
     B.products[obj.GlobalId]["grid_section"]=dict(origin=[x,y],tangent=[u,v],depth=depth,
-                                                   bevel=bevel,region=mapping(field))
+                                                   bevel=bevel,region=mapping(field),seat_depth=seat_depth,rebate=rebate)
     rows=recipe.setdefault("welded_glazing_result",[])
     rows.append(dict(name=a["name"],panels=len(field.interiors),components=1,
                      previous_components=sum(role not in ("pane","spandrel") for role,_ in schedule),
-                     bevel_m=bevel,triangles=len(mesh.faces)))
+                     bevel_m=bevel,rebate_m=rebate,seat_depth_m=seat_depth,triangles=len(mesh.faces)))
     samples=recipe.setdefault("window_grid_samples",[])
     for role,(l,b,R,T) in schedule:
         if role in ("pane","spandrel"):continue
@@ -116,17 +116,27 @@ def welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor):
 
 def audit_grid_section(mesh,meta):
     """Actual evaluated IFC solid, sliced along aperture depth."""
-    from agentmesh.profiles import indexed_mesh_section
-    from shapely.geometry import shape
+    from agentmesh.profiles import indexed_mesh_section,grid_offsets
+    from shapely.geometry import shape,box
     x,y=meta["origin"];u,v=meta["tangent"]
     local=np.asarray(mesh.vertices).copy();dx=local[:,0]-x;dy=local[:,1]-y
     coords=np.c_[dx*u+dy*v,local[:,2],dx*v-dy*u]
     local_mesh=tm.Trimesh(coords,mesh.faces,process=False)
     field=shape(meta["region"]);depth=meta["depth"];bevel=meta["bevel"]
     count=0
-    for fraction in (-.97,-.75,-.33,0.,.33,.75,.97):
-        station=depth/2*fraction
-        expected=field.buffer(-max(0.,abs(station)-(depth/2-bevel)),join_style="mitre")
+    rebate=meta.get("rebate",0.);seat=meta.get("seat_depth",0.)
+    stations={depth/2*f for f in (-.97,-.75,-.33,0.,.33,.75,.97)}
+    if rebate:
+        stations.update(sign*(seat/2+d) for sign in (-1,1) for d in (.0005,.002,.0035))
+    for station in sorted(stations):
+        outer,inner=grid_offsets(station,depth,bevel,seat,rebate)
+        x,y,X,Y=field.bounds
+        expected=box(x+outer,y+outer,X-outer,Y-outer)
+        openings=[]
+        for ring in field.interiors:
+            x,y,X,Y=ring.bounds
+            openings.append(box(x-inner,y-inner,X+inner,Y+inner))
+        expected=expected.difference(sh.union_all(openings))
         actual=indexed_mesh_section(local_mesh,station)
         if actual is None or actual.symmetric_difference(expected).area>1e-5:
             raise ValueError("Evaluated welded grid lost its section or glazing apertures")

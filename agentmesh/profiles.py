@@ -91,7 +91,15 @@ def indexed_mesh_section(mesh,height):
     return sh.union_all(out,grid_size=1e-7)
 
 
-def rectangular_grid_extrusion(region,depth,bevel=0.):
+def grid_offsets(station,depth,bevel,seat_depth=0.,rebate=0.):
+    """Outside bevel and inside glazing rebate offsets at a depth station."""
+    q=abs(station)
+    outer=max(0.,q-(depth/2-bevel))
+    lip=rebate*min(1.,max(0.,(q-seat_depth/2-.001)/.002)) if rebate else 0.
+    return outer,outer-lip
+
+
+def rectangular_grid_extrusion(region,depth,bevel=0.,*,seat_depth=0.,rebate=0.):
     """Welded rectangular perimeter and rectangular openings with face bevels.
 
     Preserve the section at the glazing seat; the front/back faces inset
@@ -104,6 +112,8 @@ def rectangular_grid_extrusion(region,depth,bevel=0.):
     import trimesh as tm
     if not np.isfinite(depth+bevel) or depth<=0 or not 0<=bevel<depth/2:
         raise ValueError("Invalid frame extrusion dimensions")
+    if not np.isfinite(seat_depth+rebate) or rebate<0 or (rebate and not 0<seat_depth<depth-.008):
+        raise ValueError("Invalid glazing rebate")
     if region.geom_type!="Polygon" or not region.is_valid:
         raise ValueError("Grid must be a connected planar section")
     region=sh.orient_polygons(region.simplify(0))
@@ -113,32 +123,36 @@ def rectangular_grid_extrusion(region,depth,bevel=0.):
             raise ValueError("Expected rectangular grid openings and perimeter")
         return bounds
     outer=rectangle(region.exterior);holes=[rectangle(h) for h in region.interiors]
-    def section(inset):
+    def section(inset,opening):
         x,y,X,Y=outer
         o=box(x+inset,y+inset,X-inset,Y-inset)
-        hs=[box(x-inset,y-inset,X+inset,Y+inset) for x,y,X,Y in holes]
+        hs=[box(x-opening,y-opening,X+opening,Y+opening) for x,y,X,Y in holes]
         p=Polygon(o.exterior.coords,[q.exterior.coords for q in hs])
-        if not p.is_valid or p.area<=0 or p.difference(region).area>1e-9:
+        if not p.is_valid or p.area<=0:
             raise ValueError("Frame bevel consumes a junction")
         return sh.orient_polygons(p)
-    if bevel==0:return extrude(region,depth)
+    if bevel==0 and rebate==0:return extrude(region,depth)
     # Exact analytic rectangle coordinates give matching rings without
     # trying to pair arbitrarily ordered offset polygon vertices.
-    def rings(inset):
+    def rings(inset,opening):
         x,y,X,Y=outer
         result=[[(x+inset,y+inset),(X-inset,y+inset),(X-inset,Y-inset),(x+inset,Y-inset)]]
         for x,y,X,Y in holes:
-            result.append([(x-inset,y-inset),(x-inset,Y+inset),(X+inset,Y+inset),(X+inset,y-inset)])
+            result.append([(x-opening,y-opening),(x-opening,Y+opening),(X+opening,Y+opening),(X+opening,y-opening)])
         return result
-    cap=section(bevel)
-    layers=[(-depth/2,bevel),(-depth/2+bevel,0.),(depth/2-bevel,0.),(depth/2,bevel)]
+    stations={-depth/2,-depth/2+bevel,depth/2-bevel,depth/2}
+    if rebate:
+        stations.update(sign*(seat_depth/2+d) for sign in (-1,1) for d in (.001,.003))
+    layers=[(q,*grid_offsets(q,depth,bevel,seat_depth,rebate)) for q in sorted(stations)]
+    for _,o,i in layers:section(o,i)
+    cap=section(*layers[-1][1:])
     vertices=[];index={};faces=[]
     def key(xy,z):
         v=(*map(float,xy),float(z))
         if v not in index:index[v]=len(vertices);vertices.append(v)
         return index[v]
-    for (z,c),(Z,C) in zip(layers,layers[1:]):
-        for a,b in zip(rings(c),rings(C)):
+    for (z,c,i),(Z,C,I) in zip(layers,layers[1:]):
+        for a,b in zip(rings(c,i),rings(C,I)):
             for i in range(4):
                 j=(i+1)%4
                 u,v,w,k=key(a[i],z),key(a[j],z),key(b[j],Z),key(b[i],Z)

@@ -25,23 +25,32 @@ def schedule(path,closed,*,post_half=.035,pitch=1.20):
     if closed:p=np.r_[p,p[:1]]
     distances=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]
     total=distances[-1]
-    centers=list(distances[:-1] if closed else distances)
+    delta=np.diff(p,axis=0);horizontal_length=np.linalg.norm(delta[:,:2],axis=1)
+    tangent=delta[:,:2]/horizontal_length[:,None];scale=np.linalg.norm(delta,axis=1)/horizontal_length
+    # Allocate each post from its own incident mitre reach. Straight and
+    # slope-only transitions do not inherit the largest plan corner width.
+    centers={}
+    for i,x in enumerate(distances[:-1] if closed else distances):
+        if not closed and i in (0,len(distances)-1):reach=0.;factor=scale[0 if i==0 else -1]
+        else:
+            a,b=tangent[i-1],tangent[i%len(tangent)]
+            cs=float(np.clip(a@b,-1,1));reach=.035*math.sqrt((1-cs)/max(1e-8,1+cs))
+            factor=max(scale[i-1],scale[i%len(scale)])
+        centers[x]=max(post_half,reach*factor+.006)
     for a,b in zip(distances,distances[1:]):
         n=max(1,math.ceil((b-a)/pitch))
-        centers.extend(a+(b-a)*i/n for i in range(1,n))
+        for i in range(1,n):centers[a+(b-a)*i/n]=post_half
     if closed:
-        centers=sorted(set(centers))
-        # Start the cyclic partition at the leading face of the first post.
-        start=-post_half;end=total-post_half
-        spans=[(x-post_half,x+post_half) for x in centers]
+        start=-centers[0.];end=total+start
+        spans=[(x-h,x+h) for x,h in sorted(centers.items())]
     else:
         start=0.;end=total
-        spans=[(max(0.,x-post_half),min(total,x+post_half)) for x in sorted(set(centers))]
+        spans=[(max(0.,x-h),min(total,x+h)) for x,h in sorted(centers.items())]
     merged=[]
     for a,b in spans:
-        if merged and a-merged[-1][1]<.075:merged[-1]=(merged[-1][0],max(b,merged[-1][1]))
+        if merged and a-merged[-1][1]<.025:merged[-1]=(merged[-1][0],max(b,merged[-1][1]))
         else:merged.append((a,b))
-    if closed and len(merged)>1 and end-merged[-1][1]<.075:
+    if closed and len(merged)>1 and end-merged[-1][1]<.025:
         merged[0]=(merged[-1][0]-total,merged[0][1]);merged.pop()
         start=merged[0][0];end=start+total
     def at(x):
@@ -71,13 +80,7 @@ def welded_frame(path,closed,bottom,top):
     p=np.r_[route,route[:1]] if closed else route
     delta=np.diff(p,axis=0);length=np.linalg.norm(delta,axis=1)
     distances=np.r_[0.,np.cumsum(length)];total=distances[-1]
-    horizontal=delta[:,:2]/np.linalg.norm(delta[:,:2],axis=1)[:,None]
-    reach=.035
-    for i in range(len(horizontal) if closed else len(horizontal)-1):
-        a,b=horizontal[i],horizontal[(i+1)%len(horizontal)]
-        cs=float(np.clip(a@b,-1,1));reach=max(reach,.035*math.sqrt((1-cs)/max(1e-8,1+cs)))
-    half=reach*max(length/np.linalg.norm(delta[:,:2],axis=1))+.018
-    parts=schedule(path,closed,post_half=max(.055,half))
+    parts=schedule(path,closed,post_half=.023)
     def station(q):
         along=np.clip(np.sum((np.asarray(q)-p[:-1])*delta,axis=1)/length**2,0,1)
         near=p[:-1]+delta*along[:,None]
@@ -161,7 +164,9 @@ def receive(B,recipe,z,identity):
         results.append(dict(name=name,closed=closed,path=route,posts=posts,panels=panels,
                             supports=len(feet),junctions=lower["junctions"],connectors=lower["connectors"],
                             max_mitre=lower["max_mitre"],max_join_error_m=lower["max_join_error_m"],
-                            connected_upper_exit=bool(exit_curb),welded_metal=True,metal_triangles=len(metal.faces)))
+                            connected_upper_exit=bool(exit_curb),welded_metal=True,metal_triangles=len(metal.faces),
+                            max_post_span_m=max(sum(math.dist(a,b) for a,b in zip(p,p[1:]))
+                                                for role,p in parts if role=="post")))
     stairs=recipe.get("stairs",[])
     # Switchback flights share their authored intermediate landing. They
     # are paired by the original layout and base offset, not visual proximity.

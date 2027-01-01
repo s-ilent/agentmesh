@@ -408,7 +408,7 @@ def seated_door_frame(segment,sill,head,width,depth):
     return junction_sweep(path,profile,up=(v,-u,0),join="mitre")
 
 
-def welded_glazing_grid(schedule,depth,bevel):
+def welded_glazing_grid(schedule,depth,bevel,*,seat_depth=0.,rebate=0.):
     """Reuse the established butt-jointed schedule as one connected solid."""
     import shapely as sh
     from shapely.geometry import box
@@ -423,5 +423,19 @@ def welded_glazing_grid(schedule,depth,bevel):
     envelope=box(*frame.bounds)
     if frame.intersection(sh.union_all(panels)).area>1e-8 or envelope.symmetric_difference(sh.union_all([frame,*panels])).area>1e-8:
         raise ValueError("Glazing schedule does not tile opening")
-    data=rectangular_grid_extrusion(frame,depth,bevel)
+    data=rectangular_grid_extrusion(frame,depth,bevel,seat_depth=seat_depth,rebate=rebate)
     return data,frame
+
+
+def door_pull_profile(face,center,lo,hi,*,reach=.018,radius=.006):
+    """A continuous U pull with real clearance behind its grip.
+
+    Local X is normal to the leaf, Y runs along the leaf, Z is up.
+    Both end faces seat on the metal stile without penetrating it.
+    """
+    import math
+    from agentmesh.curves import junction_sweep
+    if not 0<radius<reach/2 or hi-lo<reach*4:raise ValueError("Invalid pull dimensions")
+    path=[(face,center,lo),(face-reach,center,lo),(face-reach,center,hi),(face,center,hi)]
+    profile=[(radius*math.cos(2*math.pi*i/16),radius*math.sin(2*math.pi*i/16)) for i in range(16)]
+    return junction_sweep(path,profile,up=(0,1,0),join="mitre")
