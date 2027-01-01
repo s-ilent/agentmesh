@@ -13,6 +13,7 @@ on:
       - 'agentmesh/curves.py'
       - 'agentmesh/architectural_profiles.py'
       - 'agentmesh/exterior_wall.py'
+      - 'agentmesh/assembly_hardware.py'
       - 'agentmesh/architectural_finish.py'
       - 'agentmesh/materials.py'
       - '.github/workflows/bim-courtyard.yml'

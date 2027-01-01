@@ -93,7 +93,9 @@ def welded_frame(path,closed,bottom,top):
         a,b=station(segment[0]),station(segment[-1])
         if closed and b<a:spans.extend([(a,total),(0,b)])
         else:spans.append((a,b))
-    ticks=sorted(set(round(float(v),8) for v in [*distances,*[v for pair in spans for v in pair]]))
+    endcap=min(.008,total*.1)
+    ends=[] if closed else [endcap,total-endcap]
+    ticks=sorted(set(round(float(v),8) for v in [*distances,*ends,*[v for pair in spans for v in pair]]))
     def point(s):
         i=min(len(length)-1,max(0,int(np.searchsorted(distances,s,side="right")-1)))
         return (p[i]+delta[i]*np.clip((s-distances[i])/length[i],0,1)).tolist()
@@ -102,6 +104,14 @@ def welded_frame(path,closed,bottom,top):
     station_path=[point(s) for s in (ticks[:-1] if closed else ticks)]
     fields=[translate(Polygon(CHANNEL),yoff=bottom),translate(Polygon(CAP),yoff=top),
             box(-.014,bottom+.004,.014,top-.004)]
+    if not closed:
+        # Fill only the open channel slots at the exposed rail ends.
+        # The cap is welded by the shared section arrangement, not laid
+        # over the end of an existing solid.
+        fields.extend([box(-.018,bottom+.004,.018,bottom+.030),
+                       box(-.018,top-.030,.018,top-.004)])
+        for i,(L,H) in enumerate(zip(ticks,ticks[1:])):
+            if (L+H)/2<endcap or (L+H)/2>total-endcap:active[i].update((3,4))
     data=junction_section_sweep(station_path,fields,active,closed=closed)
     return data,parts
 
@@ -145,6 +155,11 @@ def receive(B,recipe,z,identity):
             if role=="post":posts+=1;continue
             inset=.006
             emit(name+" glazing",shifted(segment,bottom+inset),rect(.018,top-bottom-2*inset),"Glass",upright=True)
+            from agentmesh.assembly_hardware import rail_seal
+            gasket=rail_seal()
+            emit(name+" lower glazing gasket",shifted(segment,bottom),gasket,"GlazingSeal",upright=True)
+            emit(name+" upper glazing gasket",shifted(segment,top),
+                 [(x,-y) for x,y in reversed(gasket)],"GlazingSeal",upright=True)
             panels+=1
         if curb:
             emit(name+" joined curb",route,rect(.11,bottom-.030),"Concrete",closed=closed,upright=True)
@@ -165,6 +180,7 @@ def receive(B,recipe,z,identity):
                             supports=len(feet),junctions=lower["junctions"],connectors=lower["connectors"],
                             max_mitre=lower["max_mitre"],max_join_error_m=lower["max_join_error_m"],
                             connected_upper_exit=bool(exit_curb),welded_metal=True,metal_triangles=len(metal.faces),
+                            glazing_gaskets=2*panels,end_caps=0 if closed else 4,
                             max_post_span_m=max(sum(math.dist(a,b) for a,b in zip(p,p[1:]))
                                                 for role,p in parts if role=="post")))
     stairs=recipe.get("stairs",[])

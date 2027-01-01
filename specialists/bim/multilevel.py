@@ -174,6 +174,13 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                 if hinge: l,r=length-r,length-l
                 if side<0: depth0,depth1=-depth1,-depth0
                 return affine_transform(box(l,depth0,r,depth1),[u,-v,v,u,x,y])
+            from agentmesh.assembly_hardware import hinge_plan,hinge_courses
+            hinge_fields=hinge_plan(w,-hinge_offset,(local_t+.035)/2)
+            hinge_envelope=union(hinge_fields)
+            def hinge_world(g,side,hinge):
+                return affine_transform(g,[-u if hinge else u,-v*side,
+                                           -v if hinge else v,u*side,
+                                           x+(u*length if hinge else 0),y+(v*length if hinge else 0)])
             choice=None
             forbidden=union([guard_keepout,floor_keepout,*leaf_keepouts,
                              *(g for key,g,l,h in cuts if key!=a["name"] and l==0)])
@@ -182,7 +189,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                 sample=Point(x+u*length/2-v*side*(local_t/2+.12),y+v*length/2+u*side*(local_t/2+.12))
                 owner=next((n for n in a["rooms"] if n in cells and cells[n].covers(sample)),None)
                 if owner is None:continue
-                leaf_box=project(-hinge_offset-.07,-hinge_offset,d,end,side,hinge)
+                leaf_box=union([project(-hinge_offset-.07,-hinge_offset,d,end,side,hinge),
+                                hinge_world(hinge_envelope,side,hinge)])
                 available=clear_room(recipe,owner,cells[owner])
                 if not available.buffer(1e-7).covers(leaf_box):continue
                 if leaf_box.intersection(forbidden).area>1e-8:continue
@@ -192,6 +200,11 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             sign,hinge,owner,keepout=choice
             leaf_keepouts.append(keepout)
             a["resolved_leaf"]={"room":owner,"hinge":"end" if hinge else "start"}
+            for i,fraction in enumerate((.14,.86)):
+                for label,field,L,H in hinge_courses(w,-hinge_offset,(local_t+.035)/2,lo+(hi-lo)*fraction):
+                    add(a["name"]+f" hinge {i+1} "+label,hinge_world(field,sign,hinge),L,H,
+                        "CabinetHardware","door_hardware")
+            recipe.setdefault("hardware_result",[]).append(dict(name=a["name"],hinges=2,knuckles=6,pins=2))
             def leaf(n,l,r,b,T,mat):
                 g=project(-hinge_offset-.045,-hinge_offset,l,r,sign,hinge)
                 if b<z+.10 and T>z:door_trim_cuts.append(g)
@@ -599,6 +612,7 @@ def build_multilevel(recipe,out,homemaker):
     report["wall_sections"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("wall_section_result",[])]
     report["joined_guards"]=[q for l in levels for q in l.get("joined_guard_result",[])]
     report["welded_glazing"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("welded_glazing_result",[])]
+    report["door_hardware"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("hardware_result",[])]
     report["architectural_profiles"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("profile_trim_result",[])]
     report["exterior_layers"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("exterior_assembly_result",[])]
     report["exterior_details"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("exterior_detail_result",[])]

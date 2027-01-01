@@ -91,6 +91,23 @@ def welded_glazing(B,identity,a,z,lo,hi,depth,bevel,schedule,recipe,indoor,*,sea
     rows.append(dict(name=a["name"],panels=len(field.interiors),components=1,
                      previous_components=sum(role not in ("pane","spandrel") for role,_ in schedule),
                      bevel_m=bevel,rebate_m=rebate,seat_depth_m=seat_depth,triangles=len(mesh.faces)))
+    if rebate:
+        from agentmesh.assembly_hardware import pane_seal
+        from build import prism
+        seal_count=0
+        for role,rect in schedule:
+            if role not in ("pane","spandrel"):continue
+            if min(rect[2]-rect[0],rect[3]-rect[1])<=.018:continue
+            meshes=[]
+            for region,L,H in pane_seal(rect,seat_depth):
+                gasket=prism(region,L,H)
+                gasket.vertices=[(x+u*s+v*q,y+v*s-u*q,h) for s,h,q in gasket.vertices]
+                if gasket.volume<0:gasket.invert()
+                meshes.append(gasket)
+            B.add(identity(a["name"]+" glazing seal pair"),"IfcBuildingElementProxy",
+                  None,0,0,z,"glazing_seal","GlazingSeal",meshes=meshes)
+            seal_count+=len(meshes)
+        rows[-1]["seals"]=seal_count
     samples=recipe.setdefault("window_grid_samples",[])
     for role,(l,b,R,T) in schedule:
         if role in ("pane","spandrel"):continue

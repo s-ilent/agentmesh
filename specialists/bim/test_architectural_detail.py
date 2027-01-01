@@ -385,6 +385,24 @@ class DetailTest(unittest.TestCase):
         self.assertAlmostEqual(mesh.bounds[0,0],-.124)
         middle=indexed_mesh_section(mesh,1.)
         self.assertFalse(middle.covers(Point(-.105,.5)))
+    def test_assembly_hardware(self):
+        from agentmesh.assembly_hardware import hinge_courses,pane_seal,rail_seal
+        from shapely.geometry import box,Polygon
+        from agentmesh.profiles import extrude
+        from agentmesh.curves import connected_triangle_shell
+        for width in (.04,.055,.075):
+            courses=hinge_courses(width,-max(.055,width),.1375,1.)
+            for i,(_,g,l,h) in enumerate(courses):
+                data=extrude(g,h-l,z_m=(l+h)/2)
+                self.assertTrue(connected_triangle_shell(data["faces"]))
+                self.assertAlmostEqual(g.intersection(box(-width,-.1375,0,.1375)).area,0)
+                for _,other,L,H in courses[:i]:
+                    if min(h,H)>max(l,L):self.assertAlmostEqual(g.intersection(other).area,0)
+        for field,l,h in pane_seal((0,0,.8,1.2),.025):
+            self.assertEqual(len(field.interiors),1)
+            self.assertLess(h-l,.001)
+            self.assertTrue(connected_triangle_shell(extrude(field,h-l)["faces"]))
+        self.assertAlmostEqual(Polygon(rail_seal()).intersection(box(-.009,.006,.009,1)).area,0)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)
