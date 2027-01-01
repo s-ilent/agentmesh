@@ -9,6 +9,8 @@ keeps ordinary development checks cheap and runs the full Blender suite on reque
 | Host, Blender and full bakes | Manual dispatch | Default host/Blender/bridge suite, six full bakes, CAD generation, displaced-donor negative control and surface-mask regression |
 | Live core source acquisition | Provisioning/config changes, or manual dispatch | Fetch the core source snapshots by their pins, provision a fresh workspace, inspect required backend paths |
 
+The BIM courtyard review matrix is manual-dispatch only, including all Blender construction, geometry audits, renders and artifact generation. It must not be triggered by ordinary pushes or pull requests.
+
 Documentation-only changes do not run core qualification. Manual full qualification is independent of routine host checks. The canonical standalone source ZIP continues to be produced for every main commit.
 
 The full qualification job does not depend on successful source acquisition.
@@ -42,8 +44,11 @@ Independent specialist workflows remain narrowly path-filtered or manual-only.
 Workflows consuming previously generated specialist artifacts are manual-only
 and require an explicit producer run ID. Choose a successful producer with
 unexpired artifacts, and check its source commit, before dispatching.
-These workflows provide useful reproducible build tools on a clean runner;
-they are not mandatory checks on every commit.
+These workflows provide optional reproducible build tools on a clean runner;
+they are not mandatory checks on every commit. Run relevant host checks and
+actual Blender builds locally before committing; do not dispatch Actions to
+replace local validation. Use the full render/bake matrices only when the owner
+explicitly requests an on-demand run.
 
 See [the independent review](REVIEW_AUDIT.md) for historical qualification evidence.
 
