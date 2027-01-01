@@ -67,7 +67,7 @@ def receive(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden):
     data=door_pull_profile(-face,length-.025,lo+.87,lo+1.06)
     mesh=tm.Trimesh(transform_vertices([(s,-q,h) for q,s,h in data["vertices"]]),data["faces"],process=False)
     if mesh.volume<0:mesh.invert()
-    add_mesh("door pull",mesh,"CabinetHardware")
+    add_mesh("door pull",mesh,"CabinetHardware","profile_frame")
     # Stops are seated on the clear jamb faces and underside of the head.
     for i,g in enumerate(plan["stops"]):
         add(f"frame stop {i+1}",g,lo+.004,hi-.012,"Frame")

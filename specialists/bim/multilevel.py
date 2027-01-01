@@ -606,8 +606,10 @@ def build_multilevel(recipe,out,homemaker):
             "atria":atrium_relationships}
     # The intersection audit is part of a normal multi-level build, not an
     # optional CI-only diagnostic. Persist the evidence even on failure.
-    from audit_assembly import audit, facade_attachment, assembly_contacts
+    from audit_assembly import audit, facade_attachment, assembly_contacts,audit_door_motion
     intersections=audit(records)
+    motion_audit=audit_door_motion(records)
+    report["door_motion_audit"]=motion_audit
     attachment=facade_attachment(records)
     report["facade_attachment"]=attachment
     support=assembly_contacts(records,[c for l in levels for c in l.get("assembly_contacts",[])])
@@ -629,7 +631,7 @@ def build_multilevel(recipe,out,homemaker):
     (out/"intersections.json").write_text(json.dumps(intersections,indent=2))
     report["intersection_audit"]=intersections["counts"]
     report["intersection_scope"]=intersections["scope"]
-    if intersections["counts"].get("unexpected",0) or attachment["unsupported"] or support["failed"] or network_audit["failed"]:
+    if intersections["counts"].get("unexpected",0) or attachment["unsupported"] or support["failed"] or network_audit["failed"] or motion_audit["failed"]:
         report["status"]="failed"
     (out/"validation.json").write_text(json.dumps(report,indent=2))
     print(json.dumps(report,indent=2))

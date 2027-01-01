@@ -82,7 +82,7 @@ def assembly_contacts(records,contacts):
             failed.append(dict(upper=upper["name"],z=z,missing_area_m2=gap,datum_contact=touching))
     return dict(checked=len(contacts),failed=failed)
 
-def audit(records):
+def audit(records,*,moving_guids=None):
     active=[]
     counts=Counter()
     overlaps=[]
@@ -99,6 +99,7 @@ def audit(records):
     for i,(a,m,b) in enumerate(active):
         for c,n,d in active[i+1:]:
             if d[0,0]>=b[1,0]-2e-7:break
+            if moving_guids is not None and a["guid"] not in moving_guids and c["guid"] not in moving_guids:continue
             lo=np.maximum(b[0],d[0]);hi=np.minimum(b[1],d[1])
             if np.any(hi-lo<=2e-7):continue
             # Geometry produced by prism has horizontal breakpoints only.
@@ -163,3 +164,38 @@ if __name__=="__main__":
     print(json.dumps({"intersection_audit":result["counts"],"unexpected_examples":[p for p in result["overlaps"] if not p["intentional"]][:15]},indent=2))
     if args.strict and result["counts"].get("unexpected",0):
         raise SystemExit("Unexpected assembly intersections")
+
+
+def audit_door_motion(records):
+    """Test the actual IFC-derived moving solids at intermediate poses.
+
+    Static/static pairs are already tested by the normal assembly audit.
+    Broadphase includes the whole building, not just the nominal jamb.
+    Each door moves independently; other doors retain the authored pose.
+    """
+    groups={}
+    for row in records:
+        meta=row.get("door_motion")
+        if meta:groups.setdefault(meta["id"],[]).append(row)
+    if not groups:return dict(doors=0,poses=0,tested_sections=0,failed=[])
+    bounds={r["guid"]:np.array([np.min(r["vertices"],axis=0),np.max(r["vertices"],axis=0)]) for r in records}
+    checked=0;poses=0;failed=[]
+    for name,rows in groups.items():
+        meta=rows[0]["door_motion"];moving={r["guid"] for r in rows}
+        for f in (.25,.5,.75,1.):
+            transform=tm.transformations.rotation_matrix(meta["close_delta_rad"]*f,[0,0,1],point=meta["pivot"])
+            posed=[];extent=[]
+            for row in rows:
+                if row["door_motion"]!=meta:raise ValueError("Inconsistent door motion metadata")
+                mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
+                mesh.apply_transform(transform)
+                posed.append(dict(row,vertices=mesh.vertices.tolist()))
+                extent.append(mesh.bounds)
+            low=np.min([q[0] for q in extent],axis=0);high=np.max([q[1] for q in extent],axis=0)
+            near=[row for row in records if row["guid"] not in moving and
+                  np.all(bounds[row["guid"]][0]<high+1e-7) and np.all(bounds[row["guid"]][1]>low-1e-7)]
+            result=audit([*near,*posed],moving_guids=moving)
+            checked+=result["counts"].get("tested_sections",0);poses+=1
+            if result["counts"].get("unexpected",0):
+                failed.append(dict(door=name,closed_fraction=f,overlaps=result["overlaps"]))
+    return dict(doors=len(groups),poses=poses,tested_sections=checked,failed=failed)
