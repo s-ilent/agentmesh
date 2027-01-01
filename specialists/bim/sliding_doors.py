@@ -2,10 +2,9 @@
 import math
 import numpy as np
 from shapely.geometry import box,Point,Polygon
-from shapely.affinity import affine_transform,translate
+from shapely.affinity import affine_transform
 from shapely import orient_polygons
 from agentmesh.assembly_hardware import sliding_door_plan
-from agentmesh.curves import junction_sweep
 from build import prism,union
 
 def receive(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,leaves):
@@ -13,6 +12,7 @@ def receive(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,leaves):
     u,v=(X-x)/span,(Y-y)/span
     lo=z+a.get("sill",0);hi=z+a["head"];t=a["wall_thickness"]
     if hi+.105>z+recipe["clear_height"]-.06:raise ValueError(a["name"]+": no headroom for sliding track")
+    backing=wall.difference(union(g for _,g,l,h in cuts if z+l<hi+.095 and z+h>hi+.065))
     choice=None
     for side in (1,-1):
         matrix=[u,-v*side,v,u*side,x,y]
@@ -28,13 +28,17 @@ def receive(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,leaves):
             if sweep.intersection(forbidden).area>1e-7 or sweep.intersection(wall).area>1e-7:continue
             # Mounting plates must seat against the wall ABOVE the rough
             # opening, not against the glass in the neighboring apertures.
-            supports=[]
-            for station in np.linspace(L+.06,H-.06,max(2,math.ceil((H-L)/1.0)+1)):
-                g=affine_transform(box(station-.025,t/2-.00002,station+.025,mid-.033),matrix)
-                if g.intersection(wall).area<1e-7:
-                    continue
-                supports.append((float(station),g))
-            if len(supports)<2 or max(b[0]-a0[0] for a0,b in zip(supports,supports[1:]))>1.6:continue
+            candidates=[]
+            for station in np.linspace(L+.06,H-.06,max(2,math.ceil((H-L)/.05)+1)):
+                contact=affine_transform(box(station-.025,t/2-.001,station+.025,t/2-.00002),matrix)
+                if backing.buffer(1e-7).covers(contact):candidates.append(float(station))
+            if not candidates or candidates[0]-L>1.1 or H-candidates[-1]>1.1:continue
+            supports=[candidates[0]]
+            while supports[-1]<candidates[-1]-.10:
+                nxt=max(s for s in candidates if s<=supports[-1]+1.25)
+                if nxt-supports[-1]<.10:break
+                supports.append(nxt)
+            if len(supports)<2 or H-supports[-1]>1.1:continue
             choice=(p,side,matrix,owner,sweep,supports);break
         if choice:break
     if choice is None:raise ValueError(a["name"]+": no unobstructed sliding door run")
@@ -60,7 +64,7 @@ def receive(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,leaves):
     mesh=prism(orient_polygons(section),L,H)
     mesh.vertices=[xyz(s,q,h) for q,h,s in mesh.vertices]
     add_mesh("sliding track",mesh,"Frame")
-    for i,(station,g) in enumerate(supports):
+    for i,station in enumerate(supports):
         solid(f"track bracket {i+1}",box(station-.025,t/2,station+.025,mid-.033),
               hi+.065,hi+.095,"CabinetHardware")
     ids=[]
@@ -86,9 +90,9 @@ def receive(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,leaves):
               lo+.874,lo+1.076,"CabinetHardware",meta)
         for j,station in enumerate((A+.13,C-.13)):
             solid(label+f"hanger {j+1}",box(station-.009,mid-.006,station+.009,mid+.006),
-                  hi-.008,hi+.063,"CabinetHardware",meta)
+                  hi-.008,hi+.045,"CabinetHardware",meta)
             solid(label+f"carriage {j+1}",box(station-.026,mid-.020,station+.026,mid+.020),
-                  hi+.063,hi+.088,"CabinetHardware",meta)
+                  hi+.045,hi+.088,"CabinetHardware",meta)
     a["resolved_leaf"]=dict(room=owner,operable=True,mechanism="sliding",leaves=leaves)
     recipe.setdefault("hardware_result",[]).append(dict(name=a["name"],mechanism="sliding",leaves=leaves,
                travel_m=[abs(q["travel"]) for q in p["leaves"]],track_length_m=H-L,group=group))
