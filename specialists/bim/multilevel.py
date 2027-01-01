@@ -166,8 +166,13 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             for station in (-w/2,length+w/2):
                 for side in (-1,1):
                     reach=(local_t+.035)/2
-                    pos=[x+u*station-v*side*(reach+.06),y+v*station+u*side*(reach+.06),lo+(hi-lo)*.6]
-                    samples.append(dict(name=a["name"],origin=pos,direction=[v*side,-u*side,0],distance=.08,
+                    # A sliding leaf parks in front of the jamb. Probe
+                    # from within its actual 25 mm frame clearance, not
+                    # through the parked leaf. The assembly audit still
+                    # checks every door/frame intersection independently.
+                    approach=.008 if a["name"] in sliding else .06
+                    pos=[x+u*station-v*side*(reach+approach),y+v*station+u*side*(reach+approach),lo+(hi-lo)*.6]
+                    samples.append(dict(name=a["name"],origin=pos,direction=[v*side,-u*side,0],distance=approach+.02,
                         target=[x+u*station-v*side*reach,y+v*station+u*side*reach,pos[2]]))
             if a["name"] in operable or a["name"] in sliding:
                 from operable_doors import receive as receive_operable
