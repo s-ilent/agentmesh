@@ -61,7 +61,7 @@ def operable_door_plan(span,head,frame_width,wall_thickness):
     pivot=(-.008,face+.010);gap=.004
     leaf=box(gap,back,span-gap,face)
     pull=box(span-.033,face,span-.017,face+.024)
-    latch=box(span-gap,back+.008,span-.002,face-.008)
+    latch=box(span-gap,back+.008,span-.0035,face-.008)
     stop_depth=.012;stop_width=.012
     stops=[box(0,back-stop_depth,stop_width,back),
            box(span-stop_width,back-stop_depth,span,back)]

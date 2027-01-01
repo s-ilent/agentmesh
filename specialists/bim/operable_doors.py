@@ -3,6 +3,7 @@ import math
 import numpy as np
 import trimesh as tm
 from shapely.geometry import box,Point
+from shapely import orient_polygons
 from shapely.affinity import affine_transform,rotate
 from agentmesh.assembly_hardware import operable_door_plan
 from agentmesh.architectural_detail import door_pull_profile
@@ -53,7 +54,7 @@ def receive(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden):
     gap=plan["gap"];back=plan["back"]
     outer=box(gap,lo+.008,length-gap,hi-.004)
     inner=box(gap+.05,lo+.128,length-gap-.05,hi-.064)
-    mesh=prism(outer.difference(inner),back,face)
+    mesh=prism(orient_polygons(outer.difference(inner)),back,face)
     mesh.vertices=transform_vertices([(s,q,h) for s,h,q in mesh.vertices])
     if mesh.volume<0:mesh.invert()
     add_mesh("open leaf frame",mesh,"Frame","door_leaf_frame")
