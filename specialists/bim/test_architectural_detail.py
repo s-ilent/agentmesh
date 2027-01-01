@@ -403,6 +403,21 @@ class DetailTest(unittest.TestCase):
             self.assertLess(h-l,.001)
             self.assertTrue(connected_triangle_shell(extrude(field,h-l)["faces"]))
         self.assertAlmostEqual(Polygon(rail_seal()).intersection(box(-.009,.006,.009,1)).area,0)
+    def test_operable_door_plan(self):
+        from agentmesh.assembly_hardware import operable_door_plan
+        from shapely.affinity import rotate
+        from shapely.geometry import box
+        for length in (.9,1.4,2.):
+            for wall in (.125,.24):
+                p=operable_door_plan(length,2.35,.055,wall)
+                self.assertAlmostEqual(p["leaf"].bounds[2]-p["leaf"].bounds[0],length-.008)
+                self.assertEqual(p["poses_checked"],91)
+                self.assertLess(p["fixed"].intersection(p["pin"]).area,1e-10)
+                self.assertLess(p["moving"].intersection(p["pin"]).area,1e-10)
+                for angle in (0,45,90):
+                    leaf=rotate(p["leaf"],angle,origin=p["pivot"])
+                    self.assertTrue(p["sweep"].covers(leaf))
+                    self.assertAlmostEqual(leaf.area,p["leaf"].area)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

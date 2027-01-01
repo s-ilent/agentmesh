@@ -244,6 +244,12 @@ for l in levels:
     if l.get("door_detail_review"):
         view=l["door_detail_review"]
         render("door-seated-frame-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
+    for view in l.get("operable_door_reviews",[]):
+        pivot=next(o for o in scene.objects if o.type=="EMPTY" and o.get("bim_door_id")==view["id"])
+        render("operable-door-open-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
+        pivot.rotation_euler.z=pivot["close_delta_rad"];bpy.context.view_layer.update()
+        render("operable-door-closed-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
+        pivot.rotation_euler.z=0.;bpy.context.view_layer.update()
     for view in l.get("rail_reviews",[]):
         render(view["name"],view["eye"],view["target"],view["lens"])
 for l in levels:

@@ -133,6 +133,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     from wall_geometry import clear_room
     from profile_trim import settings as profile_settings,welded_glazing,wall_trim
     profile_config=profile_settings(recipe.get("architectural_profiles"))
+    operable=set(recipe.get("operable_doors",[]))
+    if not operable<={a["name"] for a in recipe["apertures"] if a["assembly"]=="door"}:
+        raise ValueError("operable_doors must name actual door apertures")
     for a in recipe["apertures"]:
         local_t=a.get("wall_thickness",t)
         (x,y),(X,Y)=a["segment"]; length=math.hypot(X-x,Y-y)
@@ -163,6 +166,13 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                     pos=[x+u*station-v*side*(reach+.06),y+v*station+u*side*(reach+.06),lo+(hi-lo)*.6]
                     samples.append(dict(name=a["name"],origin=pos,direction=[v*side,-u*side,0],distance=.08,
                         target=[x+u*station-v*side*reach,y+v*station+u*side*reach,pos[2]]))
+            if a["name"] in operable:
+                from operable_doors import receive as receive_operable
+                forbidden=union([guard_keepout,floor_keepout,*leaf_keepouts,
+                                 *(g for key,g,l,h in cuts if key!=a["name"] and l==0)])
+                keepout=receive_operable(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden)
+                leaf_keepouts.append(keepout);door_trim_cuts.append(keepout)
+                continue
             # Fixed open leaves are resolved against available room-side
             # space. Prefer the original hinge and owner, then flip side or
             # hinge if the generated leaf/handle would hit a void or guard.

@@ -81,6 +81,32 @@ for record in records:
             if axis.z<0:axis=-axis
         for i in face.loop_indices:
             co=mesh.vertices[mesh.loops[i].vertex_index].co;uv.data[i].uv=(co.dot(tangent),co.dot(axis))
+# Preserve evaluated world geometry at the initial pose. One reusable
+# parent per door controls all moving meshes, including hinge knuckles.
+import math,hashlib
+from mathutils import Vector,Matrix
+controllers={}
+for record in records:
+    motion=record.get("door_motion")
+    if not motion:continue
+    key=motion["id"]
+    if key not in controllers:
+        name="Door pivot "+hashlib.sha1(key.encode()).hexdigest()[:12]
+        pivot=bpy.data.objects.new(name,None);scene.collection.objects.link(pivot)
+        pivot.empty_display_type="PLAIN_AXES";pivot.empty_display_size=.12
+        pivot.location=motion["pivot"];pivot.rotation_mode="XYZ"
+        pivot["bim_door_id"]=key;pivot["close_delta_rad"]=motion["close_delta_rad"]
+        pivot.lock_location=(True,True,True);pivot.lock_rotation=(True,True,False)
+        pivot.lock_scale=(True,True,True)
+        constraint=pivot.constraints.new("LIMIT_ROTATION")
+        constraint.owner_space="LOCAL";constraint.use_limit_x=True;constraint.use_limit_y=True
+        constraint.use_limit_z=True;constraint.min_z=min(0.,motion["close_delta_rad"])
+        constraint.max_z=max(0.,motion["close_delta_rad"]);constraint.use_transform_limit=True
+        controllers[key]=pivot
+        bpy.context.view_layer.update()
+    pivot=controllers[key];obj=bpy.data.objects[record["name"]]
+    obj.parent=pivot;obj.matrix_parent_inverse=pivot.matrix_world.inverted()
+    obj["bim_door_id"]=key
 path=out/"building.blend"
 bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
 bpy.ops.wm.open_mainfile(filepath=str(path))
@@ -120,7 +146,27 @@ for record in records:
                     raise ValueError("Joined profile UV changed on native reopen "+obj.name)
                 verified+=1
         if verified!=obj.get("bim_profile_uv_count"):raise ValueError("Incomplete native profile UV verification")
+# Verify the actual reopened hierarchy and motion at three poses; restore
+# the validated open pose before leaving the native scene.
+motion_checks=0
+for pivot in [o for o in bpy.context.scene.objects if o.type=="EMPTY" and "bim_door_id" in o]:
+    key=pivot["bim_door_id"];members=[r for r in records if r.get("door_motion",{}).get("id")==key]
+    for f in (0.,.5,1.):
+        angle=pivot["close_delta_rad"]*f
+        pivot.rotation_euler.z=angle;bpy.context.view_layer.update()
+        R=Matrix.Rotation(angle,3,"Z");center=pivot.location.copy()
+        for row in members:
+            obj=bpy.data.objects[row["name"]]
+            if obj.parent!=pivot:raise ValueError("Missing door pivot parent")
+            for vertex,source in zip(obj.data.vertices,row["vertices"]):
+                expected=center+R@(Vector(source)-center)
+                if (obj.matrix_world@vertex.co-expected).length>8e-6:
+                    raise ValueError("Door pivot transform changed on native reopen")
+                motion_checks+=1
+    pivot.rotation_euler.z=0.
+bpy.context.view_layer.update()
 report=json.loads((out/"validation.json").read_text());report["native_reopen"]="passed"
+report["native_door_motion_vertex_checks"]=motion_checks
 report["native_material_roles"]=sorted(materials)
 for role in materials:
     mat=bpy.data.materials[role]
