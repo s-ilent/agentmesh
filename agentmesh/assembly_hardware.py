@@ -87,3 +87,33 @@ def operable_door_plan(span,head,frame_width,wall_thickness):
                 latch=latch,strike=strike,stops=stops,fixed=fixed,moving=moving,
                 pin=pin,sweep=sweep,open_footprint=poses[-1],
                 poses_checked=len(poses),span=span,head=head)
+
+
+def sliding_door_plan(span,head,wall_thickness,*,leaves=1,direction=1):
+    """Surface-mounted sliding leaves, full travel, and one shared top track."""
+    from shapely.affinity import translate
+    if not all(math.isfinite(v) for v in (span,head,wall_thickness)) or not (
+        .80<=span<=3.6 and 1.95<=head<=2.8 and .085<=wall_thickness<=.60 and
+        leaves in (1,2) and direction in (-1,1)):
+        raise ValueError("Unsupported sliding door dimensions")
+    face=(wall_thickness+.035)/2
+    back=face+.025;front=back+.040
+    # A clear 4 mm jamb gap and 4 mm center meeting gap.
+    intervals=[(.004,span-.004)] if leaves==1 else [(.004,span/2-.002),(span/2+.002,span-.004)]
+    result=[]
+    for i,(x,X) in enumerate(intervals):
+        sign=direction if leaves==1 else (-1 if i==0 else 1)
+        travel=(-X-.012 if sign<0 else span-x+.012)
+        closed=box(x,back,X,front+.024)
+        opened=translate(closed,xoff=travel)
+        swept=box(min(x,x+travel),back,max(X,X+travel),front+.024)
+        result.append(dict(closed=(x,X),travel=travel,sweep=swept,opened=opened))
+    low=min(v["sweep"].bounds[0] for v in result)-.045
+    high=max(v["sweep"].bounds[2] for v in result)+.045
+    if leaves==2 and result[0]["sweep"].intersection(result[1]["sweep"]).area>1e-9:
+        raise ValueError("Bi-parting leaf envelopes cross")
+    # Track lies above the doorway, with a real downward-facing slot.
+    # The leaf and carriage share this same lateral center.
+    mid=(back+front)/2
+    return dict(leaves=result,span=span,head=head,back=back,front=front,face=face,mid=mid,
+                track=(low,high),track_depth=.066,sweep=union_all([v["sweep"] for v in result]))

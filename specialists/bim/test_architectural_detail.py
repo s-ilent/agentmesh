@@ -418,6 +418,21 @@ class DetailTest(unittest.TestCase):
                     leaf=rotate(p["leaf"],angle,origin=p["pivot"])
                     self.assertTrue(p["sweep"].covers(leaf))
                     self.assertAlmostEqual(leaf.area,p["leaf"].area)
+    def test_sliding_door_plan(self):
+        from agentmesh.assembly_hardware import sliding_door_plan
+        from shapely.geometry import box
+        from shapely.affinity import translate
+        for leaves in (1,2):
+            for direction in (-1,1):
+                p=sliding_door_plan(2.,2.4,.24,leaves=leaves,direction=direction)
+                self.assertEqual(len(p["leaves"]),leaves)
+                for row in p["leaves"]:
+                    self.assertEqual(row["opened"].intersection(box(0,0,2,1)).area,0)
+                    x,X=row["closed"]
+                    for f in (0,.25,.5,.75,1):
+                        g=translate(box(x,p["back"],X,p["front"]+.024),xoff=row["travel"]*f)
+                        self.assertTrue(row["sweep"].buffer(1e-9).covers(g))
+                if leaves==2:self.assertAlmostEqual(p["leaves"][0]["sweep"].intersection(p["leaves"][1]["sweep"]).area,0)
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

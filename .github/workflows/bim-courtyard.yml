@@ -105,6 +105,7 @@ jobs:
             review-output/material_profiles.json
             review-output/intersections.json
             review-output/meshes.json
+            review-output/door_motion.json
             review-output/topology.json
             review-output/resolved_recipe.json
             review-output/*.jpg

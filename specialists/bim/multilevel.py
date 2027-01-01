@@ -134,8 +134,11 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     from profile_trim import settings as profile_settings,welded_glazing,wall_trim
     profile_config=profile_settings(recipe.get("architectural_profiles"))
     operable=set(recipe.get("operable_doors",[]))
-    if not operable<={a["name"] for a in recipe["apertures"] if a["assembly"]=="door"}:
-        raise ValueError("operable_doors must name actual door apertures")
+    sliding=recipe.get("sliding_doors",{})
+    if not isinstance(sliding,dict) or any(n not in (1,2) for n in sliding.values()) or operable&set(sliding):
+        raise ValueError("sliding_doors maps distinct aperture names to one or two leaves")
+    if not (operable|set(sliding))<={a["name"] for a in recipe["apertures"] if a["assembly"]=="door"}:
+        raise ValueError("Door mechanisms must name actual door apertures")
     for a in recipe["apertures"]:
         local_t=a.get("wall_thickness",t)
         (x,y),(X,Y)=a["segment"]; length=math.hypot(X-x,Y-y)
@@ -166,11 +169,15 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                     pos=[x+u*station-v*side*(reach+.06),y+v*station+u*side*(reach+.06),lo+(hi-lo)*.6]
                     samples.append(dict(name=a["name"],origin=pos,direction=[v*side,-u*side,0],distance=.08,
                         target=[x+u*station-v*side*reach,y+v*station+u*side*reach,pos[2]]))
-            if a["name"] in operable:
+            if a["name"] in operable or a["name"] in sliding:
                 from operable_doors import receive as receive_operable
                 forbidden=union([guard_keepout,floor_keepout,*leaf_keepouts,
                                  *(g for key,g,l,h in cuts if key!=a["name"] and l==0)])
-                keepout=receive_operable(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden)
+                if a["name"] in sliding:
+                    from sliding_doors import receive as receive_sliding
+                    keepout=receive_sliding(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,sliding[a["name"]])
+                else:
+                    keepout=receive_operable(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden)
                 leaf_keepouts.append(keepout);door_trim_cuts.append(keepout)
                 continue
             # Fixed open leaves are resolved against available room-side
@@ -599,6 +606,16 @@ def build_multilevel(recipe,out,homemaker):
     from agentmesh.architectural_finish import resolve_profiles
     (out/"material_profiles.json").write_text(json.dumps(resolve_profiles(recipe.get("material_profiles",{})),indent=2))
     (out/"meshes.json").write_text(json.dumps(records))
+    # Portable, engine-independent motion metadata. Coordinates are the
+    # building's metre-scale Z-up basis; export adapters convert axes.
+    mechanisms={}
+    for row in records:
+        meta=row.get("door_motion")
+        if not meta:continue
+        key=meta["id"]
+        node=mechanisms.setdefault(key,dict(meta,kind=meta.get("kind","rotate"),members=[]))
+        node["members"].append(dict(name=row["name"],guid=row["guid"]))
+    (out/"door_motion.json").write_text(json.dumps(dict(schema=1,units="m",up="Z",initial_pose="open",controllers=list(mechanisms.values())),indent=2))
     (out/"topology.json").write_text(json.dumps({"levels":topologies,"vertical_relationships":relationships,"atria":atrium_relationships},indent=2))
     (out/"resolved_recipe.json").write_text(json.dumps(levels,indent=2))
     report={"status":"passed","levels":reports,"vertical_relationships":relationships,

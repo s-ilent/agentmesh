@@ -168,7 +168,10 @@
       ],
       "operable_doors": [
         "South gallery-East hall-003"
-      ]
+      ],
+      "sliding_doors": {
+        "Main entrance": 2
+      }
     },
     {
       "elevation": 3.55,

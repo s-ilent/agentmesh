@@ -176,19 +176,22 @@ def audit_door_motion(records):
     groups={}
     for row in records:
         meta=row.get("door_motion")
-        if meta:groups.setdefault(meta["id"],[]).append(row)
+        if meta:groups.setdefault(meta.get("group",meta["id"]),[]).append(row)
     if not groups:return dict(doors=0,poses=0,tested_sections=0,failed=[])
     bounds={r["guid"]:np.array([np.min(r["vertices"],axis=0),np.max(r["vertices"],axis=0)]) for r in records}
     checked=0;poses=0;failed=[]
     for name,rows in groups.items():
-        meta=rows[0]["door_motion"];moving={r["guid"] for r in rows}
+        moving={r["guid"] for r in rows}
         for f in (.25,.5,.75,1.):
-            transform=tm.transformations.rotation_matrix(meta["close_delta_rad"]*f,[0,0,1],point=meta["pivot"])
             posed=[];extent=[]
             for row in rows:
-                if row["door_motion"]!=meta:raise ValueError("Inconsistent door motion metadata")
+                meta=row["door_motion"]
                 mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
-                mesh.apply_transform(transform)
+                if meta.get("kind")=="translate":
+                    mesh.apply_translation(np.asarray(meta["close_delta_m"])*f)
+                else:
+                    transform=tm.transformations.rotation_matrix(meta["close_delta_rad"]*f,[0,0,1],point=meta["pivot"])
+                    mesh.apply_transform(transform)
                 posed.append(dict(row,vertices=mesh.vertices.tolist()))
                 extent.append(mesh.bounds)
             low=np.min([q[0] for q in extent],axis=0);high=np.max([q[1] for q in extent],axis=0)

@@ -95,18 +95,32 @@ for record in records:
         pivot=bpy.data.objects.new(name,None);scene.collection.objects.link(pivot)
         pivot.empty_display_type="PLAIN_AXES";pivot.empty_display_size=.12
         pivot.location=motion["pivot"];pivot.rotation_mode="XYZ"
-        pivot["bim_door_id"]=key;pivot["close_delta_rad"]=motion["close_delta_rad"]
-        pivot.lock_location=(True,True,True);pivot.lock_rotation=(True,True,False)
+        pivot["bim_door_id"]=key;pivot["bim_motion_kind"]=motion.get("kind","rotate")
+        pivot["bim_open_position"]=motion["pivot"]
+        pivot["bim_motion_group"]=motion.get("group",key)
         pivot.lock_scale=(True,True,True)
-        constraint=pivot.constraints.new("LIMIT_ROTATION")
-        constraint.owner_space="LOCAL";constraint.use_limit_x=True;constraint.use_limit_y=True
-        constraint.use_limit_z=True;constraint.min_z=min(0.,motion["close_delta_rad"])
-        constraint.max_z=max(0.,motion["close_delta_rad"]);constraint.use_transform_limit=True
+        if motion.get("kind")=="translate":
+            pivot["close_delta_m"]=motion["close_delta_m"]
+            pivot.lock_rotation=(True,True,True)
+            pivot.lock_location=tuple(abs(v)<1e-9 for v in motion["close_delta_m"])
+        else:
+            pivot["close_delta_rad"]=motion["close_delta_rad"]
+            pivot.lock_location=(True,True,True);pivot.lock_rotation=(True,True,False)
+            constraint=pivot.constraints.new("LIMIT_ROTATION")
+            constraint.owner_space="LOCAL";constraint.use_limit_x=True;constraint.use_limit_y=True
+            constraint.use_limit_z=True;constraint.min_z=min(0.,motion["close_delta_rad"])
+            constraint.max_z=max(0.,motion["close_delta_rad"]);constraint.use_transform_limit=True
         controllers[key]=pivot
         bpy.context.view_layer.update()
     pivot=controllers[key];obj=bpy.data.objects[record["name"]]
-    obj.parent=pivot;obj.matrix_parent_inverse=pivot.matrix_world.inverted()
+    # Store moving mesh vertices relative to the true pivot, not world
+    # coordinates with an inverse-parent compensation. FBX/glTF export
+    # then has a useful local origin for interaction in other engines.
+    obj.data.transform(Matrix.Translation(-Vector(motion["pivot"])))
+    obj.parent=pivot;obj.matrix_parent_inverse=Matrix.Identity(4)
+    obj.location=(0,0,0)
     obj["bim_door_id"]=key
+bpy.context.view_layer.update()
 path=out/"building.blend"
 bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
 bpy.ops.wm.open_mainfile(filepath=str(path))
@@ -114,7 +128,7 @@ for record in records:
     obj=bpy.data.objects[record["name"]]
     if obj["bim_guid"]!=record["guid"] or len(obj.data.vertices)!=len(record["vertices"]) or len(obj.data.polygons)!=len(record["faces"]):
         raise ValueError("Native scene differs from validated IFC: "+obj.name)
-    if any(max(abs(a-b) for a,b in zip(v.co,src))>2e-6 for v,src in zip(obj.data.vertices,record["vertices"])):
+    if any(max(abs(a-b) for a,b in zip(obj.matrix_world@v.co,src))>4e-6 for v,src in zip(obj.data.vertices,record["vertices"])):
         raise ValueError("Native scene coordinates changed: "+obj.name)
     if any(list(p.vertices)!=src for p,src in zip(obj.data.polygons,record["faces"])):
         raise ValueError("Native scene topology changed: "+obj.name)
@@ -126,7 +140,7 @@ for record in records:
         kd=KDTree(len(profile["vertices"]))
         for i,v in enumerate(profile["vertices"]):kd.insert(v,i)
         kd.balance()
-        match=[kd.find(v.co)[1] for v in obj.data.vertices]
+        match=[kd.find(obj.matrix_world@v.co)[1] for v in obj.data.vertices]
         k=profile["ring_size"];n=len(profile["vertices"])//k;verified=0
         for face in obj.data.polygons:
             ids=[match[obj.data.loops[i].vertex_index] for i in face.loop_indices]
@@ -151,19 +165,25 @@ for record in records:
 motion_checks=0
 for pivot in [o for o in bpy.context.scene.objects if o.type=="EMPTY" and "bim_door_id" in o]:
     key=pivot["bim_door_id"];members=[r for r in records if r.get("door_motion",{}).get("id")==key]
+    center=Vector(pivot["bim_open_position"])
     for f in (0.,.5,1.):
-        angle=pivot["close_delta_rad"]*f
-        pivot.rotation_euler.z=angle;bpy.context.view_layer.update()
-        R=Matrix.Rotation(angle,3,"Z");center=pivot.location.copy()
+        if pivot["bim_motion_kind"]=="translate":
+            delta=Vector(pivot["close_delta_m"])*f;angle=0.
+            pivot.location=center+delta
+        else:
+            delta=Vector((0,0,0));angle=pivot["close_delta_rad"]*f
+            pivot.rotation_euler.z=angle
+        bpy.context.view_layer.update()
+        R=Matrix.Rotation(angle,3,"Z")
         for row in members:
             obj=bpy.data.objects[row["name"]]
             if obj.parent!=pivot:raise ValueError("Missing door pivot parent")
             for vertex,source in zip(obj.data.vertices,row["vertices"]):
-                expected=center+R@(Vector(source)-center)
+                expected=center+R@(Vector(source)-center)+delta
                 if (obj.matrix_world@vertex.co-expected).length>8e-6:
                     raise ValueError("Door pivot transform changed on native reopen")
                 motion_checks+=1
-    pivot.rotation_euler.z=0.
+    pivot.rotation_euler.z=0.;pivot.location=center
 bpy.context.view_layer.update()
 report=json.loads((out/"validation.json").read_text());report["native_reopen"]="passed"
 report["native_door_motion_vertex_checks"]=motion_checks
