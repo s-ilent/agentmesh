@@ -448,6 +448,46 @@ class DetailTest(unittest.TestCase):
         self.assertEqual(result["c"]["split"],.4)
         self.assertEqual(result["b"]["kind"],"sliding")
         with self.assertRaises(ValueError):door_mechanisms({"operable_doors":["a"],"door_mechanisms":{"a":{"kind":"hinged"}}})
+    def test_pocket_door_assembly(self):
+        from agentmesh.assembly_hardware import pocket_door_plan,pocket_door_meshes
+        from agentmesh.curves import junction_section_sweep
+        from agentmesh.profiles import indexed_mesh_section
+        from shapely.geometry import box,Polygon
+        from shapely.affinity import translate
+        import itertools
+        import numpy as np
+        import trimesh as tm
+        # A wall section fixture with real voids, not a simulated parking
+        # plane. Exercise the glazed and solid leaf at five actual poses.
+        for span,head,t,glazed in ((1.2,2.35,.18,True),(.9,2.1,.13,False)):
+            p=pocket_door_plan(span,head,t)
+            data=pocket_door_meshes(p,glazed=glazed)
+            h=head+.48;w=p["frame_width"];c=p["slot_half"]
+            r=p["rough_head"];top=p["track_top"];L=p["track_start"];end=p["pocket_end"]
+            solid=box(-t/2,0,t/2,h)
+            header=box(-t/2,r,t/2,h)
+            notched=header.difference(box(-c,r-.01,c,top))
+            pocket=solid.difference(box(-c,.004,c,top))
+            wall=junction_section_sweep([(x,0,0) for x in (-w-.35,-w,L,span+w,end,end+.35)],
+                                         [solid,header,notched,pocket],[{0},{1},{2},{3},{0}])
+            rows=[dict(name="partition wall",moving=False,**{k:wall[k] for k in ("vertices","faces")}),*data["parts"]]
+            meshes=[tm.Trimesh(row["vertices"],row["faces"],process=False) for row in rows]
+            self.assertTrue(all(m.is_watertight and m.is_winding_consistent for m in meshes))
+            zs=sorted(set(round(float(z),7) for m in meshes for z in m.vertices[:,2]))
+            for lo,hi in zip(zs,zs[1:]):
+                if hi-lo<1e-7:continue
+                z=(lo+hi)/2
+                sections=[indexed_mesh_section(m,z) if m.bounds[0,2]<z<m.bounds[1,2] else Polygon() for m in meshes]
+                for f in (0,.25,.5,.75,1):
+                    posed=[translate(g,xoff=-p["travel"]*f) if row["moving"] else g
+                           for g,row in zip(sections,rows)]
+                    for i,j in itertools.combinations(range(len(rows)),2):
+                        self.assertLess(posed[i].intersection(posed[j]).area,1e-7,
+                                        (rows[i]["name"],rows[j]["name"],z,f))
+            self.assertLess(p["opened"].intersection(box(0,-t/2,span,t/2)).area,1e-10)
+            self.assertAlmostEqual(p["closed"].bounds[2]-p["closed"].bounds[0],span-.008)
+        with self.assertRaises(ValueError):pocket_door_plan(1.2,2.35,.10)
+
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

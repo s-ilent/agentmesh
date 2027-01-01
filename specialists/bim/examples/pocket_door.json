@@ -1,0 +1,255 @@
+{
+  "clear_height": 3.25,
+  "wall_thickness": 0.24,
+  "wall_finish": 0.015,
+  "floor_finish": 0.035,
+  "slab_depth": 0.28,
+  "ceiling_finish": 0.02,
+  "roof_depth": 0.3,
+  "material_profiles": {
+    "Cladding": {
+      "color": [
+        0.46,
+        0.51,
+        0.53
+      ],
+      "tile": {
+        "size_m": [
+          1.2,
+          0.6
+        ],
+        "joint_m": 0.004
+      }
+    },
+    "Wall": {
+      "color": [
+        0.76,
+        0.72,
+        0.65
+      ]
+    },
+    "Floor": {
+      "color": [
+        0.56,
+        0.53,
+        0.46
+      ],
+      "tile": {
+        "size_m": [
+          0.6,
+          0.6
+        ]
+      }
+    },
+    "Paving": {
+      "color": [
+        0.31,
+        0.34,
+        0.35
+      ],
+      "tile": {
+        "size_m": [
+          0.6,
+          0.6
+        ]
+      }
+    },
+    "Frame": {
+      "color": [
+        0.085,
+        0.105,
+        0.12
+      ]
+    },
+    "Spandrel": {
+      "color": [
+        0.17,
+        0.27,
+        0.3
+      ]
+    },
+    "FacadeTrim": {
+      "color": [
+        0.13,
+        0.16,
+        0.17
+      ]
+    },
+    "FacadeBand": {
+      "color": [
+        0.27,
+        0.31,
+        0.32
+      ]
+    },
+    "FacadePier": {
+      "color": [
+        0.54,
+        0.56,
+        0.54
+      ]
+    }
+  },
+  "name": "Courtyard wall sections - west office pocket door review",
+  "levels": [
+    {
+      "elevation": 0,
+      "rooms": [
+        {
+          "name": "West office",
+          "vertices": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              4.4,
+              11
+            ],
+            [
+              4.4,
+              5
+            ]
+          ],
+          "exterior_glazing": false
+        },
+        {
+          "name": "West upper",
+          "vertices": [
+            [
+              7,
+              11
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              4.4,
+              5
+            ],
+            [
+              4.4,
+              11
+            ]
+          ],
+          "exterior_glazing": false
+        }
+      ],
+      "partition_interfaces": [
+        {
+          "rooms": [
+            "West office",
+            "West upper"
+          ],
+          "mode": "solid"
+        }
+      ]
+    },
+    {
+      "elevation": 3.55,
+      "rooms": [
+        {
+          "name": "West office",
+          "vertices": [
+            [
+              0,
+              5
+            ],
+            [
+              0,
+              11
+            ],
+            [
+              4.4,
+              11
+            ],
+            [
+              4.4,
+              5
+            ]
+          ],
+          "exterior_glazing": false
+        },
+        {
+          "name": "West upper",
+          "vertices": [
+            [
+              7,
+              11
+            ],
+            [
+              7,
+              5
+            ],
+            [
+              4.4,
+              5
+            ],
+            [
+              4.4,
+              11
+            ]
+          ],
+          "exterior_glazing": false
+        }
+      ],
+      "wall_sections": [
+        {
+          "rooms": [
+            "West office",
+            "West upper"
+          ],
+          "thickness": 0.18,
+          "lining": 0.013,
+          "construction": "stud",
+          "stud_pitch": 0.6,
+          "stud_width": 0.045
+        }
+      ],
+      "partition_interfaces": [
+        {
+          "rooms": [
+            "West office",
+            "West upper"
+          ],
+          "mode": "door",
+          "door_width": 1,
+          "door_head": 2.25,
+          "door_leaf": "solid"
+        }
+      ],
+      "apertures": [
+        {
+          "name": "West office pocket door",
+          "rooms": [
+            "West office",
+            "West upper"
+          ],
+          "segment": [
+            [
+              4.4,
+              7.5
+            ],
+            [
+              4.4,
+              8.5
+            ]
+          ],
+          "head": 2.25,
+          "assembly": "door",
+          "leaf_material": "solid"
+        }
+      ],
+      "door_mechanisms": {
+        "West office pocket door": {
+          "kind": "pocket"
+        }
+      }
+    }
+  ]
+}

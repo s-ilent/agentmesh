@@ -221,6 +221,10 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     if recipe.get("network_sections"):
         from network_geometry import wall_cuts
         cuts.extend(wall_cuts(recipe,indoor,wall,cuts,z,h))
+    if decorate and recipe.get("door_mechanisms"):
+        from pocket_doors import prepare as prepare_pockets
+        from multilevel import facade_dimensions
+        cuts.extend(prepare_pockets(recipe,indoor,wall,cuts,custom_walls,facade_dimensions(recipe)["frame_width"]))
     B=building or Building(recipe["name"],z)
     prior=set(B.products)
     floor_void=Polygon() if floor_void is None else floor_void

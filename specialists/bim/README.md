@@ -669,4 +669,20 @@ Level-local `sliding_doors` maps resolved aperture names to 1 (single) or 2 (bi-
 
 ### Unified mechanism recipes and paired hinges
 
-Level-local `door_mechanisms` maps aperture names to `{kind: hinged | sliding, leaves: 1 | 2}`. For paired hinged doors, `split` optionally changes the relative leaf widths (default 0.5). Both leaves share a group but have distinct hinge origins; the closed meeting edges have a combined 8 mm gap, no artificial center jamb, and the header stop is emitted once. The same 91-angle planar solver checks the two leaves simultaneously; evaluated IFC motion checks and native local-origin transforms use the existing grouped controller contract. Legacy `operable_doors` and `sliding_doors` remain accepted, but duplicate declarations are rejected. The switchback recipe demonstrates all three: a single hinged leaf, paired hinged leaves and bi-parting sliders. The meeting plates are visual hardware; there is no simulated latch bolt or automatic sequencing. Pocket and folding mechanisms are not yet implemented.
+Level-local `door_mechanisms` maps aperture names to `{kind: hinged | sliding, leaves: 1 | 2}`. For paired hinged doors, `split` optionally changes the relative leaf widths (default 0.5). Both leaves share a group but have distinct hinge origins; the closed meeting edges have a combined 8 mm gap, no artificial center jamb, and the header stop is emitted once. The same 91-angle planar solver checks the two leaves simultaneously; evaluated IFC motion checks and native local-origin transforms use the existing grouped controller contract. Legacy `operable_doors` and `sliding_doors` remain accepted, but duplicate declarations are rejected. The switchback recipe demonstrates all three: a single hinged leaf, paired hinged leaves and bi-parting sliders. The meeting plates are visual hardware; there is no simulated latch bolt or automatic sequencing. Folding mechanisms are not yet implemented.
+
+### Pocket door construction primitives (host geometry)
+
+`agentmesh.assembly_hardware.pocket_door_plan` returns a centered leaf,
+parking run, and disjoint wall-core cut volumes for the parking cavity and
+track recess. `pocket_door_meshes` produces the welded split-jamb frame,
+slotted overhead rail, mounting pads, solid or glazed leaf with recessed
+pulls, carriages, guides and a translation controller in the open pose.
+The local basis is metres, X toward the pocket, Y across the partition,
+Z up. The BIM receiver resolves and cuts the actual non-load-bearing wall,
+checking neighboring apertures, studs, services and fitouts. This is a visual
+architectural assembly, not a certified door system.
+
+### Pocket door receiver
+
+`door_mechanisms` accepts `{"kind":"pocket"}` for a single floor-level door on an explicitly declared stud wall section. The receiver checks the full straight parking run against the resolved lightweight wall footprint, reserves the hidden cavity and head recess before emitting wall layers, and generates the split-jamb frame and moving leaf. Pocket doors require at least 130 mm wall thickness, enough uninterrupted wall beside the opening, and head backing. The fixed geometry and moving parts remain independent; the existing translation controller represents the entire travel. The focused `examples/pocket_door.json` fixture retains the west-office aperture and stud-wall dimensions from the courtyard wall-sections example, without the unrelated stairs, roofs or fitouts.

@@ -149,10 +149,11 @@ def door_mechanisms(recipe):
     def add(name,kind,leaves,split=.5):
         if not isinstance(name,str) or not name or name in result:
             raise ValueError("Duplicate or invalid door mechanism aperture")
-        if kind not in ("hinged","sliding") or type(leaves) is not int or leaves not in (1,2):
+        if kind not in ("hinged","sliding","pocket") or type(leaves) is not int or leaves not in (1,2):
             raise ValueError("Unsupported door mechanism or leaf count")
         if isinstance(split,bool) or not isinstance(split,(float,int)) or not math.isfinite(split) or not .25<=split<=.75:
             raise ValueError("Invalid door width split")
+        if kind=="pocket" and leaves!=1:raise ValueError("Pocket door supports one leaf")
         if (kind!="hinged" or leaves!=2) and split!=.5:
             raise ValueError("Width split only supported for paired hinges")
         result[name]=dict(kind=kind,leaves=leaves,split=split)
@@ -168,3 +169,110 @@ def door_mechanisms(recipe):
             raise ValueError("Door mechanism requires kind, optional leaves and split")
         add(name,spec["kind"],spec.get("leaves",1),spec.get("split",.5))
     return result
+
+
+def pocket_door_plan(span,head,wall_thickness,frame_width=.055):
+    """Single pocket door inside a non-load-bearing partition, in metres.
+
+    X runs from the latch jamb toward the pocket, Y across the wall, Z up.
+    The authored doorway is the finished clear span. Cuts are disjoint,
+    allowing a BIM receiver to apply them to every wall layer without
+    subtracting the same volume twice. The receiver must separately prove
+    the entire parking run lies on a suitable uninterrupted partition.
+    """
+    if not all(math.isfinite(v) for v in (span,head,wall_thickness,frame_width)) or not (
+            .75<=span<=1.8 and 1.95<=head<=2.7 and .13<=wall_thickness<=.30
+            and .035<=frame_width<=.065):
+        raise ValueError('Pocket door requires a suitable nonstructural partition and aperture')
+    from shapely.affinity import translate
+    gap=.004;leaf_half=.022;slot_half=.036
+    face=(wall_thickness+.035)/2
+    rough_head=head+frame_width;track_top=head+.090
+    travel=span+.008
+    parked_end=span-gap+travel
+    end=parked_end+.065
+    if wall_thickness/2-slot_half<.028:
+        raise ValueError('Insufficient remaining pocket wall thickness')
+    # A central slot through the pocket-side frame, with solid cheeks.
+    # The floor under the wall is retained (the cavity starts at 4 mm).
+    cavity=box(span+frame_width,-slot_half,end,slot_half)
+    head_recess=box(.010,-slot_half,span+frame_width,slot_half)
+    cuts=[dict(name='parking cavity',footprint=cavity,bottom=.004,top=track_top),
+          dict(name='track recess',footprint=head_recess,bottom=rough_head,top=track_top)]
+    closed=box(gap,-leaf_half,span-gap,leaf_half)
+    opened=translate(closed,xoff=travel)
+    sweep=box(gap,-leaf_half,parked_end,leaf_half)
+    return dict(span=span,head=head,wall_thickness=wall_thickness,frame_width=frame_width,
+                face=face,leaf_half=leaf_half,slot_half=slot_half,gap=gap,
+                rough_head=rough_head,track_top=track_top,pocket_end=end,travel=travel,
+                cuts=cuts,closed=closed,opened=opened,sweep=sweep,
+                track_start=.010,track_end=end-.010)
+
+
+def pocket_door_meshes(plan,*,glazed=True):
+    """Actual local solid meshes for a pocket-door assembly.
+
+    Reuse scheduled profile sweeps for the welded split-jamb frame and
+    recessed pulls, and profile extrusion for the slotted rail. Geometry
+    is returned in the fully parked pose; moving parts share one physical
+    translation origin. The partition itself is owned by the BIM receiver.
+    """
+    import numpy as np
+    import trimesh as tm
+    from shapely.geometry import Polygon
+    from agentmesh.curves import junction_section_sweep,connected_triangle_shell
+    from agentmesh.profiles import extrude
+    p=plan;s=p['span'];h=p['head'];w=p['frame_width'];f=p['face'];c=p['slot_half'];a=p['leaf_half']
+    parts=[]
+    def emit(name,data,role,*,moving=False,permute=None):
+        vertices=np.asarray(data['vertices'],float)
+        if permute is not None:vertices=vertices[:,permute]
+        if moving:vertices[:,0]+=p['travel']
+        mesh=tm.Trimesh(vertices,data['faces'],process=False)
+        if mesh.volume<0:mesh.invert()
+        if not (mesh.is_watertight and mesh.is_winding_consistent and connected_triangle_shell(mesh.faces)):
+            raise ValueError(name+': invalid pocket door solid')
+        parts.append(dict(name=name,role=role,moving=moving,vertices=mesh.vertices.tolist(),faces=mesh.faces.tolist()))
+    def planar(name,region,lo,hi,role,*,moving=False):
+        emit(name,extrude(region,hi-lo,z_m=(lo+hi)/2),role,moving=moving,permute=[0,2,1])
+    # Both face trims and pocket jamb cheeks are fused to the continuous
+    # latch jamb; the center section leaves the actual parking slot open.
+    U=box(-w,0,s+w,h+w).difference(box(0,-.001,s,h))
+    latch=box(-w,0,0,h+w)
+    frame=junction_section_sweep([(0,f,0),(0,c,0),(0,-c,0),(0,-f,0)],
+                                 [U,latch],[{0},{1},{0}])
+    emit('split jamb and header frame',frame,'Frame')
+    # Rail cross-section, downward-facing slot. Its top has actual
+    # attachment pads above the opening and cavity, not floating brackets.
+    rail=Polygon([(-.032,h+.012),(-.011,h+.012),(-.011,h+.022),(-.022,h+.022),
+                  (-.022,h+.068),(.022,h+.068),(.022,h+.022),(.011,h+.022),
+                  (.011,h+.012),(.032,h+.012),(.032,h+.078),(-.032,h+.078)])
+    L,H=p['track_start'],p['track_end']
+    emit('slotted overhead rail',extrude(rail,H-L,z_m=(L+H)/2),'Frame',permute=[2,0,1])
+    for i,x in enumerate(np.linspace(L+.045,H-.045,max(2,math.ceil((H-L)/.65)+1))):
+        planar(f'rail mount {i+1}',box(x-.018,h+.078,x+.018,p['track_top']),-.024,.024,'CabinetHardware')
+    # A true recessed finger cup in each face of the leading stile.
+    # The floor of the pocket is the remaining central leaf frame, not
+    # an overlapping black rectangle; a separate inset liner seats on it.
+    outer=box(p['gap'],.008,s-p['gap'],h-.016)
+    glazing=box(.064,.14,s-.064,h-.09)
+    base=outer.difference(glazing) if glazed else outer
+    cup=box(.016,.91,.046,1.045)
+    recessed=base.difference(cup)
+    recess=.010
+    leaf=junction_section_sweep([(0,a,0),(0,a-recess,0),(0,-a+recess,0),(0,-a,0)],
+                                [base,recessed],[{1},{0},{1}])
+    emit('door leaf',leaf,'Frame' if glazed else 'ScreenPanel',moving=True)
+    if glazed:planar('glazing',glazing,-.012,.012,'Glass',moving=True)
+    for i,sign in enumerate((-1,1)):
+        lo,hi=sorted((sign*(a-recess),sign*(a-recess+.001)))
+        planar(f'recessed pull liner {i+1}',cup.buffer(-.001),lo,hi,'CabinetHardware',moving=True)
+    for i,x in enumerate((.14,s-.14)):
+        planar(f'leaf hanger {i+1}',box(x-.008,h-.016,x+.008,h+.027),-.006,.006,'CabinetHardware',moving=True)
+        planar(f'rail carriage {i+1}',box(x-.026,h+.027,x+.026,h+.061),-.019,.019,'CabinetHardware',moving=True)
+    # A floor-mounted guide in the pocket, clear of the leaf's faces.
+    for i,sign in enumerate((-1,1)):
+        lo,hi=sorted((sign*(a+.002),sign*(a+.010)))
+        planar(f'floor guide {i+1}',box(s+w+.008,.004,s+w+.065,.032),lo,hi,'CabinetHardware')
+    return dict(parts=parts,controller=dict(kind='translate',pivot=[p['travel']+s/2,0.,0.],
+                close_delta_m=[-p['travel'],0.,0.]),initial_pose='open')

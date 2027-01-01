@@ -149,6 +149,13 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                 door_trim_cuts.append(g)
             return add(name,g,b,T,mat)
         if a["assembly"]=="door":
+            if mechanisms.get(a["name"],{}).get("kind")=="pocket":
+                from pocket_doors import receive as receive_pocket
+                forbidden=union([guard_keepout,floor_keepout,*leaf_keepouts])
+                keepout=receive_pocket(B,identity,recipe,a,z,w,forbidden)
+                from shapely.geometry import shape
+                leaf_keepouts.append(keepout);door_trim_cuts.append(shape(a["pocket_frame_keepout"]))
+                continue
             # The rough opening is reserved in every wall layer. One
             # continuous frame replaces the three overlapping wall overlays.
             from agentmesh.architectural_detail import seated_door_frame
