@@ -82,7 +82,7 @@ def assembly_contacts(records,contacts):
             failed.append(dict(upper=upper["name"],z=z,missing_area_m2=gap,datum_contact=touching))
     return dict(checked=len(contacts),failed=failed)
 
-def audit(records,*,moving_guids=None):
+def audit(records,*,moving_guids=None,section_provider=None):
     active=[]
     counts=Counter()
     overlaps=[]
@@ -125,9 +125,10 @@ def audit(records,*,moving_guids=None):
                         # Intersect each indexed edge once, for BOTH mating
                         # solids. Independently rounded face segments can
                         # lose wall holes at particular elevations.
-                        from agentmesh.profiles import indexed_mesh_section
-                        section=indexed_mesh_section(mesh,z)
-                        samples[key]=cross_section(mesh,z) if section is None else section
+                        if section_provider is not None:
+                            samples[key]=section_provider(r,mesh,z)
+                        else:
+                            samples[key]=evaluated_section(mesh,z)
                     return samples[key]
                 # Sloped roofs are sampled at three positions in each
                 # breakpoint interval; unlike prismatic parts this is not
@@ -166,6 +167,12 @@ if __name__=="__main__":
         raise SystemExit("Unexpected assembly intersections")
 
 
+def evaluated_section(mesh,z):
+    from agentmesh.profiles import indexed_mesh_section
+    section=indexed_mesh_section(mesh,z)
+    return cross_section(mesh,z) if section is None else section
+
+
 def audit_door_motion(records):
     """Test the actual IFC-derived moving solids at intermediate poses.
 
@@ -180,24 +187,49 @@ def audit_door_motion(records):
     if not groups:return dict(doors=0,poses=0,tested_sections=0,failed=[])
     bounds={r["guid"]:np.array([np.min(r["vertices"],axis=0),np.max(r["vertices"],axis=0)]) for r in records}
     checked=0;poses=0;failed=[]
+    from shapely.affinity import affine_transform
+    from functools import lru_cache
+    by_guid={r["guid"]:r for r in records}
+
+    # Door motions preserve elevation. Slice the actual open-pose mesh
+    # once at each requested height, then transform the planar section.
+    # Static geometry is also shared across poses. The original audit
+    # still chooses the exact same height intervals and fractions.
+    @lru_cache(maxsize=128)
+    def source_mesh(guid):
+        row=by_guid[guid]
+        return tm.Trimesh(row["vertices"],row["faces"],process=False)
+
+    @lru_cache(maxsize=8192)
+    def source_section(guid,z):
+        return evaluated_section(source_mesh(guid),z)
+
     for name,rows in groups.items():
         moving={r["guid"] for r in rows}
         for f in (.25,.5,.75,1.):
-            posed=[];extent=[]
+            posed=[];extent=[];transforms={}
             for row in rows:
                 meta=row["door_motion"]
                 mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
                 if meta.get("kind")=="translate":
-                    mesh.apply_translation(np.asarray(meta["close_delta_m"])*f)
+                    transform=tm.transformations.translation_matrix(np.asarray(meta["close_delta_m"])*f)
                 else:
                     transform=tm.transformations.rotation_matrix(meta["close_delta_rad"]*f,[0,0,1],point=meta["pivot"])
-                    mesh.apply_transform(transform)
+                if not np.allclose(transform[2],(0.,0.,1.,0.),atol=1e-10):
+                    raise ValueError("Door motion must preserve elevation for section reuse")
+                mesh.apply_transform(transform)
+                transforms[row["guid"]]=[transform[0,0],transform[0,1],transform[1,0],
+                                        transform[1,1],transform[0,3],transform[1,3]]
                 posed.append(dict(row,vertices=mesh.vertices.tolist()))
                 extent.append(mesh.bounds)
             low=np.min([q[0] for q in extent],axis=0);high=np.max([q[1] for q in extent],axis=0)
             near=[row for row in records if row["guid"] not in moving and
                   np.all(bounds[row["guid"]][0]<high+1e-7) and np.all(bounds[row["guid"]][1]>low-1e-7)]
-            result=audit([*near,*posed],moving_guids=moving)
+            def section_provider(row,mesh,z):
+                guid=row["guid"]
+                section=source_section(guid,z)
+                return affine_transform(section,transforms[guid]) if guid in transforms else section
+            result=audit([*near,*posed],moving_guids=moving,section_provider=section_provider)
             checked+=result["counts"].get("tested_sections",0);poses+=1
             if result["counts"].get("unexpected",0):
                 failed.append(dict(door=name,closed_fraction=f,overlaps=result["overlaps"]))
