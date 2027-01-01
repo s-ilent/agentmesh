@@ -166,11 +166,18 @@
           ]
         ]
       ],
-      "operable_doors": [
-        "South gallery-East hall-003"
-      ],
-      "sliding_doors": {
-        "Main entrance": 2
+      "door_mechanisms": {
+        "South gallery-East hall-003": {
+          "kind": "hinged"
+        },
+        "Main entrance": {
+          "kind": "sliding",
+          "leaves": 2
+        },
+        "South gallery-Courtyard-006": {
+          "kind": "hinged",
+          "leaves": 2
+        }
       }
     },
     {

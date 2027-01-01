@@ -433,6 +433,21 @@ class DetailTest(unittest.TestCase):
                         g=translate(box(x,p["back"],X,p["front"]+.024),xoff=row["travel"]*f)
                         self.assertTrue(row["sweep"].buffer(1e-9).covers(g))
                 if leaves==2:self.assertAlmostEqual(p["leaves"][0]["sweep"].intersection(p["leaves"][1]["sweep"]).area,0)
+    def test_paired_hinged_plan(self):
+        from agentmesh.assembly_hardware import paired_hinged_plan,door_mechanisms
+        for span,split in ((1.4,.5),(2.,.4),(2.4,.55)):
+            left,right=paired_hinged_plan(span,2.35,.055,.24,split=split)
+            self.assertAlmostEqual(left["span"]+right["span"],span)
+            self.assertTrue(left["strike"].is_empty and right["strike"].is_empty)
+            self.assertEqual(len(left["stops"]),1)
+            self.assertEqual(len(right["stops"]),1)
+            self.assertAlmostEqual(left["leaf"].bounds[2]-left["leaf"].bounds[0]+
+                                   right["leaf"].bounds[2]-right["leaf"].bounds[0],span-.016)
+        result=door_mechanisms({"operable_doors":["a"],"sliding_doors":{"b":2},
+             "door_mechanisms":{"c":{"kind":"hinged","leaves":2,"split":.4}}})
+        self.assertEqual(result["c"]["split"],.4)
+        self.assertEqual(result["b"]["kind"],"sliding")
+        with self.assertRaises(ValueError):door_mechanisms({"operable_doors":["a"],"door_mechanisms":{"a":{"kind":"hinged"}}})
     def test_frames_keep_clear(self):
         for _,(a,b,c,d) in jamb_frame((0,2.18),0,2.99,.07,threshold=True):
             self.assertTrue(c<=0 or a>=2.18 or d<=0 or b>=2.99)

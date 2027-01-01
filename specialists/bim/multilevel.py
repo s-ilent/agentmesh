@@ -133,11 +133,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     from wall_geometry import clear_room
     from profile_trim import settings as profile_settings,welded_glazing,wall_trim
     profile_config=profile_settings(recipe.get("architectural_profiles"))
-    operable=set(recipe.get("operable_doors",[]))
-    sliding=recipe.get("sliding_doors",{})
-    if not isinstance(sliding,dict) or any(n not in (1,2) for n in sliding.values()) or operable&set(sliding):
-        raise ValueError("sliding_doors maps distinct aperture names to one or two leaves")
-    if not (operable|set(sliding))<={a["name"] for a in recipe["apertures"] if a["assembly"]=="door"}:
+    from agentmesh.assembly_hardware import door_mechanisms
+    mechanisms=door_mechanisms(recipe)
+    if not set(mechanisms)<={a["name"] for a in recipe["apertures"] if a["assembly"]=="door"}:
         raise ValueError("Door mechanisms must name actual door apertures")
     for a in recipe["apertures"]:
         local_t=a.get("wall_thickness",t)
@@ -170,19 +168,21 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                     # from within its actual 25 mm frame clearance, not
                     # through the parked leaf. The assembly audit still
                     # checks every door/frame intersection independently.
-                    approach=.008 if a["name"] in sliding else .06
+                    approach=.008 if mechanisms.get(a["name"],{}).get("kind")=="sliding" else .06
                     pos=[x+u*station-v*side*(reach+approach),y+v*station+u*side*(reach+approach),lo+(hi-lo)*.6]
                     samples.append(dict(name=a["name"],origin=pos,direction=[v*side,-u*side,0],distance=approach+.02,
                         target=[x+u*station-v*side*reach,y+v*station+u*side*reach,pos[2]]))
-            if a["name"] in operable or a["name"] in sliding:
+            if a["name"] in mechanisms:
+                mechanism=mechanisms[a["name"]]
                 from operable_doors import receive as receive_operable
                 forbidden=union([guard_keepout,floor_keepout,*leaf_keepouts,
                                  *(g for key,g,l,h in cuts if key!=a["name"] and l==0)])
-                if a["name"] in sliding:
+                if mechanism["kind"]=="sliding":
                     from sliding_doors import receive as receive_sliding
-                    keepout=receive_sliding(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,sliding[a["name"]])
+                    keepout=receive_sliding(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,mechanism["leaves"])
                 else:
-                    keepout=receive_operable(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden)
+                    keepout=receive_operable(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden,
+                                              leaves=mechanism["leaves"],split=mechanism["split"])
                 leaf_keepouts.append(keepout);door_trim_cuts.append(keepout)
                 continue
             # Fixed open leaves are resolved against available room-side
