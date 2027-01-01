@@ -121,10 +121,11 @@ def audit(records):
                 def cut(r,mesh):
                     key=(r["guid"],round(z,7))
                     if key not in samples:
-                        section=None
-                        if "welded metal frame" in r["name"]:
-                            from agentmesh.profiles import indexed_mesh_section
-                            section=indexed_mesh_section(mesh,z)
+                        # Intersect each indexed edge once, for BOTH mating
+                        # solids. Independently rounded face segments can
+                        # lose wall holes at particular elevations.
+                        from agentmesh.profiles import indexed_mesh_section
+                        section=indexed_mesh_section(mesh,z)
                         samples[key]=cross_section(mesh,z) if section is None else section
                     return samples[key]
                 # Sloped roofs are sampled at three positions in each
