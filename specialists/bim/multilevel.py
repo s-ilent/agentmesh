@@ -330,7 +330,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     mounts=union(shape(q) for q in recipe.get("movable_ceiling_mounts",[]))
     if not mounts.is_empty:
         voids=union(Polygon(hole) for hole in recipe.get("ceiling_voids",[]))
-        if mounts.intersection(union([voids,overhead,service_keepout])).area>1e-8:
+        fitted=union(shape(q) for q in recipe.get("fitted_ceiling_mounts",[]))
+        if mounts.intersection(union([voids,overhead,service_keepout.difference(fitted)])).area>1e-8:
             raise ValueError("Movable track ceiling mount conflicts with overhead service or void")
         if not roof_support.buffer(1e-7).covers(mounts):
             raise ValueError("Movable track ceiling mount lacks overhead backing")

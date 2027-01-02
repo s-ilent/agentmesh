@@ -58,13 +58,15 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
     # deliberately omitted until service hanger positions are known.
     for spec in zones:
         name=unique(spec)
-        if set(spec)-{"name","room","vertices","drop","tile_pitch","grid_width"}:
+        if set(spec)-{"name","room","vertices","drop","tile_pitch","grid_width","system","fixtures","blade_width","blade_depth"}:
             raise ValueError(name+": unknown suspended ceiling option")
+        if spec.get("system","legacy") not in ("legacy","t_grid","baffle"):
+            raise ValueError(name+": unknown ceiling system")
         g=sh.set_precision(Polygon(spec["vertices"]),1e-7)
         drop=spec.get("drop",.65);pitch=spec.get("tile_pitch",.60);grid=spec.get("grid_width",.024)
         if not g.is_valid or g.is_empty or g.area<.75 or g.interiors:
             raise ValueError(name+": invalid suspended ceiling polygon")
-        if not all(math.isfinite(v) for v in (drop,pitch,grid)) or not .28<=drop<=h-2.20 or not .3<=pitch<=1.5 or not .012<=grid<=.055:
+        if not all(math.isfinite(v) for v in (drop,pitch,grid)) or not .28<=drop<=h-2.20 or not (.12 if spec.get("system")=="baffle" else .3)<=pitch<=1.5 or not .012<=grid<=.055:
             raise ValueError(name+": invalid suspended ceiling dimensions")
         bounds(spec,g.buffer(.03))
         if any(g.intersection(p).area>1e-7 for _,p,*_ in zone_rows):
@@ -197,6 +199,13 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
     # fascia closes the vertical transition to the original ceiling.
     for spec,g,inner,bottom,pitch,grid in zone_rows:
         name=spec["name"];count=0
+        system=spec.get("system","legacy")
+        mounts=union(shape(q) for q in recipe.get("movable_ceiling_mounts",[]))
+        local_mounts=intersect(g,mounts)
+        if not local_mounts.is_empty and system=="t_grid":
+            if not inner.covers(local_mounts) or any(local_mounts.intersection(p).area>1e-8 for _,p,_,_ in occupied):
+                raise ValueError(name+": track mounting conflicts with service or ceiling perimeter")
+            recipe.setdefault("fitted_ceiling_mounts",[]).extend(q for q in recipe.get("movable_ceiling_mounts",[]) if inner.covers(shape(q)))
         rim=diff(g,inner)
         # Where a declared network crosses the transition, cut its exact
         # outer envelope through the fascia rather than burying the duct.
@@ -205,10 +214,23 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
                         *[min(datum,q["hi"]) for q in network]})
         for k,(lo,hi) in enumerate(zip(heights,heights[1:])):
             cut=union(shape(q["outer"]) for q in network if q["lo"]<(lo+hi)/2<q["hi"])
+            if system=="baffle":continue
             count+=emit(name+f" perimeter transition {k+1}","IfcCovering",diff(rim,cut),lo,hi,"Ceiling")
         terminal_holes=union(box(q["xy"][0]-q["size"]/2,q["xy"][1]-q["size"]/2,
                                  q["xy"][0]+q["size"]/2,q["xy"][1]+q["size"]/2)
                              for q in recipe.get("network_terminals",[]) if q["zone"]==name)
+        if system!="legacy":
+            from suspended_systems import receive as receive_system
+            result=receive_system(spec,inner,bottom,datum,pitch,grid,terminal_holes,occupied,local_mounts,emit,probe)
+            eye=inner.representative_point()
+            target=inner.centroid
+            x,y,X,Y=inner.bounds
+            recipe.setdefault("suspended_ceiling_reviews",[]).append(dict(
+                name=name,eye=[eye.x, y+.22,bottom-1.35],
+                target=[target.x,target.y,bottom-.10],lens=20))
+            result["components"]+=count
+            reports.append(dict(name=name,type="suspended_ceiling",system=system,clear_height_m=bottom-z,**result))
+            continue
         x,y,X,Y=inner.bounds
         nx=max(1,math.ceil((X-x)/pitch));ny=max(1,math.ceil((Y-y)/pitch))
         panels=[]

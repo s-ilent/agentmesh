@@ -45,6 +45,7 @@ DEFAULTS={
     "Skirting":surface("powder_coat",(.16,.18,.19),(.45,.59)),
     "CeilingCove":surface("plaster",(.78,.76,.70),(.76,.90),feature_m=.005),
     "InteriorMoulding":surface("painted_wood",(.42,.31,.21),(.45,.63),feature_m=.035),
+    "CeilingGrid":surface("powder_coat",(.43,.47,.47),(.38,.52)),
     "CeilingBeam":surface("powder_coat",(.26,.31,.33),(.43,.53)),
     "GlazingSeal":surface("rubber",(.028,.032,.034),(.72,.85),feature_m=.002,relief_m=.00002),
     "Frame":surface("brushed_metal",(.055,.075,.085),(.30,.38),metallic=.70),

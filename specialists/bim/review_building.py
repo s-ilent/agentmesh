@@ -316,6 +316,16 @@ for l in levels:
         render("network-wall-crossing",(a[0]+1.15,12.7,z+1.65),
                ((a[0]+b[0])/2,11,a[2]),23)
 for l in levels:
+    for view in l.get("suspended_ceiling_reviews",[]):
+        eye,target=Vector(view["eye"]),Vector(view["target"])
+        light=bpy.data.lights.new("Ceiling review fill","AREA")
+        light.energy=250;light.shape="DISK";light.size=1.5
+        fill=bpy.data.objects.new("Ceiling review fill",light);scene.collection.objects.link(fill)
+        fill.location=eye
+        fill.rotation_euler=(target-eye).to_track_quat("-Z","Y").to_euler()
+        render("ceiling-"+view["name"].lower().replace(" ","-"),eye,target,view["lens"])
+        bpy.data.objects.remove(fill,do_unlink=True)
+for l in levels:
     for fitout in l.get("fitout_result",[]):
         render("fitout-"+fitout["name"].lower().replace(" / ","-").replace(" ","-"),fitout["camera_eye"],fitout["camera_target"],20)
 for l in levels:

@@ -751,3 +751,34 @@ collision-free sequence, not an unrestricted trolley network simulator.
 The focused fixture is `examples/movable_partition.json`; build with the
 same commands as the folding fixture, substituting `movable_partition`
 and `build/movable`, then run `test_movable_partition.py` with unittest.
+
+
+### Fitted suspended ceiling systems
+
+Existing `suspended_ceilings` zones retain their legacy layout unless a
+`system` is specified. Set `"system": "t_grid"` for joined, stepped
+T-profile flange/web geometry, centred nominal `tile_pitch` modules and
+balanced perimeter cuts. Acoustic tiles and fixture housings sit on the
+flange shoulders; cut tiles follow the actual zone polygon. Network
+terminal openings cut the grid and tiles and receive a fitted border.
+Optional `"fixtures": [{"bay": [2, 2], "kind": "light"}]` (zero-based
+column/row in the zone bounding frame) replaces a whole rectangular bay
+with a framed luminaire; `"grille"` uses real louvres and a dark backing
+but does not itself connect to a duct. Use network terminals for actual
+connected air routes. Fixtures must fit unobstructed rectangular bays.
+Independent movable-wall hangers may pass through acoustic tiles using
+fitted collars; rail, perimeter and service conflicts are rejected.
+
+Set `"system": "baffle"` for open parallel blades, transverse top
+carriers and independent suspension rods. `tile_pitch` specifies blade
+spacing, `blade_width` defaults to .045 m, and `blade_depth` defaults to
+.14 m. The original ceiling remains visible above; no enclosing fascia
+is generated. Direct fixture modules, network terminals and partition
+penetrations in baffle zones are not yet supported.
+
+The focused `examples/suspended_ceiling_systems.json` fixture combines
+both ceiling types with an existing movable wall. Build via `am.py bim`
+and review with `review_building.py` as above; run
+`test_suspended_ceiling.py` for the targeted geometry checks.
+These are architectural visual assemblies, not rated suspension or
+acoustic designs.
