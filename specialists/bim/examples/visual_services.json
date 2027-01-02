@@ -1,0 +1,178 @@
+{
+  "assets": {
+    "power": {
+      "mount": "wall",
+      "size": [
+        0.07,
+        0.12,
+        0.008
+      ]
+    },
+    "data": {
+      "mount": "wall",
+      "size": [
+        0.07,
+        0.12,
+        0.008
+      ]
+    },
+    "switch": {
+      "mount": "wall",
+      "size": [
+        0.07,
+        0.12,
+        0.012
+      ]
+    },
+    "light": {
+      "mount": "ceiling",
+      "size": [
+        0.36,
+        0.36,
+        0.055
+      ]
+    },
+    "vent": {
+      "mount": "ceiling",
+      "size": [
+        0.3,
+        0.6,
+        0.04
+      ]
+    },
+    "sprinkler": {
+      "mount": "ceiling",
+      "size": [
+        0.065,
+        0.065,
+        0.07
+      ]
+    }
+  },
+  "anchors": [
+    {
+      "id": "equipment-bank",
+      "room": "Workshop",
+      "tags": [
+        "workstation"
+      ],
+      "point": [
+        2.5,
+        0.65,
+        0.85
+      ]
+    },
+    {
+      "id": "display-counter",
+      "room": "Gallery",
+      "tags": [
+        "workstation"
+      ],
+      "point": [
+        7.2,
+        3.4,
+        0.9
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "switch",
+      "target": "entrance",
+      "asset": "switch",
+      "height_offset": 1.15,
+      "priority": 30,
+      "max_per_room": 1
+    },
+    {
+      "id": "power",
+      "target": "workstation",
+      "asset": "power",
+      "height_offset": 0.23,
+      "priority": 20
+    },
+    {
+      "id": "data",
+      "target": "workstation",
+      "asset": "data",
+      "height_offset": 0.23,
+      "priority": 10
+    },
+    {
+      "id": "light",
+      "target": "ceiling_grid",
+      "asset": "light",
+      "spacing": 2.5,
+      "priority": 20,
+      "radius": 0.6
+    },
+    {
+      "id": "vent",
+      "target": "ceiling_grid",
+      "asset": "vent",
+      "spacing": 4.0,
+      "priority": 10,
+      "radius": 0.8,
+      "max_per_room": 2
+    },
+    {
+      "id": "sprinkler",
+      "target": "ceiling_grid",
+      "asset": "sprinkler",
+      "spacing": 4.5,
+      "priority": 5,
+      "radius": 0.8,
+      "max_per_room": 1
+    }
+  ],
+  "obstacles": [
+    {
+      "footprint": [
+        [
+          1.6,
+          0.12
+        ],
+        [
+          3.4,
+          0.12
+        ],
+        [
+          3.4,
+          0.9
+        ],
+        [
+          1.6,
+          0.9
+        ]
+      ],
+      "z_interval": [
+        0,
+        0.85
+      ]
+    },
+    {
+      "footprint": [
+        [
+          6.4,
+          3.1
+        ],
+        [
+          8,
+          3.1
+        ],
+        [
+          8,
+          3.88
+        ],
+        [
+          6.4,
+          3.88
+        ]
+      ],
+      "z_interval": [
+        0,
+        0.9
+      ]
+    }
+  ]
+}

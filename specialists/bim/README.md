@@ -39,6 +39,14 @@ The build outputs:
   collections, metre coordinates, planar metre UVs and IFC source GUID
   properties. Saved geometry is reopened and checked against IFC.
 
+## Visual fixture dressing for virtual environments
+
+See [Visual architectural services](VISUAL_SERVICES.md) for semantic
+fixture placement on measured mounting surfaces, configurable visual
+density, shared receiver instances and manual overrides. It is separate
+from explicit engineering-style service routes; hidden connections are
+not generated.
+
 ## Authoring contract
 
 Copy the example recipe. Coordinates are metres, Z-up. Each named cell
