@@ -433,7 +433,7 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             for bay in bays:
                 cx,cy,cz=bay["center"]
                 light=(cx-.30,cy-.05,cx+.30,cy+.05)
-                if not bay["service"] and cover.covers(box(*light)):
+                if not bay["service"] and box(*bay["rect"]).covers(box(*light)) and cover.covers(box(*light)):
                     if mounts.intersection(box(*light)).area>1e-8:
                         raise ValueError("Movable track ceiling mount conflicts with luminaire")
                     rect(n+" recessed luminaire",light,cz-.012,cz,"Light")

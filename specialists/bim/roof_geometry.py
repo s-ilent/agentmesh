@@ -11,7 +11,7 @@ from agentmesh.architectural_detail import StairFrame, gable_roof_section, gable
 from build import prism, pieces, union
 
 FIELDS={"name","center","length","width","heading_deg","pitch_deg","eave_height",
-        "skin_depth","wall_width","open_interior","room","skylights","clerestories"}
+        "skin_depth","wall_width","open_interior","room","skylights","clerestories","glazed_roof"}
 
 def resolve(spec):
     name=spec["name"]
@@ -101,6 +101,11 @@ def receive_roofs(B,recipe,roof_support,z,h,contacts,generated):
         def bearing(obj,g):
             contacts.append(dict(upper=obj.GlobalId,lower=None,lower_prefix="Ceiling slab",
                                  level=z,z=datum,polygon=mapping(world(g))))
+        if "glazed_roof" in spec:
+            from glazed_roof import receive as receive_glazed_roof
+            receive_glazed_roof(B,spec,section,frame,L,W,wall,local,inner,opening,datum,z,h,
+                                recipe,add,bearing,generated)
+            continue
         # Prevalidate skylight openings against the slope and one another.
         lights=[]
         for i,sk in enumerate(spec.get("skylights",[])):

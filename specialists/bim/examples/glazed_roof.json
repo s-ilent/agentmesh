@@ -1,0 +1,115 @@
+{
+  "name": "Glazed winter garden roof",
+  "clear_height": 3.25,
+  "wall_thickness": 0.24,
+  "wall_finish": 0.015,
+  "floor_finish": 0.035,
+  "slab_depth": 0.28,
+  "ceiling_finish": 0.02,
+  "roof_depth": 0.3,
+  "levels": [
+    {
+      "elevation": 0,
+      "rooms": [
+        {
+          "name": "Garden",
+          "vertices": [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "exterior_glazing": false
+        }
+      ]
+    },
+    {
+      "elevation": 3.55,
+      "rooms": [
+        {
+          "name": "Garden",
+          "vertices": [
+            [
+              0,
+              0
+            ],
+            [
+              10,
+              0
+            ],
+            [
+              10,
+              8
+            ],
+            [
+              0,
+              8
+            ]
+          ],
+          "exterior_glazing": false
+        }
+      ],
+      "corner_curtain_walls": [
+        {
+          "name": "Garden corner",
+          "room": "Garden",
+          "points": [
+            [
+              0,
+              7.2
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              9.2,
+              0
+            ]
+          ],
+          "pitch": 1.45,
+          "transoms": [
+            2.7
+          ],
+          "opaque_rows": [
+            1
+          ]
+        }
+      ],
+      "pitched_roofs": [
+        {
+          "name": "Winter garden roof",
+          "center": [
+            5,
+            4
+          ],
+          "length": 8.4,
+          "width": 6.4,
+          "pitch_deg": 24,
+          "eave_height": 0.65,
+          "skin_depth": 0.1,
+          "wall_width": 0.16,
+          "open_interior": true,
+          "room": "Garden",
+          "glazed_roof": {
+            "mullion_pitch": 1.4,
+            "slope_pitch": 1.2,
+            "closure_pitch": 1.4
+          }
+        }
+      ]
+    }
+  ]
+}

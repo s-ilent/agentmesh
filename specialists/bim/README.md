@@ -930,3 +930,41 @@ BIM command and review with `review_building.py` (optional
 Run `test_corner_curtain.py` with unittest for the planner and cut checks.
 This is a full-height architectural infill assembly, not a certified
 load-bearing curtain wall, engineered slab anchor or thermal-break system.
+
+
+### Fully glazed pitched roofs and raked perimeter glazing
+
+The existing rectangular pitched-roof receiver accepts an optional
+`glazed_roof` object. This replaces the opaque roof skin, skylight inserts
+and masonry closure with a fully glazed gable assembly. It requires
+`open_interior: true` and preserves the existing deck bearing ring and
+open ceiling. Do not combine this mode with `skylights` or `clerestories`.
+
+```json
+"glazed_roof": {
+  "frame_width": 0.065,
+  "mullion_pitch": 1.4,
+  "slope_pitch": 1.2,
+  "glass_depth": 0.024,
+  "closure_pitch": 1.4
+}
+```
+
+All dimensions are metres. Mullion pitch is measured along the ridge;
+slope pitch is measured on the actual inclined roof surface, not its
+horizontal projection. Each slope has a joined frame grid, separate
+gasket rings and recessed glazing. One continuous bent ridge rail seats
+both grids. The perimeter comprises deck-seated sill rails, raked head
+rails, corner and intermediate posts and fitted vertical glass panes.
+The raked heads meet the roof perimeter frame at the underside plane.
+
+The focused `examples/glazed_roof.json` fixture combines this assembly
+with an existing full-height corner curtain wall. Use the standard
+local BIM build command and `review_building.py -- <output> --glazed-roof-only`
+for the dedicated interior and exterior views. The planner tests in
+`test_glazed_roof.py` exercise coverage, disjoint frame/infill regions
+and true slope-axis bay spacing at 10, 24, 45 and 60 degrees.
+
+This models an architectural gable pavilion supported by a rectangular
+deck ring. It does not provide an arbitrary multi-facet glass roof,
+drainage, thermal breaks, structural engineering or load certification.

@@ -200,8 +200,8 @@ scene.cycles.device="CPU"
 scene.cycles.samples=16
 scene.cycles.use_denoising=True
 scene.render.resolution_x=960;scene.render.resolution_y=640;scene.render.resolution_percentage=100
-if "--corner-only" in sys.argv:
-    scene.cycles.samples=4
+if "--corner-only" in sys.argv or "--glazed-roof-only" in sys.argv:
+    scene.cycles.samples=8
     scene.render.resolution_x=640;scene.render.resolution_y=426
 scene.render.image_settings.file_format="JPEG";scene.render.image_settings.quality=88
 scene.world=bpy.data.worlds.new("Daylight")
@@ -223,6 +223,14 @@ def render(name,eye,target,lens):
     cam.data.lens=lens;scene.camera=cam
     scene.render.filepath=str(out/(name+".jpg"))
     bpy.ops.render.render(write_still=True)
+for l in levels:
+    for view in l.get("glazed_roof_reviews",[]):
+        label=view["name"].lower().replace(" ","-")
+        render("roof-glazed-"+label,view["eye"],view["target"],32)
+        render("roof-interior-"+label,view["interior_eye"],view["interior_target"],18)
+if "--glazed-roof-only" in sys.argv:
+    bpy.ops.wm.save_as_mainfile(filepath=str(out/"building-review.blend"),compress=True)
+    sys.exit(0)
 for l in levels:
     for view in l.get("corner_curtain_reviews",[]):
         render("facade-corner-"+view["name"].lower().replace(" ","-")+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
