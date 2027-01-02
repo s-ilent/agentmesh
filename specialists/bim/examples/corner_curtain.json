@@ -1,0 +1,16 @@
+{
+  "name": "Corner curtain review",
+  "clear_height": 3.25,
+  "wall_thickness": 0.24,
+  "wall_finish": 0.015,
+  "floor_finish": 0.035,
+  "slab_depth": 0.28,
+  "ceiling_finish": 0.02,
+  "roof_depth": 0.30,
+  "levels": [
+    {"elevation": 0, "rooms": [{"name": "Gallery", "vertices": [[0,0],[6,0],[6,5],[0,5]], "exterior_glazing": false}],
+      "corner_curtain_walls": [{"name":"Gallery corner","room":"Gallery","points":[[0,4.4],[0,0],[5.4,0]],"pitch":1.45,"transoms":[2.70],"opaque_rows":[1],"fins":0.24}]},
+    {"elevation": 3.55, "rooms": [{"name": "Upper gallery", "vertices": [[0,0],[6,0],[6,5],[0,5]], "exterior_glazing": false}],
+      "corner_curtain_walls": [{"name":"Upper gallery corner","room":"Upper gallery","slab_edge":0.035,"points":[[0,4.4],[0,0],[5.4,0]],"pitch":1.45,"transoms":[2.70],"opaque_rows":[1],"fins":0.24}]}
+  ]
+}

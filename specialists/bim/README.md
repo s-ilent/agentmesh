@@ -884,3 +884,49 @@ glazed bays, six louvres and a corner ribbon together with the existing
 movable partition. Run `test_curtain_wall.py` for planner checks and the
 standard BIM local build/review. Shading is fixed, not operable, and
 does not imply structural wind-load or thermal performance certification.
+
+
+### Full-height corner curtain infill
+
+Use a level's `corner_curtain_walls` list to specify a continuous polyline
+on the resolved exterior boundary of one room. Disable automatic exterior
+glazing for that room (`"exterior_glazing": false`) and explicitly author
+any other non-overlapping apertures. The receiver reserves one full-height
+wall cut, including the mitred corner; it is not a walkable portal.
+
+```json
+{
+  "name": "Gallery corner",
+  "room": "Gallery",
+  "points": [[0,4.4],[0,0],[5.4,0]],
+  "pitch": 1.45,
+  "transoms": [2.70],
+  "opaque_rows": [1],
+  "fins": 0.24,
+  "slab_edge": 0.035
+}
+```
+
+Coordinates and all dimensions are metres. Each leg is divided into equal
+bays no wider than `pitch`; transoms are local heights from finished
+floor. `opaque_rows` selects zero-based rows, starting at the bottom.
+Optional `width`, `depth` and `glass` set frame face width, frame depth
+and infill depth. `fins` sets outward projection from the frame face;
+the fins seat on intermediate mullions. The optional `slab_edge`
+sets the depth of a continuous mitred opaque cover outside the
+storey's slab band, retaining the actual slab geometry behind it.
+
+The three-dimensional corner shares one post footprint per row rather
+than duplicating jambs from two windows. Horizontal rails are continuous
+profile sweeps with metric UVs; separate gasket rings and inset panes
+fit between posts and rails. The planner supports straight legs and
+corner turns up to 120 degrees, subject to adequate bay and wall
+clearance. Invalid wall crossings, overlapping openings, missing
+terminal jambs or unsupported slab-edge seats are rejected.
+
+Build `examples/corner_curtain.json` with the standard local multi-level
+BIM command and review with `review_building.py` (optional
+`--corner-only` after the output directory for focused preview renders).
+Run `test_corner_curtain.py` with unittest for the planner and cut checks.
+This is a full-height architectural infill assembly, not a certified
+load-bearing curtain wall, engineered slab anchor or thermal-break system.

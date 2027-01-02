@@ -218,6 +218,10 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
             raise ValueError(f"{key}: overlapping apertures")
         cuts.append((key,cutter,lo,cut_head))
         if lo==0: traversable.append(dict(name=key,rooms=owners,width_m=edge.length,head_m=hi))
+    if recipe.get("corner_curtain_walls"):
+        if not decorate:raise ValueError("Corner curtain walls require the multi-level BIM receiver")
+        from corner_curtains import prepare as prepare_corner_curtains
+        cuts.extend(prepare_corner_curtains(recipe,indoor,wall,cuts,h))
     if recipe.get("network_sections"):
         from network_geometry import wall_cuts
         cuts.extend(wall_cuts(recipe,indoor,wall,cuts,z,h))

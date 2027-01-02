@@ -320,6 +320,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                     partition_samples.append(dict(name=a["name"],origin=[px-v*reach,py+u*reach,(b+T)/2],
                                                   direction=[v,-u,0],distance=2*reach))
                     sampled=True
+    from corner_curtains import receive as receive_corner_curtains
+    receive_corner_curtains(B,identity,recipe,indoor,wall,cuts,z,h)
     from facade_geometry import articulate
     from exterior_details import reveals
     reveals(B,identity,recipe,indoor,z,style)
@@ -690,6 +692,7 @@ def build_multilevel(recipe,out,homemaker):
     report["joined_guards"]=[q for l in levels for q in l.get("joined_guard_result",[])]
     report["curtain_walls"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("curtain_wall_result",[])]
     report["solar_shades"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("solar_shade_result",[])]
+    report["corner_curtains"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("corner_curtain_result",[])]
     report["welded_glazing"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("welded_glazing_result",[])]
     report["door_hardware"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("hardware_result",[])]
     report["architectural_profiles"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("profile_trim_result",[])]

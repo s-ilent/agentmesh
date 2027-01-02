@@ -96,7 +96,7 @@ for l in levels:
         if hit[0] is None or abs(hit[0].z-target)>3e-5 or face_materials[hit[2]]!=sample["expected"]:
             raise ValueError(sample["name"]+": service surface ray failed "+str(tuple(origin)))
         checks.append(sample["name"]+" service")
-    for sample in l.get("roof_glazing_samples",[]):
+    for sample in [*l.get("roof_glazing_samples",[]),*l.get("corner_curtain_samples",[])]:
         hit=tree.ray_cast(Vector(sample["origin"]),Vector(sample["direction"]),sample["distance"])
         if hit[0] is None or face_materials[hit[2]]!=sample["expected"]:
             raise ValueError(sample["name"]+": glazing ray failed")
@@ -191,6 +191,7 @@ report["native_fitout_samples"]=sum(len(l.get("fitout_samples",[])) for l in lev
 report["native_network_air_rays"]=sum(len(l.get("network_air_rays",[])) for l in levels)
 report["native_network_terminal_samples"]=sum(len(l.get("network_surface_samples",[])) for l in levels)
 report["native_roof_seam_samples"]=sum(len(l.get("roof_seam_samples",[])) for l in levels)
+report["native_corner_curtain_samples"]=sum(len(l.get("corner_curtain_samples",[])) for l in levels)
 report["native_roof_detail_samples"]=sum(len(l.get("roof_detail_samples",[])) for l in levels)
 (out/"validation.json").write_text(json.dumps(report,indent=2))
 # Architectural review cameras. Actual scene, not a proxy model.
@@ -199,6 +200,9 @@ scene.cycles.device="CPU"
 scene.cycles.samples=16
 scene.cycles.use_denoising=True
 scene.render.resolution_x=960;scene.render.resolution_y=640;scene.render.resolution_percentage=100
+if "--corner-only" in sys.argv:
+    scene.cycles.samples=4
+    scene.render.resolution_x=640;scene.render.resolution_y=426
 scene.render.image_settings.file_format="JPEG";scene.render.image_settings.quality=88
 scene.world=bpy.data.worlds.new("Daylight")
 scene.world.use_nodes=True
@@ -219,6 +223,12 @@ def render(name,eye,target,lens):
     cam.data.lens=lens;scene.camera=cam
     scene.render.filepath=str(out/(name+".jpg"))
     bpy.ops.render.render(write_still=True)
+for l in levels:
+    for view in l.get("corner_curtain_reviews",[]):
+        render("facade-corner-"+view["name"].lower().replace(" ","-")+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
+if "--corner-only" in sys.argv:
+    bpy.ops.wm.save_as_mainfile(filepath=str(out/"building-review.blend"),compress=True)
+    sys.exit(0)
 render("exterior",(34,-25,19),(10,8,3),43)
 render("courtyard",(8,8,1.65),(17,13,3.5),20)
 render("interior",(13.5,3.65,1.65),(3.5,2.1,2),22)
