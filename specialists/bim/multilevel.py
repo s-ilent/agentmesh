@@ -289,8 +289,16 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             emit_profile(B,identity,a["name"]+" door pull",data,z,"CabinetHardware","profile_frame")
         else:
             sampled=False
-            schedule=glazing_grid(length,lo,hi,w,style["mullion_pitch"],
-                                  transoms=style["transoms"],opaque_base=style["opaque_base"])
+            if "curtain_wall" in a:
+                if a["rooms"][1] in indoor:raise ValueError("Curtain wall requires exterior aperture")
+                from agentmesh.curtain_wall import curtain_schedule
+                schedule=curtain_schedule(length,lo,hi,w,style,a["curtain_wall"])
+                recipe.setdefault("curtain_wall_result",[]).append(dict(name=a["name"],
+                    panes=sum(role=="pane" for role,_ in schedule),
+                    spandrels=sum(role=="spandrel" for role,_ in schedule)))
+            else:
+                schedule=glazing_grid(length,lo,hi,w,style["mullion_pitch"],
+                                      transoms=style["transoms"],opaque_base=style["opaque_base"])
             depth=min(local_t,style["frame_depth"])
             # A small continuous face bevel is fitted to the actual
             # frame depth; retain a full-depth seat at the glazing plane.
@@ -316,6 +324,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
     from exterior_details import reveals
     reveals(B,identity,recipe,indoor,z,style)
     articulate(recipe,cells,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts,add,B=B,identity=identity)
+    from solar_shades import receive as receive_shades
+    receive_shades(B,identity,recipe,indoor,wall,cuts,z,h,guard_keepout,leaf_keepouts)
     from structural_geometry import receive
     overhead=receive(B,recipe,cells,indoor,wall,cuts,z,h,floor=floor,roof_support=roof_support,
                      guard_keepout=guard_keepout,leaf_keepouts=leaf_keepouts)
@@ -678,6 +688,8 @@ def build_multilevel(recipe,out,homemaker):
     report["privacy_screens"]=[q for l in levels for q in l.get("screen_result",[])]
     report["wall_sections"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("wall_section_result",[])]
     report["joined_guards"]=[q for l in levels for q in l.get("joined_guard_result",[])]
+    report["curtain_walls"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("curtain_wall_result",[])]
+    report["solar_shades"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("solar_shade_result",[])]
     report["welded_glazing"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("welded_glazing_result",[])]
     report["door_hardware"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("hardware_result",[])]
     report["architectural_profiles"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("profile_trim_result",[])]

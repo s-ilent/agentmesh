@@ -34,6 +34,7 @@ DEFAULTS={
     "CanopyRoof":surface("powder_coat",(.29,.33,.34),(.48,.62)),
     "Parapet":surface("plaster",(.53,.55,.55),(.64,.81),feature_m=.010),
     "ParapetCap":surface("powder_coat",(.22,.25,.27),(.42,.55)),
+    "SolarShade":surface("powder_coat",(.30,.33,.34),(.36,.50)),
     "FacadeTrim":surface("powder_coat",(.16,.19,.20),(.39,.51)),
     "FacadeBand":surface("plaster",(.34,.37,.38),(.60,.75),feature_m=.012),
     "FacadePier":surface("plaster",(.46,.48,.47),(.64,.79),feature_m=.010),

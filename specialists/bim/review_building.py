@@ -237,6 +237,9 @@ else:
     render("stair",(0.85,2.45,1.55),(6.6,2.45,3.5),20)
 render("terrace",(19,8,5.20),(8,9,4.7),24)
 for l in levels:
+    for view in l.get("solar_shade_reviews",[]):
+        render("facade-"+view["name"].lower().replace(" ","-")+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
+for l in levels:
     if l.get("exterior_assembly_result"):
         zz=l["elevation"]
         render("facade-corner-"+str(zz),(22,-3,zz+1.75),(19.85,.15,zz+1.6),38)

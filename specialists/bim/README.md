@@ -855,3 +855,32 @@ double-counting emissive surfaces and explicit lights in baked GI.
 Use `examples/ceiling_lighting.json` for the focused two-storey fixture
 and `test_ceiling_lighting.py` for the planner checks. No load, electrical,
 fire-rating or photometric compliance is implied.
+
+### Modular curtain-style glazing and solar shading
+
+An explicit exterior glass aperture may specify a `curtain_wall` object:
+`{"pitch":1.2,"transoms":[0.65,1.85],"opaque_bays":[[0,0],[1,0]]}`.
+Pitch is a maximum mullion spacing; transoms are heights above the sill.
+The zero-based bay indices are `[column,row]`, starting at the first
+aperture endpoint and the bottom row. Every listed bay becomes a spandrel
+infill in the existing welded, rebated glazing grid; frame and gasket
+geometry remains unchanged. This models curtain-style infill seated in
+a structural rough opening, not a slab-hung unitised curtain wall.
+
+A level's `solar_shades` list supports two assemblies:
+
+- `{"name":"South louvres","kind":"louvre","aperture":"South curtain wall",
+  "projection":0.36,"pitch":0.42,"blade":0.035,"jamb":0.08}` fits repeated
+  horizontal blades with integral returns seated on both solid jambs.
+- `{"name":"Corner sunshade","kind":"ribbon","points":[[0,10.4],[0,5],[4.1,5]],
+  "height":2.91,"projection":0.55,"thickness":0.075}` sweeps one joined
+  profile around the exterior boundary, including a continuous mitred
+  corner and metric sweep UVs. Height is relative to the level datum.
+  The complete inner edge must seat on solid wall; an opening, blocked
+  jamb or conflicting shade causes rejection rather than clipping.
+
+The focused `examples/curtain_wall_shades.json` exercises two perpendicular
+glazed bays, six louvres and a corner ribbon together with the existing
+movable partition. Run `test_curtain_wall.py` for planner checks and the
+standard BIM local build/review. Shading is fixed, not operable, and
+does not imply structural wind-load or thermal performance certification.
