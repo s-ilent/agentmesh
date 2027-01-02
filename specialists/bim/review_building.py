@@ -32,7 +32,8 @@ for l in levels:
         (x,y),(X,Y)=a["segment"];v=Vector((X-x,Y-y,0)).normalized()
         normal=Vector((-v.y,v.x,0))
         local_t=a.get("wall_thickness",t)
-        for f in (.16,.5,.84):
+        A,C=a.get("open_passage_fraction",[0.,1.])
+        for f in (A+(C-A)*.16,A+(C-A)*.5,A+(C-A)*.84):
             for height in (.15,1.1,2.0):
                 p=Vector((x+(X-x)*f,y+(Y-y)*f,z+height))-normal*(local_t/2+.07)
                 free(p,normal,local_t+.14,a["name"])
@@ -248,16 +249,32 @@ for l in levels:
         ids=view.get("ids",[view["id"]])
         pivots=[o for o in scene.objects if o.type=="EMPTY" and o.get("bim_door_id") in ids]
         label=view.get("label","operable-door").replace(" ","-")
+        fill=None
+        if view.get("fill"):
+            eye,target=Vector(view["eye"]),Vector(view["target"])
+            light=bpy.data.lights.new("Partition review fill","AREA")
+            light.energy=350;light.shape="DISK";light.size=2.0
+            fill=bpy.data.objects.new("Partition review fill",light);scene.collection.objects.link(fill)
+            fill.location=eye+Vector((0,0,.55))
+            fill.rotation_euler=(target-fill.location).to_track_quat("-Z","Y").to_euler()
         render(label+"-open-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
+        for fraction,pose in ((.5,"intermediate"),(1.,"closed")):
+            if pose=="intermediate" and not view.get("intermediate"):continue
+            for pivot in pivots:
+                if pivot.get("bim_motion_kind")=="fold":
+                    pivot.parent["closed_fraction"]=fraction;pivot.parent.update_tag()
+                elif pivot.get("bim_motion_kind")=="translate":
+                    pivot.location=Vector(pivot["bim_open_position"])+Vector(pivot["close_delta_m"])*fraction
+                else:pivot.rotation_euler.z=pivot["close_delta_rad"]*fraction
+            bpy.context.view_layer.update()
+            render(label+"-"+pose+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
         for pivot in pivots:
-            if pivot.get("bim_motion_kind")=="translate":
-                pivot.location=Vector(pivot["bim_open_position"])+Vector(pivot["close_delta_m"])
-            else:pivot.rotation_euler.z=pivot["close_delta_rad"]
+            if pivot.get("bim_motion_kind")=="fold":
+                pivot.parent["closed_fraction"]=0.;pivot.parent.update_tag()
+            else:
+                pivot.rotation_euler.z=0.;pivot.location=Vector(pivot["bim_open_position"])
         bpy.context.view_layer.update()
-        render(label+"-closed-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
-        for pivot in pivots:
-            pivot.rotation_euler.z=0.;pivot.location=Vector(pivot["bim_open_position"])
-        bpy.context.view_layer.update()
+        if fill:bpy.data.objects.remove(fill,do_unlink=True)
     for view in l.get("rail_reviews",[]):
         render(view["name"],view["eye"],view["target"],view["lens"])
 for l in levels:

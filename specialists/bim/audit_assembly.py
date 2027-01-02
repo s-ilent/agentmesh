@@ -211,10 +211,10 @@ def audit_door_motion(records):
             for row in rows:
                 meta=row["door_motion"]
                 mesh=tm.Trimesh(row["vertices"],row["faces"],process=False)
-                if meta.get("kind")=="translate":
-                    transform=tm.transformations.translation_matrix(np.asarray(meta["close_delta_m"])*f)
-                else:
-                    transform=tm.transformations.rotation_matrix(meta["close_delta_rad"]*f,[0,0,1],point=meta["pivot"])
+                from agentmesh.articulation import motion_pose
+                position,angle=motion_pose(meta,f)
+                transform=tm.transformations.rotation_matrix(angle,[0,0,1],point=meta["pivot"])
+                transform[:3,3]+=np.asarray(position)-meta["pivot"]
                 if not np.allclose(transform[2],(0.,0.,1.,0.),atol=1e-10):
                     raise ValueError("Door motion must preserve elevation for section reuse")
                 mesh.apply_transform(transform)

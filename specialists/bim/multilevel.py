@@ -187,6 +187,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                 if mechanism["kind"]=="sliding":
                     from sliding_doors import receive as receive_sliding
                     keepout=receive_sliding(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,mechanism["leaves"])
+                elif mechanism["kind"]=="folding":
+                    from folding_partitions import receive as receive_folding
+                    keepout=receive_folding(B,identity,recipe,a,indoor,wall,cuts,z,forbidden,mechanism["leaves"])
                 else:
                     keepout=receive_operable(B,identity,recipe,a,cells,wall,cuts,z,w,forbidden,
                                               leaves=mechanism["leaves"],split=mechanism["split"])

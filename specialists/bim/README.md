@@ -686,3 +686,39 @@ architectural assembly, not a certified door system.
 ### Pocket door receiver
 
 `door_mechanisms` accepts `{"kind":"pocket"}` for a single floor-level door on an explicitly declared stud wall section. The receiver checks the full straight parking run against the resolved lightweight wall footprint, reserves the hidden cavity and head recess before emitting wall layers, and generates the split-jamb frame and moving leaf. Pocket doors require at least 130 mm wall thickness, enough uninterrupted wall beside the opening, and head backing. The fixed geometry and moving parts remain independent; the existing translation controller represents the entire travel. The focused `examples/pocket_door.json` fixture retains the west-office aperture and stud-wall dimensions from the courtyard wall-sections example, without the unrelated stairs, roofs or fitouts.
+
+
+### Top-hung folding partitions
+
+Use an explicit interior floor-level door aperture and
+`"door_mechanisms": {"aperture name": {"kind": "folding", "leaves": 4}}`.
+The even leaf counts 2, 4, 6 and 8 are supported, with 0.40–1.10 m hinge
+pitch and 1.95–3.20 m nominal head. Use an explicit aperture on a solid
+partition interface for spans wider than the automatic pedestrian door.
+The receiver preserves the existing seated rough-opening frame and
+structural wall/board cuts, fits a continuous slotted overhead track,
+joined panel frames, solid/glazed infill, offset hinge knuckles/pins,
+edge seals and a leading pull. It searches both parking ends and swing
+sides, rejects obstructed sweeps, and reports the actual parked passage
+width and track-reduced head. The parking stack projects into the selected
+room; it is not an in-wall pocket or a free-moving operable-wall trolley.
+No acoustic, load-rating or structural certification is implied.
+
+`door_motion.json` includes a `kind: "fold"` controller per rigid panel
+and per track guide. Its `fold` object stores pitch, thickness, open angle
+(radians), link index, world XY track axis, side and whether the component
+rotates. `agentmesh.articulation.motion_pose(meta, fraction)` evaluates
+the coupled rigid transforms (0 parked, 1 closed); use the same fraction
+for every member of the group. Native Blender exposes one
+`closed_fraction` property on the Folding control empty, with simple
+drivers on child pivots. Geometry and UVs stay rigid; use the analytic
+metadata in an engine or bake the driven transforms for animation export.
+The native reviewer uses the same control for open, intermediate and
+closed JPEGs. Run the focused fixture:
+
+```sh
+python am.py bim specialists/bim/examples/folding_partition.json ./build/folding \\
+  --homemaker ./bim-upstream/homemaker-addon --blender blender
+blender -b --python-exit-code 1 -P specialists/bim/review_building.py -- ./build/folding
+python -m unittest discover -s specialists/bim -p test_folding_partition.py
+```

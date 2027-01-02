@@ -86,6 +86,8 @@ for record in records:
 import math,hashlib
 from mathutils import Vector,Matrix
 controllers={}
+fold_groups={}
+from agentmesh.articulation import motion_pose,fold_driver_expressions
 for record in records:
     motion=record.get("door_motion")
     if not motion:continue
@@ -103,6 +105,29 @@ for record in records:
             pivot["close_delta_m"]=motion["close_delta_m"]
             pivot.lock_rotation=(True,True,True)
             pivot.lock_location=tuple(abs(v)<1e-9 for v in motion["close_delta_m"])
+        elif motion.get("kind")=="fold":
+            pivot["bim_fold_motion"]=json.dumps(motion)
+            pivot.lock_location=(True,True,True);pivot.lock_rotation=(True,True,True)
+            group=motion["group"]
+            if group not in fold_groups:
+                control=bpy.data.objects.new("Folding control "+hashlib.sha1(group.encode()).hexdigest()[:12],None)
+                scene.collection.objects.link(control)
+                control["bim_fold_group"]=group
+                control["closed_fraction"]=0.
+                control.id_properties_ui("closed_fraction").update(min=0.,max=1.,
+                    description="0 = parked, 1 = closed; all panels move together")
+                control.empty_display_size=.15
+                control.lock_location=control.lock_rotation=control.lock_scale=(True,True,True)
+                fold_groups[group]=control
+            control=fold_groups[group]
+            pivot.parent=control
+            for (path,index),expression in zip((("location",0),("location",1),("rotation_euler",2)),
+                                               fold_driver_expressions(motion)):
+                driver=pivot.driver_add(path,index).driver
+                driver.type="SCRIPTED"
+                variable=driver.variables.new();variable.name="f";variable.type="SINGLE_PROP"
+                target=variable.targets[0];target.id=control;target.data_path='["closed_fraction"]'
+                driver.expression=expression
         else:
             pivot["close_delta_rad"]=motion["close_delta_rad"]
             pivot.lock_location=(True,True,True);pivot.lock_rotation=(True,True,False)
@@ -167,12 +192,12 @@ for pivot in [o for o in bpy.context.scene.objects if o.type=="EMPTY" and "bim_d
     key=pivot["bim_door_id"];members=[r for r in records if r.get("door_motion",{}).get("id")==key]
     center=Vector(pivot["bim_open_position"])
     for f in (0.,.5,1.):
-        if pivot["bim_motion_kind"]=="translate":
-            delta=Vector(pivot["close_delta_m"])*f;angle=0.
-            pivot.location=center+delta
+        position,angle=motion_pose(members[0]["door_motion"],f)
+        delta=Vector(position)-center
+        if pivot["bim_motion_kind"]=="fold":
+            pivot.parent["closed_fraction"]=f;pivot.parent.update_tag()
         else:
-            delta=Vector((0,0,0));angle=pivot["close_delta_rad"]*f
-            pivot.rotation_euler.z=angle
+            pivot.location=position;pivot.rotation_euler.z=angle
         bpy.context.view_layer.update()
         R=Matrix.Rotation(angle,3,"Z")
         for row in members:
@@ -183,7 +208,10 @@ for pivot in [o for o in bpy.context.scene.objects if o.type=="EMPTY" and "bim_d
                 if (obj.matrix_world@vertex.co-expected).length>8e-6:
                     raise ValueError("Door pivot transform changed on native reopen")
                 motion_checks+=1
-    pivot.rotation_euler.z=0.;pivot.location=center
+    if pivot["bim_motion_kind"]=="fold":
+        pivot.parent["closed_fraction"]=0.;pivot.parent.update_tag()
+    else:
+        pivot.rotation_euler.z=0.;pivot.location=center
 bpy.context.view_layer.update()
 report=json.loads((out/"validation.json").read_text());report["native_reopen"]="passed"
 report["native_door_motion_vertex_checks"]=motion_checks
