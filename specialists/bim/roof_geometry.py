@@ -102,7 +102,12 @@ def receive_roofs(B,recipe,roof_support,z,h,contacts,generated):
             contacts.append(dict(upper=obj.GlobalId,lower=None,lower_prefix="Ceiling slab",
                                  level=z,z=datum,polygon=mapping(world(g))))
         if "glazed_roof" in spec:
-            from glazed_roof import receive as receive_glazed_roof
+            shape=spec["glazed_roof"].get("shape","gable")
+            if shape=="barrel":
+                from vault_glazing import receive as receive_glazed_roof
+            elif shape=="gable" and "shape" not in spec["glazed_roof"]:
+                from glazed_roof import receive as receive_glazed_roof
+            else:raise ValueError(name+": unknown glazed roof shape")
             receive_glazed_roof(B,spec,section,frame,L,W,wall,local,inner,opening,datum,z,h,
                                 recipe,add,bearing,generated)
             continue

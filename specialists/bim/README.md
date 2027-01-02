@@ -968,3 +968,37 @@ and true slope-axis bay spacing at 10, 24, 45 and 60 degrees.
 This models an architectural gable pavilion supported by a rectangular
 deck ring. It does not provide an arbitrary multi-facet glass roof,
 drainage, thermal breaks, structural engineering or load certification.
+
+
+### Glazed barrel vaults
+
+Set `"shape": "barrel"` inside a pitched roof's existing `glazed_roof`
+object to select the faceted circular barrel-vault receiver. The same
+open-interior, room, deck-bearing and footprint requirements apply.
+For example:
+
+```json
+"glazed_roof": {
+  "shape": "barrel",
+  "spring_angle": 52,
+  "mullion_pitch": 1.4,
+  "slope_pitch": 1.1,
+  "closure_pitch": 1.4
+}
+```
+
+The spring angle is the tangent angle at the eave (15–70 degrees).
+It determines the radius and rise from the roof width. The outer
+pitched-roof `pitch_deg` does not determine barrel curvature.
+Slope pitch limits arc spacing; an even number of flat chordal facets
+is used. Each transverse rib is one watertight full-arch extrusion;
+longitudinal transoms are shared bent sections between ribs.
+Separate flat panes and gasket borders seat between these members.
+Raked perimeter panes and heads follow the exact chord stations, with
+one continuous bearing sill on the retained deck ring.
+
+Use `examples/barrel_vault.json` and the existing
+`--glazed-roof-only` native review mode for the focused exterior and
+interior views. The targeted `test_barrel_vault.py` checks arc spacing,
+connected ribs and disjoint coverage. This is a rectangular visual
+pavilion assembly, not curved glass or a structurally rated arch.
