@@ -252,12 +252,19 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     # Finish layer cannot fill wall, except at floor-level openings.
     floor=allfloor.difference(wall).union(union(g.intersection(wall) for _,g,l,u in cuts if l==0))
     floor=floor.difference(floor_void)
-    B.add("Foundation","IfcSlab",floor_support,z-slab,z-ff,z,"structure","Concrete")
+    from access_floors import prepare as prepare_access_floors, receive as receive_access_floors
+    access=prepare_access_floors(recipe,indoor,floor,ff,slab)
+    access_zone=union(q[1] for q in access)
+    B.add("Foundation","IfcSlab",floor_support.difference(access_zone),z-slab,z-ff,z,"structure","Concrete")
+    for name,g,depth,*_ in access:
+        B.add("Foundation recessed "+name,"IfcSlab",g,z-slab,z-ff-depth,z,"structure","Concrete")
+    receive_access_floors(B,recipe,access,z,ff)
     inset=Polygon()
     for r in recipe.get("floor_insets",[]):
         patch=Polygon(r).intersection(floor)
         inset=union([inset,patch])
-    field=floor.difference(inset)
+    checked("access floor crosses inset",access_zone.intersection(inset))
+    field=floor.difference(union([inset,access_zone]))
     from room_suites import prepare as prepare_suites
     for name,patch in prepare_suites(recipe,indoor):
         if patch.difference(field).area>1e-7:
@@ -367,8 +374,14 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
         return cross_section(mesh,height)
     def section(prefix,height):
         return union(evaluated_section(r,height) for r in records if r["name"].startswith(prefix))
-    checked("foundation coverage",floor_support.symmetric_difference(section("Foundation",z-(slab+ff)/2)))
-    checked("floor coverage",floor.symmetric_difference(section("Floor finish",z-ff/2)))
+    foundation_sample=z-(slab+ff)/2 if not access else z-slab+.05
+    checked("foundation coverage",floor_support.symmetric_difference(section("Foundation",foundation_sample)))
+    finish_sample=z-ff/2 if not access else z-min(ff/2,.004)
+    access_finish=union(section(q[0],finish_sample) for q in access)
+    checked("floor coverage",floor.symmetric_difference(union([section("Floor finish",finish_sample),access_finish])))
+    for name,g,depth,*_ in access:
+        checked("recessed slab bearing",g.symmetric_difference(section("Foundation recessed "+name,z-ff-depth-.01)))
+        checked("access floor top backing",g.intersection(section("Foundation",z-ff-depth+.01)))
     checked("roof coverage",roof_support.symmetric_difference(section("Ceiling slab",z+h+(cf+roof)/2)))
     checked("ceiling join",core.difference(section("Wall core",z+h+cf/2)))
     checked("wall base support",wall.difference(floor_void).difference(section("Foundation",z-(slab+ff)/2)))

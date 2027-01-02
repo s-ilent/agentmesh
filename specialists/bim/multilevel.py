@@ -670,6 +670,7 @@ def build_multilevel(recipe,out,homemaker):
     network_audit=audit_sections(records,levels)
     report["network_sections"]=network_audit
     report["duct_networks"]=[q for l in levels for q in l.get("network_result",[])]
+    report["access_floors"]=[dict(q,elevation=l["elevation"]) for l in levels for q in l.get("access_floor_result",[])]
     report["fitouts"]=[q for l in levels for q in l.get("fitout_result",[])]
     report["room_subdivisions"]=[q for l in levels for q in l.get("subdivision_result",[])]
     report["privacy_screens"]=[q for l in levels for q in l.get("screen_result",[])]

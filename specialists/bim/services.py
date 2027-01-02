@@ -60,13 +60,13 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
         name=unique(spec)
         if set(spec)-{"name","room","vertices","drop","tile_pitch","grid_width","system","fixtures","blade_width","blade_depth"}:
             raise ValueError(name+": unknown suspended ceiling option")
-        if spec.get("system","legacy") not in ("legacy","t_grid","baffle"):
+        if spec.get("system","legacy") not in ("legacy","t_grid","baffle","gypsum"):
             raise ValueError(name+": unknown ceiling system")
         g=sh.set_precision(Polygon(spec["vertices"]),1e-7)
         drop=spec.get("drop",.65);pitch=spec.get("tile_pitch",.60);grid=spec.get("grid_width",.024)
         if not g.is_valid or g.is_empty or g.area<.75 or g.interiors:
             raise ValueError(name+": invalid suspended ceiling polygon")
-        if not all(math.isfinite(v) for v in (drop,pitch,grid)) or not .28<=drop<=h-2.20 or not (.12 if spec.get("system")=="baffle" else .3)<=pitch<=1.5 or not .012<=grid<=.055:
+        if not all(math.isfinite(v) for v in (drop,pitch,grid)) or not (.15 if spec.get("system")=="gypsum" else .28)<=drop<=h-2.20 or not (.12 if spec.get("system")=="baffle" else .3)<=pitch<=1.5 or not .012<=grid<=.055:
             raise ValueError(name+": invalid suspended ceiling dimensions")
         bounds(spec,g.buffer(.03))
         if any(g.intersection(p).area>1e-7 for _,p,*_ in zone_rows):
@@ -202,7 +202,7 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
         system=spec.get("system","legacy")
         mounts=union(shape(q) for q in recipe.get("movable_ceiling_mounts",[]))
         local_mounts=intersect(g,mounts)
-        if not local_mounts.is_empty and system=="t_grid":
+        if not local_mounts.is_empty and system in ("t_grid","gypsum"):
             if not inner.covers(local_mounts) or any(local_mounts.intersection(p).area>1e-8 for _,p,_,_ in occupied):
                 raise ValueError(name+": track mounting conflicts with service or ceiling perimeter")
             recipe.setdefault("fitted_ceiling_mounts",[]).extend(q for q in recipe.get("movable_ceiling_mounts",[]) if inner.covers(shape(q)))

@@ -782,3 +782,32 @@ and review with `review_building.py` as above; run
 `test_suspended_ceiling.py` for the targeted geometry checks.
 These are architectural visual assemblies, not rated suspension or
 acoustic designs.
+
+
+### Continuous drop ceilings and flush access floors
+
+Use `"system": "gypsum"` in `suspended_ceilings` for a continuous 13 mm
+plasterboard soffit, concealed furring and hangers, with a nominal drop
+of at least .15 m. Adjacent non-overlapping zones can specify different
+drops to create a stepped bulkhead. Optional `fixtures` specify
+`{"kind":"downlight","xy":[1.1,6.2],"size":0.10}` or
+`{"kind":"access","xy":[1.9,7.3],"size":0.40}`; sizes are metres
+(diameter or square side). Service openings and fitted partition mounts
+cut the board and furring; clashes with reserved services are rejected.
+
+A level may declare `access_floors` with `name`, `room`, `vertices`,
+`recess` (default .10 m), `pitch` (default .60 m), and optional `boxes`
+with `xy` and rectangular `size`. The system recesses the slab locally
+and preserves the existing finished floor datum. Separate removable
+panel meshes, sealed joints, pedestal bases/stems/heads and service box
+casings/lids occupy that recess. Zones must stay clear of walls, floor
+voids, existing insets and wet-tile zones. Nominal remaining slab
+thickness is at least .10 m. This is a visual assembly; neither slab
+capacity nor pedestal load capacity is certified. Service boxes are
+geometric casings, not connected electrical systems. Raised platforms
+with ramps and above-datum thresholds are not supported by this mode.
+
+The focused `examples/drop_ceiling_access_floor.json` combines stepped
+gypsum, flush access flooring, the existing suspended systems and the
+movable partition. Use the standard local BIM build/review commands and
+`test_drop_access.py` for focused planner checks.

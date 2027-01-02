@@ -83,6 +83,12 @@ for l in levels:
         if hit[0] is None or abs(hit[0].z-sample["target"])>3e-5 or face_materials[hit[2]]!=sample["expected"]:
             raise ValueError(sample["name"]+": terminal surface mismatch")
         checks.append(sample["name"]+" ceiling terminal")
+    for sample in l.get("access_floor_samples",[]):
+        origin=Vector((*sample["xy"],sample["target"]+.10))
+        hit=tree.ray_cast(origin,Vector((0,0,-1)),.15)
+        if hit[0] is None or abs(hit[0].z-sample["target"])>3e-5 or face_materials[hit[2]]!=sample["expected"]:
+            raise ValueError("Access floor flush surface mismatch")
+        checks.append("Access floor")
     for sample in l.get("service_samples",[]):
         origin=Vector((*sample["xy"],sample["origin_z"]))
         target=sample["target_z"]
@@ -326,6 +332,15 @@ for l in levels:
         render("ceiling-"+view["name"].lower().replace(" ","-"),eye,target,view["lens"])
         bpy.data.objects.remove(fill,do_unlink=True)
 for l in levels:
+    for q in l.get("access_floor_result",[]):
+        eye,target=Vector(q["camera_eye"]),Vector(q["camera_target"])
+        light=bpy.data.lights.new("Access floor review fill","AREA")
+        light.energy=350;light.shape="DISK";light.size=1.5
+        fill=bpy.data.objects.new("Access floor review fill",light);scene.collection.objects.link(fill)
+        fill.location=eye
+        fill.rotation_euler=(target-eye).to_track_quat("-Z","Y").to_euler()
+        render("access-floor-"+q["name"].lower().replace(" ","-"),eye,target,22)
+        bpy.data.objects.remove(fill,do_unlink=True)
     for fitout in l.get("fitout_result",[]):
         render("fitout-"+fitout["name"].lower().replace(" / ","-").replace(" ","-"),fitout["camera_eye"],fitout["camera_target"],20)
 for l in levels:
