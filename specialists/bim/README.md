@@ -811,3 +811,47 @@ The focused `examples/drop_ceiling_access_floor.json` combines stepped
 gypsum, flush access flooring, the existing suspended systems and the
 movable partition. Use the standard local BIM build/review commands and
 `test_drop_access.py` for focused planner checks.
+
+### Architectural lighting in continuous gypsum ceilings
+
+Add linear, cove and track assemblies to a `gypsum` zone's `fixtures`
+along with downlights and access hatches. Each route is a series of
+metric XY waypoints in the level's coordinate system. For example:
+
+```json
+[
+  {"kind":"linear","points":[[0.9,6.0],[2.9,6.0],[2.9,7.6]],"width":0.065,"power_per_m":55},
+  {"kind":"cove","points":[[0.95,7.0],[0.95,9.9],[2.05,9.9]],"width":0.34,"power_per_m":85},
+  {"kind":"track","points":[[1.85,7.25],[1.85,9.15]],"spots":[0.22,0.50,0.78],"spot_watts":35}
+]
+```
+
+Recessed linear fittings use one joined housing, a recessed continuous
+diffuser and a backing plate. The cove is a trough with a continuous
+concealing shelf, upward-facing emitter and raised reflector soffit;
+the emitter is masked from directly below. Straight track fixtures use
+a slotted channel, separate stem/housing/lens meshes and downward
+spotlights at normalised positions along the rail. These are fixed
+downward heads, not aiming joints. Each fixture reserves its cutout
+against board, furring, other fixtures, ceiling mounts and services;
+suspension rods seat on its backing and extend to the original datum.
+The cove is an in-soffit recess, not an open wall-perimeter valance.
+
+Optional `depth` sets the housing/reflector top above the dropped-ceiling
+datum; `color` is linear RGB in [0,1]. `power_per_m` is nominal Blender
+area-light watts per metre of emitting route (for a cove, the emitting
+perimeter), while `spot_watts` specifies the approximate watts per head.
+These values are visual defaults, not calibrated lumens or IES data.
+
+Multi-level builds write `architectural_lights.json` with stable source
+IDs, position, horizontal axis, size, up/down direction, colour and
+power in Z-up metre coordinates. The native Blender scene contains
+matching area/spot lights in an Architectural lighting collection,
+with emissive diffuser geometry retained for engine export. Review
+renders of lit zones omit the normal review fill. Engine adapters
+should translate source axes and tune energy for their renderer; avoid
+double-counting emissive surfaces and explicit lights in baked GI.
+
+Use `examples/ceiling_lighting.json` for the focused two-storey fixture
+and `test_ceiling_lighting.py` for the planner checks. No load, electrical,
+fire-rating or photometric compliance is implied.

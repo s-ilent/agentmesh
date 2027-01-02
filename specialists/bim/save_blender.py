@@ -146,9 +146,32 @@ for record in records:
     obj.location=(0,0,0)
     obj["bim_door_id"]=key
 bpy.context.view_layer.update()
+# Native light objects use the same portable Z-up placement descriptors.
+light_path=out/"architectural_lights.json"
+lights=json.loads(light_path.read_text())["lights"] if light_path.exists() else []
+if lights:
+    col=bpy.data.collections.new("Architectural lighting");scene.collection.children.link(col)
+    for item in lights:
+        data=bpy.data.lights.new(item["id"],"SPOT" if item.get("spot") else "AREA")
+        data.energy=item["watts"];data.color=item["color"]
+        if item.get("spot"):
+            data.spot_size=math.radians(55);data.spot_blend=.3;data.shadow_soft_size=.02
+        else:
+            data.shape="RECTANGLE";data.size,data.size_y=item["size_m"]
+        obj=bpy.data.objects.new(item["id"],data);col.objects.link(obj)
+        u,v=item["axis"];direction=1 if item["direction"]=="down" else -1
+        obj.rotation_euler=Matrix(((u,-v*direction,0),(v,u*direction,0),(0,0,direction))).to_euler()
+        obj.location=item["position"];obj["bim_light_id"]=item["id"]
 path=out/"building.blend"
 bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
 bpy.ops.wm.open_mainfile(filepath=str(path))
+for item in lights:
+    obj=bpy.data.objects[item["id"]]
+    expected=Vector((0,0,-1 if item["direction"]=="down" else 1))
+    if (obj.get("bim_light_id")!=item["id"] or (obj.location-Vector(item["position"])).length>4e-6
+            or (obj.rotation_euler.to_matrix()@Vector((0,0,-1))-expected).length>4e-6
+            or abs(obj.data.energy-item["watts"])>max(1e-5,item["watts"]*1e-6)):
+        raise ValueError("Native light placement changed on reopen")
 for record in records:
     obj=bpy.data.objects[record["name"]]
     if obj["bim_guid"]!=record["guid"] or len(obj.data.vertices)!=len(record["vertices"]) or len(obj.data.polygons)!=len(record["faces"]):
@@ -218,6 +241,7 @@ for pivot in [o for o in bpy.context.scene.objects if o.type=="EMPTY" and "bim_d
         pivot.rotation_euler.z=0.;pivot.location=center
 bpy.context.view_layer.update()
 report=json.loads((out/"validation.json").read_text());report["native_reopen"]="passed"
+report["native_architectural_lights"]=len(lights)
 report["native_door_motion_vertex_checks"]=motion_checks
 report["native_material_roles"]=sorted(materials)
 for role in materials:

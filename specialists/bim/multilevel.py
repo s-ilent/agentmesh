@@ -653,7 +653,9 @@ def build_multilevel(recipe,out,homemaker):
     (out/"door_motion.json").write_text(json.dumps(dict(schema=1,units="m",up="Z",initial_pose="open",controllers=list(mechanisms.values())),indent=2))
     (out/"topology.json").write_text(json.dumps({"levels":topologies,"vertical_relationships":relationships,"atria":atrium_relationships},indent=2))
     (out/"resolved_recipe.json").write_text(json.dumps(levels,indent=2))
-    report={"status":"passed","levels":reports,"vertical_relationships":relationships,
+    lights=[dict(q,id=f'{l["elevation"]:g}/'+q["id"]) for l in levels for q in l.get("architectural_lights",[])]
+    (out/"architectural_lights.json").write_text(json.dumps(dict(schema=1,units="m",up="Z",lights=lights),indent=2))
+    report={"architectural_lights":len(lights),"status":"passed","levels":reports,"vertical_relationships":relationships,
             "solids":len(records),"triangles":sum(len(r["faces"]) for r in records),
             "atria":atrium_relationships}
     # The intersection audit is part of a normal multi-level build, not an

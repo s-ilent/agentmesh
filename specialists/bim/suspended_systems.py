@@ -3,7 +3,7 @@ from shapely.geometry import box, Point
 from agentmesh.suspended_ceiling import grid_plan,baffle_plan,union,diff,clip
 
 
-def receive(spec,inner,bottom,datum,pitch,grid,terminal_holes,occupied,mounts,emit,probe):
+def receive(spec,inner,bottom,datum,pitch,grid,terminal_holes,occupied,mounts,emit,probe,recipe):
     name=spec["name"];system=spec["system"];count=0;supports=0
     def add(label,g,lo,hi,role,cls="IfcMember"):
         nonlocal count
@@ -39,9 +39,21 @@ def receive(spec,inner,bottom,datum,pitch,grid,terminal_holes,occupied,mounts,em
         return dict(components=count,supports=supports,blade_count=len(blades))
     if system=="gypsum":
         from agentmesh.dropped_ceiling import plan
-        fixtures=[]
+        fixtures=[];lighting=[]
         holes=[terminal_holes,mounts]
         for q in spec.get("fixtures",[]):
+            if q.get("kind") in ("linear","cove","track"):
+                from agentmesh.ceiling_lighting import plan as lighting_plan
+                fixture=lighting_plan(q,bottom);g=fixture["outer"]
+                if not inner.buffer(-.035).covers(g) or g.buffer(.025).intersects(union(holes)):
+                    raise ValueError(name+": lighting crosses another opening or fascia")
+                if fixture["top"]+.025>=datum:
+                    raise ValueError(name+": lighting recess exceeds plenum")
+                if any(min(hi,u)>max(lo,l) and g0.buffer(.01).intersection(p).area>1e-8
+                       for _,g0,lo,hi,_ in fixture["layers"] for _,p,l,u in occupied):
+                    raise ValueError(name+": lighting conflicts with service")
+                lighting.append(fixture);holes.append(g)
+                continue
             if q.get("kind") not in ("downlight","access"):raise ValueError(name+": unknown gypsum fixture")
             x,y=q["xy"];size=q.get("size",.10 if q["kind"]=="downlight" else .40)
             if not .06<=size<=.60:raise ValueError(name+": invalid fixture size")
@@ -64,13 +76,29 @@ def receive(spec,inner,bottom,datum,pitch,grid,terminal_holes,occupied,mounts,em
             add(f"{kind} {i+1} housing",aperture,bottom+.008,bottom+.040,"ServiceSupport")
             p=aperture.representative_point()
             probe(name,(p.x,p.y),bottom-.10,bottom,role)
+        for i,fixture in enumerate(lighting):
+            label=f'{fixture["kind"]} {i+1}'
+            for part,g,lo,hi,role in fixture["layers"]:
+                add(label+" "+part,g,lo,hi,role,"IfcLightFixture" if role=="Light" else "IfcMember")
+            seated=0
+            for j,p in enumerate(fixture["supports"]):
+                rod=p.buffer(.006,quad_segs=6)
+                if any(min(datum,u)>max(fixture["top"],l) and rod.buffer(.015).intersects(g)
+                       for _,g,l,u in occupied):continue
+                add(label+f" suspension {j+1}",rod,fixture["top"],datum,"ServiceSupport")
+                seated+=1
+            if not seated:raise ValueError(name+": no unobstructed lighting hanger")
+            for x,y,target,role in fixture["probes"]:
+                probe(name,(x,y),bottom-.20,target,role)
+            for light in fixture["lights"]:
+                recipe.setdefault("architectural_lights",[]).append(dict(light,id=name+"/"+label+"/"+light["id"]))
         for i,g in enumerate(mounts.geoms if hasattr(mounts,"geoms") else [mounts]):
             if not g.is_empty:
                 add(f"track penetration collar {i+1}",diff(g,g.centroid.buffer(.011,quad_segs=8)),bottom,bottom+.013,"CeilingGrid")
         hang([(p.x,p.y) for p in stations],bottom+.043)
         p=board.representative_point()
         probe(name,(p.x,p.y),bottom-.10,bottom,"Ceiling")
-        return dict(components=count,supports=supports,fixture_count=len(fixtures),board_area_m2=board.area)
+        return dict(components=count,supports=supports,fixture_count=len(fixtures)+len(lighting),lighting_count=len(lighting),board_area_m2=board.area)
     flange,web,tiles,stations=grid_plan(inner,pitch,grid,terminal_holes,mounts)
     add("joined T flange",flange,bottom,bottom+.0025,"CeilingGrid")
     add("joined T web",web,bottom+.0025,bottom+.038,"CeilingGrid")

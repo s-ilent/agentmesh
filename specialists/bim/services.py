@@ -221,13 +221,13 @@ def receive(B,recipe,indoor,z,h,overhead,*,network_occupied=()):
                              for q in recipe.get("network_terminals",[]) if q["zone"]==name)
         if system!="legacy":
             from suspended_systems import receive as receive_system
-            result=receive_system(spec,inner,bottom,datum,pitch,grid,terminal_holes,occupied,local_mounts,emit,probe)
+            result=receive_system(spec,inner,bottom,datum,pitch,grid,terminal_holes,occupied,local_mounts,emit,probe,recipe)
             eye=inner.representative_point()
             target=inner.centroid
             x,y,X,Y=inner.bounds
             recipe.setdefault("suspended_ceiling_reviews",[]).append(dict(
                 name=name,eye=[eye.x, y+.22,bottom-1.35],
-                target=[target.x,target.y,bottom-.10],lens=20))
+                target=[target.x,target.y,bottom-.10],lens=20,lighting=bool(result.get("lighting_count"))))
             result["components"]+=count
             reports.append(dict(name=name,type="suspended_ceiling",system=system,clear_height_m=bottom-z,**result))
             continue
