@@ -187,6 +187,9 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                 if mechanism["kind"]=="sliding":
                     from sliding_doors import receive as receive_sliding
                     keepout=receive_sliding(B,identity,recipe,a,cells,indoor,wall,cuts,z,w,forbidden,mechanism["leaves"])
+                elif mechanism["kind"]=="movable":
+                    from movable_partitions import receive as receive_movable
+                    keepout=receive_movable(B,identity,recipe,a,indoor,wall,cuts,z,forbidden,mechanism["leaves"])
                 elif mechanism["kind"]=="folding":
                     from folding_partitions import receive as receive_folding
                     keepout=receive_folding(B,identity,recipe,a,indoor,wall,cuts,z,forbidden,mechanism["leaves"])
@@ -323,6 +326,14 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
                                                    network_occupied=network_occupied)
     service_keepout=union([service_keepout,network_keepout])
     service_rooms.update(network_rooms)
+    from shapely.geometry import shape
+    mounts=union(shape(q) for q in recipe.get("movable_ceiling_mounts",[]))
+    if not mounts.is_empty:
+        voids=union(Polygon(hole) for hole in recipe.get("ceiling_voids",[]))
+        if mounts.intersection(union([voids,overhead,service_keepout])).area>1e-8:
+            raise ValueError("Movable track ceiling mount conflicts with overhead service or void")
+        if not roof_support.buffer(1e-7).covers(mounts):
+            raise ValueError("Movable track ceiling mount lacks overhead backing")
     from partitions import receive_screens
     screens=receive_screens(B,recipe,indoor,z,h,floor,cuts,guard_keepout,leaf_keepouts,overhead)
     from fitouts import receive as receive_fitouts
@@ -373,6 +384,8 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
         if n not in service_rooms and Y-y>2 and X-x>1:
             duct=(x+.25,y+.12,X-.25,y+.42)
             if supported.covers(box(*duct)):
+                if mounts.intersection(box(*duct)).area>1e-8:
+                    raise ValueError("Movable track ceiling mount conflicts with exposed supply duct")
                 rect(n+" exposed supply duct",duct,z+h-.28,z+h-.06,"Duct")
                 for i in range(1,max(2,int((duct[2]-duct[0])/2))):
                     xx=duct[0]+(duct[2]-duct[0])*i/max(2,int((duct[2]-duct[0])/2))
@@ -398,12 +411,18 @@ def detail_assemblies(B,recipe,cells,indoor,wall,cuts,z,h,*,floor,roof_support):
             for p in detail:
                 x0,y0,z0,x1,y1,z1=p.bounds
                 g=sh.intersection(box(x0,y0,x1,y1),cover,grid_size=1e-7)
+                if not mounts.is_empty:
+                    if p.role=="metal" and g.intersection(mounts).area>1e-8:
+                        raise ValueError("Movable track ceiling mount conflicts with grille")
+                    g=sh.difference(g,mounts,grid_size=1e-7)
                 add(n+" "+p.name,g,z0,z1,
                     {"beam":"CeilingBeam","panel":"Ceiling","backing":"Ceiling","metal":"Frame"}[p.role])
             for bay in bays:
                 cx,cy,cz=bay["center"]
                 light=(cx-.30,cy-.05,cx+.30,cy+.05)
                 if not bay["service"] and cover.covers(box(*light)):
+                    if mounts.intersection(box(*light)).area>1e-8:
+                        raise ValueError("Movable track ceiling mount conflicts with luminaire")
                     rect(n+" recessed luminaire",light,cz-.012,cz,"Light")
 
     # Stair components are authored once by the lower level, with the opening

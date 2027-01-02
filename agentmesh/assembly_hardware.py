@@ -149,7 +149,7 @@ def door_mechanisms(recipe):
     def add(name,kind,leaves,split=.5):
         if not isinstance(name,str) or not name or name in result:
             raise ValueError("Duplicate or invalid door mechanism aperture")
-        if kind not in ("hinged","sliding","pocket","folding") or type(leaves) is not int or leaves not in ((2,4,6,8) if kind=="folding" else (1,2)):
+        if kind not in ("hinged","sliding","pocket","folding","movable") or type(leaves) is not int or leaves not in ((2,4,6,8) if kind=="folding" else tuple(range(2,9)) if kind=="movable" else (1,2)):
             raise ValueError("Unsupported door mechanism or leaf count")
         if isinstance(split,bool) or not isinstance(split,(float,int)) or not math.isfinite(split) or not .25<=split<=.75:
             raise ValueError("Invalid door width split")

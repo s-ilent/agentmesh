@@ -722,3 +722,32 @@ python am.py bim specialists/bim/examples/folding_partition.json ./build/folding
 blender -b --python-exit-code 1 -P specialists/bim/review_building.py -- ./build/folding
 python -m unittest discover -s specialists/bim -p test_folding_partition.py
 ```
+
+
+### Independently movable operable walls
+
+Use an explicit floor-level interior opening and
+`"door_mechanisms": {"aperture name": {"kind": "movable", "leaves": 4}}`.
+Two through eight leaves are supported with .45–1.20 m pitch. A single
+swivel carrier per rigid panel follows a continuous main rail, room-side
+branch and perpendicular parking rack. Each panel travels separately,
+turns at a clearance point and parks parallel to the adjacent parked
+panels. The deterministic reverse-order deployment avoids passing
+parked panels or crossing occupied leaf positions. The receiver searches
+both parking ends and sides, rejects obstructed sweeps, joins track
+channel courses across junctions, and fits suspension seats through
+decorative ceiling layers to overhead backing; service/void conflicts
+are rejected. The system is a visual assembly, not a certified load-bearing
+or acoustic partition.
+
+`door_motion.json` uses `kind: "path"` with a shared group and absolute
+world XY / relative Z-rotation keys `[fraction, x_m, y_m, angle_rad]`.
+`motion_pose` evaluates a piecewise-linear rigid transform from the parked
+pose. Native Blender uses a shared `closed_fraction` property with a
+separate pivot for each independently transported panel; the coordinated
+sequence can be baked or evaluated in an engine. This is a prescribed
+collision-free sequence, not an unrestricted trolley network simulator.
+
+The focused fixture is `examples/movable_partition.json`; build with the
+same commands as the folding fixture, substituting `movable_partition`
+and `build/movable`, then run `test_movable_partition.py` with unittest.

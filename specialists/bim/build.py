@@ -392,7 +392,7 @@ def build(recipe, out, homemaker, *, building=None, floor_void=None, ceiling_voi
     if building is None:
         (out/"material_profiles.json").write_text(json.dumps(resolve_profiles(recipe.get("material_profiles",{})),indent=2))
     report={"cells":len(cells),"shared_faces":len(topo["shared_faces"]),"apertures":len(cuts),"ifc_voids":len(f.by_type("IfcRelVoidsElement")),"solids":len(records),"section_checks":len(heights)-1,"status":"passed"}
-    folding={q["name"]:q for q in recipe.get("hardware_result",[]) if q["mechanism"]=="folding"}
+    folding={q["name"]:q for q in recipe.get("hardware_result",[]) if q.get("mechanism") in ("folding","movable")}
     for connection in traversable:
         if connection["name"] in folding:
             q=folding[connection["name"]]

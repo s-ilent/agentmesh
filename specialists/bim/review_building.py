@@ -258,10 +258,10 @@ for l in levels:
             fill.location=eye+Vector((0,0,.55))
             fill.rotation_euler=(target-fill.location).to_track_quat("-Z","Y").to_euler()
         render(label+"-open-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
-        for fraction,pose in ((.5,"intermediate"),(1.,"closed")):
+        for fraction,pose in ((view.get("intermediate_fraction",.5),"intermediate"),(1.,"closed")):
             if pose=="intermediate" and not view.get("intermediate"):continue
             for pivot in pivots:
-                if pivot.get("bim_motion_kind")=="fold":
+                if pivot.get("bim_motion_kind") in ("fold","path"):
                     pivot.parent["closed_fraction"]=fraction;pivot.parent.update_tag()
                 elif pivot.get("bim_motion_kind")=="translate":
                     pivot.location=Vector(pivot["bim_open_position"])+Vector(pivot["close_delta_m"])*fraction
@@ -269,7 +269,7 @@ for l in levels:
             bpy.context.view_layer.update()
             render(label+"-"+pose+"-"+str(l["elevation"]),view["eye"],view["target"],view["lens"])
         for pivot in pivots:
-            if pivot.get("bim_motion_kind")=="fold":
+            if pivot.get("bim_motion_kind") in ("fold","path"):
                 pivot.parent["closed_fraction"]=0.;pivot.parent.update_tag()
             else:
                 pivot.rotation_euler.z=0.;pivot.location=Vector(pivot["bim_open_position"])

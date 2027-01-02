@@ -29,6 +29,14 @@ def motion_pose(meta, fraction):
         u,v=p["axis"];side=p["side"]
         dx,dy=x-X,(y-Y)*side
         return [pivot[0]+u*dx-v*dy,pivot[1]+v*dx+u*dy,pivot[2]], side*(a-A) if p["rotate"] else 0.
+    if kind == "path":
+        keys=meta["keys"]
+        for a,b in zip(keys,keys[1:]):
+            if fraction<=b[0]:
+                t=max(0.,min(1.,(fraction-a[0])/(b[0]-a[0])))
+                values=[x+(y-x)*t for x,y in zip(a[1:],b[1:])]
+                return [values[0],values[1],pivot[2]],values[2]
+        return [keys[-1][1],keys[-1][2],pivot[2]],keys[-1][3]
     if kind != "rotate":
         raise ValueError("Unknown motion kind "+kind)
     return list(pivot), meta["close_delta_rad"]*fraction
@@ -47,3 +55,17 @@ def fold_driver_expressions(meta):
     return (expr(x-u*X+v*s*Y,u*i*pitch+v*s*odd*d,u*i*d-v*s*odd*pitch),
             expr(y-v*X-u*s*Y,v*i*pitch-u*s*odd*d,v*i*d+u*s*odd*pitch),
             f"{-s*A:.15g}*f" if p["rotate"] else "0")
+
+
+def path_driver_expressions(meta):
+    """Piecewise linear rigid path, using Blender's simple expression subset."""
+    keys=meta["keys"]
+    out=[]
+    for column in (1,2,3):
+        terms=[f"{keys[0][column]:.15g}"]
+        for a,b in zip(keys,keys[1:]):
+            delta=b[column]-a[column]
+            if abs(delta)>1e-12:
+                terms.append(f"({delta:.15g})*min(1,max(0,(f-{a[0]:.15g})/{b[0]-a[0]:.15g}))")
+        out.append("+".join(terms))
+    return tuple(out)

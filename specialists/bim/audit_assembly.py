@@ -206,7 +206,12 @@ def audit_door_motion(records):
 
     for name,rows in groups.items():
         moving={r["guid"] for r in rows}
-        for f in (.25,.5,.75,1.):
+        fractions={.25,.5,.75,1.}
+        for row in rows:
+            meta=row["door_motion"]
+            if meta.get("kind")=="path":
+                fractions.update((a[0]+b[0])/2 for a,b in zip(meta["keys"],meta["keys"][1:]) if abs(a[3]-b[3])>1e-8)
+        for f in sorted(fractions):
             posed=[];extent=[];transforms={}
             for row in rows:
                 meta=row["door_motion"]
